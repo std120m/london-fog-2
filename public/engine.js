@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true };
+  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own' };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -310,7 +310,10 @@
     s.shifted = false;
     s.attacked = false;
     const h = heroOf(s, s.turn);
-    if (h.away && h.alive) { s.phase = 'place'; log(s, `${h.name} где-то рядом… Куда он вернётся?`); }
+    // Гриффин после «Сбросить одежду» возвращается: в начале своего хода ('own') или хода следующего игрока ('next')
+    for (const g of Object.values(s.fighters)) if (g.away && g.alive && (RULES.stripReturn === 'next' || g.owner === s.turn)) {
+      s.phase = 'place'; s.placer = g.owner; log(s, `${g.name} где-то рядом… Куда он вернётся?`); break;
+    }
     if (P.hero === 'holmes' && h.alive && P.clues < MAX_CLUES) P.clues++;
     if (P.hero === 'griffin') P.seen = false;
     if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
@@ -440,7 +443,7 @@
 
   // ---------- Допустимые действия ----------
   // Кто сейчас принимает решение
-  function actor(s) { return s.phase === 'defend' ? s.combat.defPlayer : s.turn; }
+  function actor(s) { return s.phase === 'defend' ? s.combat.defPlayer : s.phase === 'place' ? s.placer || s.turn : s.turn; }
 
   function legal(s, p) {
     const out = [];
@@ -567,7 +570,7 @@
       case 'place': {
         need(s.phase === 'place', '');
         const h = heroOf(s, p); need(h && h.away && !occupied(s, a.to) && bd(s).nodes[a.to], 'Клетка занята');
-        h.node = a.to; h.away = false; s.phase = 'main';
+        h.node = a.to; h.away = false; s.phase = 'main'; s.placer = null;
         log(s, `${h.name} появляется снова.`);
         break;
       }
