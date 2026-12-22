@@ -1109,7 +1109,9 @@ function openGame() {
   fit(); render(); schedule();
 }
 
-const isBot = p => (mode === 'net' ? net.seats && net.seats[p] === 'bot' : !humans.includes(p));
+// ?autoplay — скрытый режим для тестов: за всех ходит бот, быстро
+const AUTO = /[?&]autoplay\b/.test(location.search);
+const isBot = p => (mode === 'net' ? net.seats && net.seats[p] === 'bot' : AUTO || !humans.includes(p));
 // чьими глазами смотрим: в сети — своими; за экраном — того человека, кто сейчас решает
 function viewer() {
   if (mode === 'net') return me;
@@ -1135,7 +1137,7 @@ function schedule() {
   const p = E.actor(S);
   if (mode === 'net') { if (!net.srv && net.seats && net.seats[p] === 'bot' && net.seats.A === cid && seatsFull()) botTimer = setTimeout(() => { const a = E.bot(S, p); if (a) netAct(p, a, true); }, S.phase === 'defend' ? 900 : 800); return; }
   if (!isBot(p)) return;
-  const wait = !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : humans.some(h => !S.players[h].out) ? 800 : 350);
+  const wait = AUTO ? 30 : !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : humans.some(h => !S.players[h].out) ? 800 : 350);
   botTimer = setTimeout(() => {
     const a = E.bot(S, p);
     if (!a) return;
@@ -1337,7 +1339,7 @@ function render() {
 
 // за одним экраном втроём и вчетвером карты прячутся, пока следующий игрок не нажмёт «Я готов»
 function maybePass() {
-  if (mode !== 'hot' || humans.length < 3 || !S || S.winner) return;
+  if (AUTO || mode !== 'hot' || humans.length < 3 || !S || S.winner) return;
   const a = E.actor(S);
   if (!humans.includes(a)) return;
   if (a !== lastView && !passFor && $('pass').classList.contains('hide')) {
@@ -1547,6 +1549,7 @@ function renderSide(v) {
     const left = S.move.allowed.filter(id => !S.move.moved.includes(id) && S.fighters[id].alive);
     setHint('Перемещение', ui.sel ? `Куда пойдёт ${fname(ui.sel)}?` : 'Перемещение', ui.sel ? `Нажмите на клетку с золотым кольцом.${left.length > 1 ? ' Чтобы сначала двинуть другого бойца, нажмите на его фигурку.' : ''} Можно и остаться на месте.` : 'Все бойцы походили.', 'go', 'move');
     opts += `<button class="main" data-a="endMove">${ic('i-flag')} Закончить перемещение</button>`;
+    if (S.move.paid && !S.move.moved.length) opts += `<button data-a="cancelMove">${ic('i-back')} Отменить — вернуть фонарь</button>`;
   } else {
     const st = actionState(v);
     const c = ui.card && handCard(v, ui.card);
@@ -1610,6 +1613,7 @@ function sideClick(e) {
   if (a === 'move') return act({ t: 'move' });
   if (a === 'shift') return act({ t: 'transform' });
   if (a === 'endMove') return act({ t: 'endMove' });
+  if (a === 'cancelMove') return act({ t: 'cancelMove' });
   if (a === 'end') {
     if (actionState(viewer()).attack.ok && !confirmEnd) { confirmEnd = true; toast('Враг в досягаемости, а у вас есть атака. Нажмите «Закончить ход» ещё раз, если уверены.'); setTimeout(() => confirmEnd = false, 4000); return; }
     confirmEnd = false;

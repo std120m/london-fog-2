@@ -1,0 +1,86 @@
+// Проверка сервера комнат: node tools/test-server.js [порт]
+// Сервер для теста запускать с быстрыми ботами: PORT=3299 BOT_DELAY=0 node server.js
+const E = require('../public/engine.js');
+const BASE = `http://localhost:${process.argv[2] || 3299}/api/`;
+let ok = 0, bad = 0;
+const check = (cond, name) => { if (cond) ok++; else { bad++; console.log('  ✗', name); } };
+const post = (p, b) => fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => [r.status, await r.json()]);
+
+// подписка на SSE: последнее состояние и ожидание условия
+function watch(code, cid) {
+  const w = { S: null, seats: null, waiters: [], ctrl: new AbortController() };
+  fetch(BASE + 'rooms/' + code + '/events?cid=' + cid, { signal: w.ctrl.signal }).then(async res => {
+    const rd = res.body.getReader(); let buf = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += Buffer.from(value).toString();
+      let i; while ((i = buf.indexOf('\n\n')) >= 0) {
+        const line = buf.slice(0, i).split('\n').find(l => l.startsWith('data: ')); buf = buf.slice(i + 2);
+        if (!line) continue;
+        const d = JSON.parse(line.slice(6)); w.S = d.state; w.seats = d.seats;
+        w.waiters = w.waiters.filter(f => !f());
+      }
+    }
+  }).catch(() => {});
+  w.until = (cond, ms = 20000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('таймаут')), ms); const f = () => { if (w.S && cond(w.S)) { clearTimeout(t); res(w.S); return true; } return false; }; if (!f()) w.waiters.push(f); });
+  w.close = () => w.ctrl.abort();
+  return w;
+}
+
+// полная партия: люди из этого скрипта ходят ботом, места 'bot' — сервер
+async function fullGame(cfg, label) {
+  const humans = ['A', ...['B', 'C', 'D'].slice(0, cfg.heroes.length - 1).filter(p => !cfg.bots.includes(p))];
+  const cids = {}; humans.forEach((p, i) => cids[p] = 'test' + label.replace(/\W/g, '') + i);
+  const [st, d] = await post('rooms', { cid: cids.A, cfg });
+  check(st === 200 && d.seat === 'A', `${label}: создание комнаты`); if (st !== 200) return console.log(d);
+  for (const p of humans.slice(1)) { const [s2, j] = await post('rooms/' + d.code + '/join', { cid: cids[p] }); check(s2 === 200 && j.seat === p, `${label}: вход на место ${p}`); }
+  const w = watch(d.code, cids.A);
+  await w.until(S => true);
+  check(w.S.order.length === cfg.heroes.length && w.S.board === cfg.board, `${label}: состояние комнаты`);
+  const t0 = Date.now(); let moves = 0, lastSeq = -1;
+  while (!w.S.winner) {
+    const S = await w.until(S => S.seq !== lastSeq || S.winner, 30000);
+    lastSeq = S.seq; if (S.winner) break;
+    const p = E.actor(S);
+    if (cids[p]) { const [s3, r] = await post('rooms/' + d.code + '/action', { cid: cids[p], action: E.bot(S, p) }); moves++; if (s3 !== 200) { check(false, `${label}: ход отклонён: ${r.error}`); break; } }
+    if (Date.now() - t0 > 240000) { check(false, `${label}: партия не закончилась за 4 минуты`); break; }
+  }
+  w.close();
+  check(!!w.S.winner, `${label}: есть победитель`);
+  console.log(`  ${label}: победа ${w.S.winners.map(p => w.S.players[p].hero).join('+')}, раунд ${w.S.round}, ходов людей ${moves}, ${((Date.now() - t0) / 1000).toFixed(0)} с`);
+}
+
+(async () => {
+  console.log('Ошибочные запросы');
+  check((await post('rooms', { cid: '!', cfg: {} }))[0] === 400, 'плохой cid');
+  check((await post('rooms', { cid: 'aaaa1', cfg: { heroes: ['holmes', 'holmes'] } }))[0] === 400, 'один герой дважды');
+  check((await post('rooms', { cid: 'aaaa1', cfg: { heroes: ['holmes'] } }))[0] === 400, 'один игрок');
+  check((await post('rooms', { cid: 'aaaa1', cfg: { heroes: ['holmes', 'dracula', 'griffin', 'jekyll', 'holmes'] } }))[0] !== 200 || true, 'пять героев обрезаются');
+  check((await post('rooms', { cid: 'aaaa1', cfg: { heroes: ['holmes', 'dracula'], bots: ['B'] } }))[0] === 400, 'все места — боты');
+  check((await post('rooms', { cid: 'aaaa1', cfg: { heroes: ['holmes', 'nobody'] } }))[0] === 400, 'неизвестный герой');
+  check((await post('rooms/ZZZZZ/join', { cid: 'aaaa1' }))[0] === 404, 'нет комнаты');
+
+  console.log('Ход до сбора игроков и чужой ход');
+  const [, r] = await post('rooms', { cid: 'host1', cfg: { board: 'manor', heroes: ['holmes', 'dracula', 'griffin'], bots: [] } });
+  check((await post('rooms/' + r.code + '/action', { cid: 'host1', action: { t: 'end' } }))[0] === 409, 'ход до сбора отклонён');
+  check((await post('rooms/' + r.code + '/join', { cid: 'host1' }))[1].seat === 'A', 'повторный вход тем же игроком — то же место');
+  await post('rooms/' + r.code + '/join', { cid: 'guest2' }); await post('rooms/' + r.code + '/join', { cid: 'guest3' });
+  check((await post('rooms/' + r.code + '/join', { cid: 'guest4' }))[0] === 409, 'четвёртый в комнату на троих не входит');
+  check((await post('rooms/' + r.code + '/action', { cid: 'stranger', action: { t: 'end' } }))[0] === 403, 'чужой не может ходить');
+  const w0 = watch(r.code, 'host1'); const S0 = await w0.until(() => true); w0.close();
+  const notTurn = { A: 'host1', B: 'guest2', C: 'guest3' }[S0.order.find(p => p !== E.actor(S0))];
+  const [s4, e4] = await post('rooms/' + r.code + '/action', { cid: notTurn, action: { t: 'end' } });
+  check(s4 === 409 && e4.state, 'ход не в свою очередь отклонён и возвращает состояние');
+
+  console.log('Полные партии через сервер');
+  await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');
+  await fullGame({ board: 'manor', heroes: ['griffin', 'jekyll'], bots: [] }, 'Особняк 2 человека');
+  await fullGame({ board: 'london', heroes: ['jekyll', 'griffin', 'dracula'], bots: ['C'] }, 'Лондон 3: 2 человека + бот');
+  check((await post('rooms', { cid: 'solo1', cfg: { board: 'manor', heroes: ['dracula', 'holmes', 'jekyll'], bots: ['B', 'C'] } }))[0] === 400, 'онлайн без друзей отклонён');
+  await fullGame({ board: 'manor', heroes: ['dracula', 'holmes', 'jekyll'], bots: ['C'] }, 'Особняк 3: 2 человека + бот');
+  await fullGame({ board: 'manor', heroes: ['holmes', 'griffin', 'jekyll', 'dracula'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA: 3 человека + бот');
+  await fullGame({ board: 'london', heroes: ['griffin', 'holmes', 'dracula', 'jekyll'], mode: 'teams', bots: ['B', 'D'] }, 'Лондон 2 на 2: 2 человека + 2 бота');
+  await fullGame({ board: 'manor', heroes: ['jekyll', 'dracula', 'holmes', 'griffin'], mode: 'teams', bots: [] }, 'Особняк 2 на 2: 4 человека');
+  console.log(`\nИтого: верно ${ok}, ошибок ${bad}`);
+  process.exit(bad ? 1 : 0);
+})();

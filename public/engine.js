@@ -478,6 +478,7 @@
       for (const fid of s.move.allowed) if (!s.move.moved.includes(fid) && s.fighters[fid].alive)
         for (const n of reachable(s, fid, s.move.speed)) if (n !== s.fighters[fid].node) out.push({ t: 'step', f: fid, to: n });
       out.push({ t: 'endMove' });
+      if (s.move.paid && !s.move.moved.length) out.push({ t: 'cancelMove' });
       return out;
     }
     // main
@@ -516,7 +517,7 @@
       case 'move': {
         need(s.phase === 'main' && s.energy >= COST.move, 'Нет энергии');
         s.energy -= COST.move; s.movesThisTurn++;
-        s.phase = 'move'; s.move = { allowed: fightersOf(s, p).map(f => f.id), moved: [], speed: null };
+        s.phase = 'move'; s.move = { allowed: fightersOf(s, p).map(f => f.id), moved: [], speed: null, paid: true };
         break;
       }
       case 'step': {
@@ -527,6 +528,12 @@
         break;
       }
       case 'endMove': { need(s.phase === 'move', ''); s.phase = 'main'; break; }
+      case 'cancelMove': {
+        // передумал идти: пока никто не сделал шаг, фонарь возвращается
+        need(s.phase === 'move' && s.move.paid && !s.move.moved.length, 'Уже кто-то пошёл — отменить нельзя');
+        s.energy += COST.move; s.movesThisTurn--; s.phase = 'main'; s.move = null;
+        break;
+      }
       case 'attack': {
         need(s.phase === 'main' && s.energy >= COST.attack, 'Нужно 2 энергии');
         const att = s.fighters[a.f], def = s.fighters[a.target];

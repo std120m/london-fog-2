@@ -26,6 +26,7 @@ const DEFAULT_PORT = 3200; // 1.0 работает на 3100 — версии м
 const BODY_LIMIT = 16 * 1024;
 const ROOM_TTL = 12 * 60 * 60 * 1000; // комната живёт 12 часов без ходов
 const MAX_ROOMS = 500;
+const BOT_DELAY = process.env.BOT_DELAY === undefined ? -1 : Number(process.env.BOT_DELAY); // для тестов: задержка хода бота, мс
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const MIME = {
@@ -88,7 +89,7 @@ function botTurn(room) {
     catch (e) { E.apply(next, p, next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }); }
     room.state = next; room.touched = Date.now();
     broadcast(room);
-  }, s.phase === 'defend' ? 900 : 800);
+  }, BOT_DELAY >= 0 ? BOT_DELAY : s.phase === 'defend' ? 900 : 800);
 }
 
 function sweep() {
