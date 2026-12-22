@@ -5,3 +5,4 @@ node_modules/
 Thumbs.db
 tuna-subdomain.txt
 .running.pids
+.playwright-mcp/
