@@ -9,8 +9,9 @@
 //
 // API:
 //   GET  /api/ping                          -> { app: 'london-fog' }
-//   POST /api/rooms        { cid, seat }    -> { code, seat }        seat: 'A' (Холмс) | 'B' (Дракула)
-//   POST /api/rooms/:code/join { cid }      -> { code, seat }
+//   POST /api/rooms        { cid, cfg }     -> { code, seat }   cfg: { board, heroes[2..4], mode, bots:['B'..] }
+//   POST /api/rooms/:code/join { cid }      -> { code, seat }   первое свободное место
+//   Места: A–D; значение — cid игрока, 'bot' или null (ждём игрока). Ходы ботов делает сервер.
 //   GET  /api/rooms/:code/events?cid=…      -> SSE, каждое событие: { state, seats }
 //   POST /api/rooms/:code/action { cid, action } -> { ok: true, seq }
 
@@ -21,7 +22,7 @@ const os = require('node:os');
 const E = require('./public/engine.js');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DEFAULT_PORT = 3200;
+const DEFAULT_PORT = 3200; // 1.0 работает на 3100 — версии можно запускать одновременно
 const BODY_LIMIT = 16 * 1024;
 const ROOM_TTL = 12 * 60 * 60 * 1000; // комната живёт 12 часов без ходов
 const MAX_ROOMS = 500;
@@ -33,7 +34,7 @@ const MIME = {
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
 
-/** @type {Map<string, {code:string, state:any, seats:{A:string|null,B:string|null}, created:number, touched:number, clients:Set<http.ServerResponse>}>} */
+/** @type {Map<string, {code:string, state:any, seats:Object<string,string|null>, created:number, touched:number, clients:Set<http.ServerResponse>, timer:any}>} */
 const rooms = new Map();
 
 function newCode() {
@@ -62,15 +63,37 @@ function readJson(req) {
   });
 }
 
-function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats }); }
+function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, created: room.created }); }
 function broadcast(room) {
   const data = `data: ${payload(room)}\n\n`;
   for (const res of room.clients) res.write(data);
+  botTurn(room);
+}
+const seatOf = (room, cid) => room.state.order.find(p => room.seats[p] === cid) || null;
+const full = room => room.state.order.every(p => room.seats[p]);
+
+// ходы ботов: сервер играет за места 'bot', когда все люди в сборе
+function botTurn(room) {
+  clearTimeout(room.timer);
+  const s = room.state;
+  if (s.winner || !full(room)) return;
+  const p = E.actor(s);
+  if (room.seats[p] !== 'bot') return;
+  room.timer = setTimeout(() => {
+    if (room.state !== s) return;
+    const next = structuredClone(s);
+    const a = E.bot(next, p);
+    if (!a) return;
+    try { E.apply(next, p, a); }
+    catch (e) { E.apply(next, p, next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }); }
+    room.state = next; room.touched = Date.now();
+    broadcast(room);
+  }, s.phase === 'defend' ? 900 : 800);
 }
 
 function sweep() {
   const now = Date.now();
-  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL && room.clients.size === 0) rooms.delete(code);
+  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL && room.clients.size === 0) { clearTimeout(room.timer); rooms.delete(code); }
 }
 setInterval(sweep, 10 * 60 * 1000).unref();
 
@@ -84,16 +107,25 @@ async function api(req, res, url) {
   if (parts.length === 2 && req.method === 'POST') {
     const b = await readJson(req);
     if (!validCid(b.cid)) return fail(res, 400, 'Нет идентификатора игрока');
-    const seat = b.seat === 'B' ? 'B' : 'A';
+    const cfg = b.cfg && typeof b.cfg === 'object' ? b.cfg : {};
     sweep();
     if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Сервер переполнен, попробуйте позже');
+    let state;
+    try {
+      const heroes = Array.isArray(cfg.heroes) ? cfg.heroes.map(String).slice(0, 4) : ['holmes', 'dracula'];
+      state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: E.BOARDS[cfg.board] ? cfg.board : 'london', heroes, mode: cfg.mode === 'teams' ? 'teams' : 'ffa' });
+    } catch (e) { return fail(res, 400, e.message || 'Неверные настройки партии'); }
+    const bots = Array.isArray(cfg.bots) ? cfg.bots : [];
+    const seats = {};
+    for (const p of state.order) seats[p] = p !== 'A' && bots.includes(p) ? 'bot' : null;
+    seats.A = b.cid;
+    if (state.order.every(p => seats[p])) return fail(res, 400, 'Нужно хотя бы одно место для друга');
     const code = newCode();
     const now = Date.now();
-    const room = { code, state: E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0 }), seats: { A: null, B: null }, created: now, touched: now, clients: new Set() };
-    room.seats[seat] = b.cid;
+    const room = { code, state, seats, created: now, touched: now, clients: new Set(), timer: null };
     rooms.set(code, room);
-    console.log(`  [${code}] комната создана`);
-    return send(res, 200, { code, seat });
+    console.log(`  [${code}] комната создана: ${state.board}, ${state.order.length} места`);
+    return send(res, 200, { code, seat: 'A' });
   }
 
   const code = String(parts[2] || '').toUpperCase();
@@ -105,13 +137,13 @@ async function api(req, res, url) {
   if (parts[3] === 'join' && req.method === 'POST') {
     const b = await readJson(req);
     if (!validCid(b.cid)) return fail(res, 400, 'Нет идентификатора игрока');
-    let seat = room.seats.A === b.cid ? 'A' : room.seats.B === b.cid ? 'B' : null;
+    let seat = seatOf(room, b.cid);
     if (!seat) {
-      seat = !room.seats.A ? 'A' : !room.seats.B ? 'B' : null;
-      if (!seat) return fail(res, 409, 'В комнате уже два игрока');
+      seat = room.state.order.find(p => !room.seats[p]) || null;
+      if (!seat) return fail(res, 409, 'В комнате нет свободных мест');
       room.seats[seat] = b.cid;
       room.touched = Date.now();
-      console.log(`  [${code}] второй игрок вошёл`);
+      console.log(`  [${code}] игрок вошёл на место ${seat}`);
       broadcast(room);
     }
     return send(res, 200, { code, seat });
@@ -130,8 +162,9 @@ async function api(req, res, url) {
   // сделать ход
   if (parts[3] === 'action' && req.method === 'POST') {
     const b = await readJson(req);
-    const seat = room.seats.A === b.cid ? 'A' : room.seats.B === b.cid ? 'B' : null;
+    const seat = seatOf(room, b.cid);
     if (!seat) return fail(res, 403, 'Вы не игрок этой комнаты');
+    if (!full(room)) return fail(res, 409, 'Ждём остальных игроков');
     if (!b.action || typeof b.action !== 'object' || typeof b.action.t !== 'string') return fail(res, 400, 'Нет действия');
     const next = structuredClone(room.state);
     try { E.apply(next, seat, b.action); }
@@ -186,9 +219,9 @@ server.on('error', e => {
 server.listen(port, '0.0.0.0', () => {
   const lan = [];
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) lan.push(a.address);
-  console.log(`\n  🎩  Лондонский туман — сервер запущен\n\n  Локально:    http://localhost:${port}`);
+  console.log(`\n  🎩  Лондонский туман 2.0 — сервер запущен\n\n  Локально:    http://localhost:${port}`);
   for (const ip of lan) console.log(`  В сети:      http://${ip}:${port}`);
-  console.log(`\n  Откройте адрес в браузере, выберите «Онлайн с другом» → «Создать комнату»\n  и отправьте другу ссылку-приглашение.\n  Остановить сервер: Ctrl+C\n`);
+  console.log(`\n  Откройте адрес в браузере, выберите героев и «Создать комнату»,\n  затем отправьте друзьям ссылку-приглашение.\n  Остановить сервер: Ctrl+C\n`);
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { for (const r of rooms.values()) for (const c of r.clients) c.end(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 500).unref(); });

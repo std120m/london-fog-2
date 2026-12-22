@@ -1,58 +1,116 @@
-// Движок правил «Лондонский туман» — общий для страницы и симуляции баланса.
+// Движок правил «Лондонский туман» — общий для страницы, сервера и симуляции баланса.
 (function (root) {
   'use strict';
 
-  // ---------- Поле: «Туманный Лондон» ----------
-  // Одна большая карта по картинке img/board.webp (1536×1024), 6 зон. Клетка на стыке зон принадлежит всем им.
-  // Дороги образуют кольца, тупиков нет; берега Темзы связаны двумя мостами.
-  const W = 1536, H = 1024;
-  const ZONES = {
-    park:     { name: 'Гайд-парк', color: '#5cb85a' },
-    market:   { name: 'Рыночная площадь', color: '#e8b53a' },
-    church:   { name: 'Приход Св. Луки', color: '#9a72d6' },
-    cemetery: { name: 'Старое кладбище', color: '#3fb0a6' },
-    slums:    { name: 'Трущобы', color: '#e0587f' },
-    docks:    { name: 'Доки', color: '#e2733a' },
-  };
-  const NAMED = {
-    P0: [80, 60, ['park']], P1: [300, 45, ['park']], P2: [505, 95, ['park', 'market']], P3: [95, 215, ['park']],
-    P4: [400, 200, ['park']], P5: [240, 300, ['park']], P6: [505, 320, ['park', 'market']],
-    M0: [660, 95, ['market']], M1: [590, 215, ['market']], M2: [760, 255, ['market']], M3: [905, 150, ['market', 'church']],
-    M4: [700, 305, ['market']], M5: [950, 320, ['market', 'church']],
-    C0: [1030, 70, ['church']], C1: [1250, 90, ['church']], C2: [1450, 60, ['church']], C3: [1150, 300, ['church']], C4: [1400, 260, ['church']],
-    BL: [415, 445, ['park', 'cemetery', 'slums']], BR: [1235, 435, ['church', 'docks']],
-    G0: [170, 520, ['cemetery']], G1: [110, 720, ['cemetery']], G2: [330, 690, ['cemetery']], G3: [250, 860, ['cemetery']],
-    GS: [440, 560, ['cemetery', 'slums']], GS2: [440, 880, ['cemetery', 'slums']],
-    S0: [650, 565, ['slums']], S1: [580, 760, ['slums']], S2: [790, 720, ['slums']], S3: [660, 950, ['slums']],
-    SD: [870, 570, ['slums', 'docks']], SD2: [880, 940, ['slums', 'docks']],
-    D0: [1110, 560, ['docks']], D1: [1290, 560, ['docks']], D2: [1300, 760, ['docks']], D3: [1450, 960, ['docks']], D4: [1100, 930, ['docks']],
-  };
-  const NAMED_EDGES = 'P0-P1 P1-P2 P0-P3 P3-P5 P5-P6 P6-P4 P4-P1 P2-M0 M0-M3 M0-M1 M1-P6 M1-M2 M2-M3 M2-M4 M4-P6 M4-M5 M5-C3 M3-C0 ' +
-    'C0-C1 C1-C2 C1-C3 C2-C4 C3-C4 C3-BR BR-D1 P6-BL BL-GS ' +
-    'GS-G0 G0-G1 G1-G3 G3-GS2 G2-G0 G2-G3 GS-S0 GS2-S1 S0-SD S0-S1 S1-S2 S2-SD S1-S3 S3-SD2 S2-SD2 GS2-S3 ' +
-    'SD-D0 D0-D1 D1-D2 D2-D3 D3-D4 D4-SD2 D0-D2';
-  const KEYS = Object.keys(NAMED), IDX = Object.fromEntries(KEYS.map((k, i) => [k, i]));
-  const NODES = KEYS.map((k, i) => ({ id: i, key: k, x: NAMED[k][0], y: NAMED[k][1], zones: NAMED[k][2] }));
-  const EDGE_LIST = NAMED_EDGES.trim().split(/\s+/).map(e => e.split('-').map(k => IDX[k]));
-  const ADJ = NODES.map(() => []);
-  for (const [a, b] of EDGE_LIST) { ADJ[a].push(b); ADJ[b].push(a); }
-  // туман накрывает целые зоны и по кругу переходит в соседнюю
-  const FOG_PATH = ['park', 'market', 'church', 'docks', 'slums', 'cemetery'];
-  const FOG_START = ['church'];
-  const BRIDGES = [[IDX.P6, IDX.BL], [IDX.BL, IDX.GS], [IDX.C3, IDX.BR], [IDX.BR, IDX.D1]];
-  const START = { holmes: 'P5', watson: 'P0', dracula: 'D2', bride1: 'D1', bride2: 'D4', bride3: 'D3' };
-  const BOARD = { w: W, h: H, nodes: NODES, edges: EDGE_LIST, adj: ADJ, zones: ZONES, fogPath: FOG_PATH, bridges: BRIDGES, image: 'img/board.webp', name: 'Туманный Лондон' };
-
-  function dist(a, b) {
-    if (a === b) return 0;
-    const seen = new Set([a]); let fr = [a], d = 0;
-    while (fr.length) {
-      d++; const nx = [];
-      for (const n of fr) for (const m of ADJ[n]) if (!seen.has(m)) { if (m === b) return d; seen.add(m); nx.push(m); }
-      fr = nx;
-    }
-    return 99;
+  // ---------- Поля ----------
+  // Клетка на стыке зон принадлежит всем им. starts — стартовые углы: [герой, помощник1, помощник2, помощник3].
+  // seatSlots[n] — какой угол занимает каждое место (A, B, C, D) в партии на n игроков.
+  function makeBoard(d) {
+    const KEYS = Object.keys(d.named), IDX = Object.fromEntries(KEYS.map((k, i) => [k, i]));
+    const nodes = KEYS.map((k, i) => ({ id: i, key: k, x: d.named[k][0], y: d.named[k][1], zones: d.named[k][2] }));
+    const pair = s => s.trim().split(/\s+/).filter(Boolean).map(e => e.split('-').map(k => { if (!(k in IDX)) throw new Error('Нет клетки ' + k); return IDX[k]; }));
+    const edges = pair(d.edges);
+    const links = (d.links || []).map(l => Object.assign({}, l, { a: IDX[l.a], b: IDX[l.b] }));
+    for (const l of links) edges.push([l.a, l.b]);
+    const adj = nodes.map(() => []);
+    for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }
+    const D = nodes.map((_, a) => { const r = nodes.map(() => 99); r[a] = 0; let fr = [a], k = 0; while (fr.length) { k++; const nx = []; for (const n of fr) for (const m of adj[n]) if (r[m] === 99 && m !== a) { r[m] = k; nx.push(m); } fr = nx; } return r; });
+    const secret = new Set(links.filter(l => l.heroOnly).flatMap(l => [l.a + '-' + l.b, l.b + '-' + l.a]));
+    return {
+      id: d.id, name: d.name, w: d.w, h: d.h, image: d.image, zones: d.zones, nodes, edges, adj, D, idx: IDX,
+      links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
+      outdoor: new Set(d.outdoor || Object.keys(d.zones)),
+      bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
+      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots,
+    };
   }
+
+  // «Туманный Лондон»: картинка img/board.webp (1536×1024), 6 зон, дороги образуют кольца, берега Темзы связаны двумя мостами.
+  const LONDON = makeBoard({
+    id: 'london', name: 'Туманный Лондон', w: 1536, h: 1024, image: 'img/board.webp',
+    zones: {
+      park:     { name: 'Гайд-парк', color: '#5cb85a' },
+      market:   { name: 'Рыночная площадь', color: '#e8b53a' },
+      church:   { name: 'Приход Св. Луки', color: '#9a72d6' },
+      cemetery: { name: 'Старое кладбище', color: '#3fb0a6' },
+      slums:    { name: 'Трущобы', color: '#e0587f' },
+      docks:    { name: 'Доки', color: '#e2733a' },
+    },
+    named: {
+      P0: [80, 60, ['park']], P1: [300, 45, ['park']], P2: [505, 95, ['park', 'market']], P3: [95, 215, ['park']],
+      P4: [400, 200, ['park']], P5: [240, 300, ['park']], P6: [505, 320, ['park', 'market']],
+      M0: [660, 95, ['market']], M1: [590, 215, ['market']], M2: [760, 255, ['market']], M3: [905, 150, ['market', 'church']],
+      M4: [700, 305, ['market']], M5: [950, 320, ['market', 'church']],
+      C0: [1030, 70, ['church']], C1: [1250, 90, ['church']], C2: [1450, 60, ['church']], C3: [1150, 300, ['church']], C4: [1400, 260, ['church']],
+      BL: [415, 445, ['park', 'cemetery', 'slums']], BR: [1235, 435, ['church', 'docks']],
+      G0: [170, 520, ['cemetery']], G1: [110, 720, ['cemetery']], G2: [330, 690, ['cemetery']], G3: [250, 860, ['cemetery']],
+      GS: [440, 560, ['cemetery', 'slums']], GS2: [440, 880, ['cemetery', 'slums']],
+      S0: [650, 565, ['slums']], S1: [580, 760, ['slums']], S2: [790, 720, ['slums']], S3: [660, 950, ['slums']],
+      SD: [870, 570, ['slums', 'docks']], SD2: [880, 940, ['slums', 'docks']],
+      D0: [1110, 560, ['docks']], D1: [1290, 560, ['docks']], D2: [1300, 760, ['docks']], D3: [1450, 960, ['docks']], D4: [1100, 930, ['docks']],
+    },
+    edges: 'P0-P1 P1-P2 P0-P3 P3-P5 P5-P6 P6-P4 P4-P1 P2-M0 M0-M3 M0-M1 M1-P6 M1-M2 M2-M3 M2-M4 M4-P6 M4-M5 M5-C3 M3-C0 ' +
+      'C0-C1 C1-C2 C1-C3 C2-C4 C3-C4 C3-BR BR-D1 P6-BL BL-GS ' +
+      'GS-G0 G0-G1 G1-G3 G3-GS2 G2-G0 G2-G3 GS-S0 GS2-S1 S0-SD S0-S1 S1-S2 S2-SD S1-S3 S3-SD2 S2-SD2 GS2-S3 ' +
+      'SD-D0 D0-D1 D1-D2 D2-D3 D3-D4 D4-SD2 D0-D2',
+    bridges: [['P6', 'BL'], ['BL', 'GS'], ['C3', 'BR'], ['BR', 'D1']],
+    fogPath: ['park', 'market', 'church', 'docks', 'slums', 'cemetery'], fogStart: ['church'],
+    // углы: 0 парк, 1 доки, 2 приход, 3 кладбище. Партия на двоих — ровно расстановка 1.0.
+    starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0']],
+    seatSlots: { 2: [0, 1], 3: [0, 2, 3], 4: [0, 2, 1, 3] },
+  });
+
+  // «Особняк»: картинка img/board-manor.webp (1536×1024). Дом — сверху (в нём сумрак), сад — снизу (там туман).
+  // Наверху (галерея, кабинет, спальня) — по парадной лестнице, по чёрной лестнице из кухни и по плющу с балкона.
+  const MANOR = makeBoard({
+    id: 'manor', name: 'Особняк', w: 1536, h: 1024, image: 'img/board-manor.webp', walls: true,
+    zones: {
+      kitchen:  { name: 'Кухня', color: '#e8b53a' },
+      library:  { name: 'Библиотека', color: '#c0733a' },
+      hall:     { name: 'Холл', color: '#e0587f' },
+      gallery:  { name: 'Галерея', color: '#9a72d6' },
+      study:    { name: 'Кабинет', color: '#4fa3d8' },
+      bedroom:  { name: 'Спальня', color: '#3fb0a6' },
+      conserv:  { name: 'Оранжерея', color: '#9fd25a' },
+      maze:     { name: 'Лабиринт', color: '#5cb85a' },
+      yard:     { name: 'Двор', color: '#d8cfa0' },
+    },
+    outdoor: ['maze', 'yard'],
+    named: {
+      K0: [165, 175, ['kitchen']], K1: [305, 110, ['kitchen']], K2: [445, 170, ['kitchen']],
+      W0: [55, 200, ['maze']], W1: [50, 440, ['maze']],
+      L0: [150, 320, ['library']], L1: [290, 365, ['library']], L2: [440, 300, ['library']], L3: [420, 430, ['library']],
+      H0: [575, 300, ['hall']], H1: [600, 425, ['hall']], H2: [770, 395, ['hall']], H3: [945, 290, ['hall']], H4: [930, 425, ['hall']],
+      ST: [770, 255, ['hall', 'gallery']], HP: [770, 560, ['hall', 'yard']],
+      GA0: [545, 150, ['gallery']], GA1: [770, 125, ['gallery']], GA2: [975, 145, ['gallery']],
+      S0: [1070, 120, ['study']], S1: [1205, 195, ['study']], S2: [1360, 135, ['study']],
+      B0: [1090, 300, ['bedroom']], B1: [1345, 325, ['bedroom']], BA: [1445, 300, ['bedroom', 'yard']],
+      C0: [1100, 500, ['conserv']], C1: [1280, 500, ['conserv']],
+      IV: [1450, 560, ['yard']], F0: [690, 650, ['yard']], F1: [905, 690, ['yard']], F2: [790, 830, ['yard']], GT: [780, 960, ['yard']],
+      Y5: [1110, 680, ['yard']], CH: [1310, 805, ['yard']], Y6: [1120, 890, ['yard']], Y7: [1460, 885, ['yard']],
+      MZ0: [110, 630, ['maze']], MZ1: [330, 615, ['maze']], MZ2: [580, 640, ['maze']], MZ3: [215, 770, ['maze']],
+      MZ4: [450, 760, ['maze']], MZ5: [490, 880, ['maze']], MZ6: [140, 885, ['maze']],
+    },
+    edges: 'K0-K1 K1-K2 K0-K2 K0-W0 W0-W1 W1-L0 W1-MZ0 K2-H0 L0-L1 L1-L2 L0-L3 L1-L3 L2-L3 L2-K2 L3-H1 ' +
+      'H0-H1 H1-H2 H0-H2 H2-H4 H3-H4 H3-H2 H2-ST ST-GA1 H2-HP H4-C0 GA0-GA1 GA1-GA2 GA2-S0 GA2-B0 ' +
+      'S0-S1 S1-S2 S0-S2 S1-B0 B0-B1 B1-BA C0-C1 C1-IV C0-Y5 IV-Y7 ' +
+      'HP-F0 HP-F1 F0-F2 F1-F2 F2-GT F1-Y5 Y5-CH CH-Y7 CH-Y6 Y6-GT ' +
+      'F0-MZ2 MZ0-MZ1 MZ1-MZ2 MZ0-MZ3 MZ1-MZ4 MZ3-MZ4 MZ4-MZ5 MZ3-MZ6 MZ6-MZ5 MZ5-F2',
+    links: [
+      { a: 'K2', b: 'GA0', kind: 'stairs', name: 'Чёрная лестница' },
+      { a: 'BA', b: 'IV', kind: 'ivy', name: 'Плющ под балконом' },
+      { a: 'L1', b: 'CH', kind: 'secret', name: 'Потайной ход', heroOnly: true },
+    ],
+    fogPath: ['hall', 'yard', 'conserv', 'bedroom', 'study', 'gallery', 'kitchen', 'library', 'maze'], fogStart: ['gallery'],
+    // углы: 0 кухня, 1 каретный сарай, 2 кабинет, 3 лабиринт
+    starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4']],
+    seatSlots: { 2: [1, 2], 3: [0, 2, 1], 4: [0, 2, 1, 3] },
+  });
+
+  const BOARDS = { london: LONDON, manor: MANOR };
+  const BOARD = LONDON; // для старого кода
+  const bd = s => BOARDS[s.board || 'london'];
+  function dist(a, b, s) { return (s && s.board ? bd(s) : LONDON).D[a][b]; }
 
   // ---------- Герои ----------
   const HEROES = {
@@ -60,23 +118,34 @@
       name: 'Шерлок Холмс', color: '#2f6f8f',
       ability: 'Дедукция. В начале своего хода получите 1 улику (не больше 3). В бою можно тратить улики: каждая даёт +1 к значению вашей карты.',
       fighters: [
-        { id: 'holmes', name: 'Холмс', hero: true, hp: 16, speed: 2, ranged: false, start: IDX.P5 },
-        { id: 'watson', name: 'Ватсон', hero: false, hp: 8, speed: 2, ranged: true, start: IDX.P0 },
+        { id: 'holmes', name: 'Холмс', hero: true, hp: 16, speed: 2, ranged: false },
+        { id: 'watson', name: 'Ватсон', hero: false, hp: 8, speed: 2, ranged: true },
       ],
     },
     dracula: {
       name: 'Граф Дракула', color: '#9b2335',
       ability: 'Жажда крови. Когда Дракула наносит урон в бою, он лечит 1. Три бесплотные невесты сражаются рядом: сквозь них можно проходить.',
       fighters: [
-        { id: 'dracula', name: 'Дракула', hero: true, hp: 13, speed: 2, ranged: false, start: IDX.D2 },
-        { id: 'bride1', name: 'Алая невеста', hero: false, hp: 2, speed: 2, ranged: false, start: IDX.D1 },
-        { id: 'bride2', name: 'Бледная невеста', hero: false, hp: 2, speed: 2, ranged: false, start: IDX.D4 },
-        { id: 'bride3', name: 'Тёмная невеста', hero: false, hp: 2, speed: 2, ranged: false, start: IDX.D3 },
+        { id: 'dracula', name: 'Дракула', hero: true, hp: 13, speed: 2, ranged: false },
+        { id: 'bride1', name: 'Алая невеста', hero: false, hp: 2, speed: 2, ranged: false },
+        { id: 'bride2', name: 'Бледная невеста', hero: false, hp: 2, speed: 2, ranged: false },
+        { id: 'bride3', name: 'Тёмная невеста', hero: false, hp: 2, speed: 2, ranged: false },
       ],
     },
+    griffin: {
+      name: 'Человек-невидимка', color: '#3f8f9b',
+      ability: 'Невидимость. В начале своего хода Гриффин становится невидимым: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раскрывается до своего хода, если атаковал или получил урон. В тумане его видно, в сумраке — нет.',
+      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 18, speed: 2, ranged: false }],
+    },
+    jekyll: {
+      name: 'Джекил и Хайд', color: '#7a8f2f',
+      ability: 'Двойная природа. Джекил: скорость 2, добирает руку до 6. Хайд: скорость 3, +1 к своим атакам. Сменить облик — 1 фонарь. Раненый в бою Джекил в начале своего хода сам становится Хайдом.',
+      fighters: [{ id: 'jekyll', name: 'Джекил', hero: true, hp: 16, speed: 2, ranged: false, forms: true }],
+    },
   };
+  const HERO_IDS = Object.keys(HEROES);
 
-  // who: any | hero | side. type: atk | def | uni | trick
+  // who: any | hero | side | jekyll | hyde. type: atk | def | uni | trick
   const CARDS = {
     // Холмс
     cane:      { hero: 'holmes', n: 3, name: 'Удар тростью', type: 'atk', val: 4, who: 'any', text: '' },
@@ -99,10 +168,33 @@
     gaze:      { hero: 'dracula', n: 3, name: 'Гипнотический взгляд', type: 'uni', val: 2, who: 'any', text: 'Если при атаке нанесён урон, противник сбрасывает случайную карту.' },
     bats:      { hero: 'dracula', n: 1, name: 'Стая летучих мышей', type: 'trick', val: 0, who: 'hero', text: '1 урон каждому врагу рядом с Дракулой.' },
     nightcall: { hero: 'dracula', n: 1, name: 'Зов ночи', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 1 карту. Дракула перемещается до 4 клеток.' },
+    // Человек-невидимка
+    void:      { hero: 'griffin', n: 3, name: 'Удар из пустоты', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин невидим: +2 к атаке.' },
+    poker:     { hero: 'griffin', n: 3, name: 'Кочерга', type: 'atk', val: 4, who: 'hero', text: '' },
+    ihand:     { hero: 'griffin', n: 3, name: 'Невидимая рука', type: 'uni', val: 2, who: 'hero', text: 'Если Гриффин невидим: +1 и в атаке, и в защите.' },
+    breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +2 к защите.' },
+    slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 3, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
+    haunt:     { hero: 'griffin', n: 1, name: 'Наваждение в Айпинге', type: 'trick', val: 0, who: 'hero', target: true, text: 'Летит мебель: 1 урон бойцу в 2 шагах от Гриффина, его хозяин сбрасывает случайную карту.' },
+    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Гриффин снова невидим и перемещается до 3 клеток.' },
+    money:     { hero: 'griffin', n: 2, name: 'Украденные деньги', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
+    terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
+    // Джекил и Хайд
+    hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 4, who: 'hyde', text: '' },
+    trample:   { hero: 'jekyll', n: 3, name: 'Растоптать', type: 'atk', val: 4, who: 'hyde', text: 'Против помощника: +2 к атаке.' },
+    fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 4, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
+    facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 5, who: 'jekyll', text: '' },
+    method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 2, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
+    will:      { hero: 'jekyll', n: 1, name: 'Завещание', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил лечит 2. Возьмите 1 карту.' },
+    elixir:    { hero: 'jekyll', n: 2, name: 'Эликсир', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил становится Хайдом и перемещается до 3 клеток.' },
+    salt:      { hero: 'jekyll', n: 1, name: 'Белая соль', type: 'trick', val: 0, who: 'any', text: 'Смените облик бесплатно. Возьмите 1 карту.' },
+    door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 1, who: 'any', text: 'После боя отойдите до 2 клеток от атакующего.' },
   };
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
-  const COST = { move: 1, attack: 2, trick: 1 };
+  // числа новых механик (подобраны симуляцией, tools/tune2.js)
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: true, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2 };
+  const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
+  const SEATS = ['A', 'B', 'C', 'D'];
 
   // ---------- RNG ----------
   function rnd(s) { // mulberry32, state хранится в s.rng
@@ -114,19 +206,36 @@
   function shuffle(s, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   // ---------- Создание партии ----------
+  // opts: { seed, board: 'london'|'manor', heroes: ['holmes','dracula',...] | A,B,C,D, mode: 'duel'|'ffa'|'teams', first }
   function newGame(opts) {
-    const o = Object.assign({ seed: Date.now() >>> 0, A: 'holmes', B: 'dracula', first: null }, opts || {});
-    const s = { rng: o.seed >>> 0, players: {}, fighters: {}, fog: FOG_START.slice(), round: 1, log: [], winner: null, seq: 0 };
-    for (const p of ['A', 'B']) {
-      const hero = o[p];
+    const o = Object.assign({ seed: Date.now() >>> 0, board: 'london', mode: null, first: null }, opts || {});
+    let heroes = o.heroes;
+    if (!heroes) { heroes = []; for (const p of SEATS) if (o[p]) heroes.push(o[p]); if (!heroes.length) heroes = ['holmes', 'dracula']; }
+    const n = heroes.length;
+    if (n < 2 || n > 4) throw new Error('Нужно от 2 до 4 игроков');
+    if (new Set(heroes).size !== n) throw new Error('Один герой не может играть за двоих');
+    for (const h of heroes) if (!HEROES[h]) throw new Error('Нет героя ' + h);
+    if (!BOARDS[o.board]) throw new Error('Нет поля ' + o.board);
+    const mode = n === 2 ? 'duel' : (o.mode === 'teams' && n === 4 ? 'teams' : 'ffa');
+    const order = SEATS.slice(0, n);
+    const B = BOARDS[o.board];
+    const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: B.fogStart.slice(), round: 1, log: [], winner: null, winners: null, seq: 0 };
+    order.forEach((p, i) => { s.team[p] = mode === 'teams' ? (i % 2 ? 'B' : 'A') : p; });
+    order.forEach((p, i) => {
+      const hero = heroes[i];
       const deck = [];
       let k = 0;
-      for (const [key, c] of Object.entries(CARDS)) if (c.hero === hero) for (let i = 0; i < c.n; i++) deck.push({ id: p + (k++), k: key });
+      for (const [key, c] of Object.entries(CARDS)) if (c.hero === hero) for (let j = 0; j < c.n; j++) deck.push({ id: p + (k++), k: key });
       shuffle(s, deck);
-      s.players[p] = { hero, deck, hand: deck.splice(0, HAND), discard: [], clues: 0 };
-      for (const f of HEROES[hero].fighters) s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: f.start, alive: true };
-    }
-    s.first = o.first || (rnd(s) < 0.5 ? 'A' : 'B');
+      s.players[p] = { hero, deck, hand: deck.splice(0, HAND), discard: [], clues: 0, out: false };
+      if (hero === 'griffin') s.players[p].seen = false;
+      const slot = B.starts[B.seatSlots[n][i]];
+      HEROES[hero].fighters.forEach((f, j) => {
+        const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
+        if (f.forms) F.form = 'jekyll';
+      });
+    });
+    s.first = o.first || order[Math.floor(rnd(s) * n)];
     s.turn = s.first;
     s.energy = ENERGY;
     s.phase = 'main';
@@ -138,36 +247,74 @@
   }
 
   function log(s, t) { s.log.push(t); if (s.log.length > 60) s.log.shift(); }
-  const other = p => (p === 'A' ? 'B' : 'A');
   const card = c => CARDS[c.k];
+  const seatsOf = s => s.order || ['A', 'B'];
+  const isFoe = (s, p, q) => (s.team ? s.team[p] !== s.team[q] : p !== q);
+  // «Соперник» для партии на двоих (старый интерфейс)
+  const other = (p, s) => { if (s && s.order && s.order.length > 2) throw new Error('other() только для двоих'); return p === 'A' ? 'B' : 'A'; };
   const fightersOf = (s, p) => Object.values(s.fighters).filter(f => f.owner === p && f.alive);
+  const foesOf = (s, p) => Object.values(s.fighters).filter(f => f.alive && isFoe(s, p, f.owner));
   const heroOf = (s, p) => Object.values(s.fighters).find(f => f.owner === p && f.hero);
   const occupied = (s, n) => Object.values(s.fighters).some(f => f.alive && f.node === n);
-  const inFog = (s, n) => NODES[n].zones.some(z => s.fog.includes(z));
-  const fogNodes = s => NODES.filter(n => inFog(s, n.id)).map(n => n.id);
-  function canUse(c, f) { return c.who === 'any' || (c.who === 'hero' ? f.hero : !f.hero); }
+  const inFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z));
+  const fogNodes = s => bd(s).nodes.filter(n => inFog(s, n.id)).map(n => n.id);
+  // на улице туман, в доме сумрак
+  const outdoorFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z) && bd(s).outdoor.has(z));
+  // Гриффина выдаёт подвижная зона (туман или сумрак)
+  const revealFog = (s, n) => (RULES.fogReveal ? inFog(s, n) : outdoorFog(s, n));
+  const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? 'туман' : 'сумрак');
+  function canUse(c, f) {
+    if (c.who === 'any') return true;
+    if (c.who === 'hero') return f.hero;
+    if (c.who === 'side') return !f.hero;
+    if (c.who === 'jekyll' || c.who === 'hyde') return f.form === c.who;
+    return false;
+  }
+  // Гриффин невидим?
+  function invisible(s, f) { return !!f && f.id === 'griffin' && f.alive && !s.players[f.owner].seen && !revealFog(s, f.node); }
+  // линия видимости для стрельбы: в доме — только в пределах одной комнаты, на улице — свободно
+  function los(s, a, b) {
+    const B = bd(s);
+    if (!B.walls) return true;
+    const za = B.nodes[a].zones, zb = B.nodes[b].zones;
+    if (za.some(z => zb.includes(z))) return true;
+    return za.some(z => B.outdoor.has(z)) && zb.some(z => B.outdoor.has(z));
+  }
+  const handLimit = (s, p) => { const h = heroOf(s, p); return h && h.form === 'jekyll' ? HAND + RULES.jekyllHand : HAND; };
+  function setForm(s, f, form, why) {
+    if (!f || !f.form || f.form === form) return;
+    f.form = form; f.speed = form === 'hyde' ? RULES.hydeSpeed : 2; f.name = form === 'hyde' ? 'Хайд' : 'Джекил';
+    log(s, form === 'hyde' ? `Джекил превращается в Хайда${why ? ' (' + why + ')' : ''}.` : `Хайд снова становится Джекилом${why ? ' (' + why + ')' : ''}.`);
+  }
 
   function startTurn(s, first) {
     const P = s.players[s.turn];
     if (!first) s.energy = ENERGY;
     s.movesThisTurn = 0;
     s.played = 0;
-    if (P.hero === 'holmes' && heroOf(s, s.turn).alive && P.clues < MAX_CLUES) P.clues++;
+    s.buff = null;
+    s.shifted = false;
+    const h = heroOf(s, s.turn);
+    if (P.hero === 'holmes' && h.alive && P.clues < MAX_CLUES) P.clues++;
+    if (P.hero === 'griffin') P.seen = false;
+    if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
+    P.rage = false;
   }
 
   // ---------- Перемещение ----------
   function reachable(s, fid, speed) {
-    const f = s.fighters[fid];
+    const B = bd(s), f = s.fighters[fid];
     const sp = speed == null ? f.speed : speed;
     const res = new Set([f.node]);
     let fr = [f.node];
     const seen = new Set([f.node]);
     for (let d = 0; d < sp; d++) {
       const nx = [];
-      for (const n of fr) for (const m of ADJ[n]) {
+      for (const n of fr) for (const m of B.adj[n]) {
         if (seen.has(m)) continue;
+        if (!f.hero && B.secret.has(n + '-' + m)) continue; // потайной ход — только для героев
         const occ = Object.values(s.fighters).find(x => x.alive && x.node === m);
-        if (occ && occ.owner !== f.owner && !/^bride/.test(occ.id)) continue; // через врагов нельзя, но невесты бесплотны
+        if (occ && isFoe(s, f.owner, occ.owner) && !/^bride/.test(occ.id)) continue; // через врагов нельзя, но невесты бесплотны
         seen.add(m); nx.push(m);
         if (!occ) res.add(m);
       }
@@ -177,28 +324,38 @@
   }
 
   function inRange(s, att, def) {
-    if (!att.alive || !def.alive || att.owner === def.owner) return false;
-    if (ADJ[att.node].includes(def.node)) return true;
-    if (att.ranged && !inFog(s, def.node) && dist(att.node, def.node) <= 2) return true;
+    if (!att.alive || !def.alive || !isFoe(s, att.owner, def.owner)) return false;
+    if (bd(s).adj[att.node].includes(def.node)) return true;
+    if (att.ranged && !inFog(s, def.node) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
     return false;
   }
 
   // ---------- Значения в бою ----------
   function atkValue(s, cb, defCard) {
     const c = CARDS[cb.card.k];
-    let v = c.val + (cb.clues || 0);
-    if (cb.card.k === 'fogstrike' && inFog(s, s.fighters[cb.att].node)) v += 2;
+    let v = c.val + (cb.clues || 0) + (cb.buff || 0);
+    const a = s.fighters[cb.att], d = s.fighters[cb.def];
+    if (cb.card.k === 'fogstrike' && inFog(s, a.node)) v += 2;
     if (cb.card.k === 'baritsu' && !defCard) v += 2;
+    if (cb.card.k === 'void' && cb.attInv) v += RULES.voidBonus;
+    if (cb.card.k === 'ihand' && cb.attInv) v += RULES.ihandBonus;
+    if (cb.card.k === 'trample' && d && !d.hero) v += RULES.trampleBonus;
+    if (cb.card.k === 'fury' && a.hp * 2 < a.max) v += 2;
+    if (a.form === 'hyde') v += RULES.hydeAtk;
     return v;
   }
   function defValue(s, cb, defCard, clues) {
-    if (!defCard) return clues || 0;
+    const inv = cb.defInv ? RULES.invDef : 0;
+    if (!defCard) return (clues || 0) + inv;
     const c = CARDS[defCard.k];
-    let v = c.val + (clues || 0);
+    let v = c.val + (clues || 0) + inv;
+    const d = s.fighters[cb.def];
     if (defCard.k === 'servant') {
-      const d = s.fighters[cb.def];
-      if (Object.values(s.fighters).some(r => r.alive && /^bride/.test(r.id) && r.id !== d.id && ADJ[d.node].includes(r.node))) v += 2;
+      if (Object.values(s.fighters).some(r => r.alive && /^bride/.test(r.id) && r.id !== d.id && r.owner === d.owner && bd(s).adj[d.node].includes(r.node))) v += 2;
     }
+    if (defCard.k === 'fury' && d.hp * 2 < d.max) v += 2;
+    if (defCard.k === 'breath' && cb.defInv) v += RULES.breathBonus;
+    if (defCard.k === 'ihand' && cb.defInv) v += RULES.ihandBonus;
     return v;
   }
 
@@ -206,11 +363,29 @@
     if (!f.alive || n <= 0) return;
     f.hp = Math.max(0, f.hp - n);
     log(s, `${f.name} получает ${n} урона${why ? ' (' + why + ')' : ''}. Здоровье: ${f.hp}.`);
+    if (f.id === 'griffin') s.players[f.owner].seen = true;
+    if (f.form === 'jekyll' && s.combat && s.combat.def === f.id) s.players[f.owner].rage = true;
     if (f.hp === 0) {
       f.alive = false;
       log(s, `${f.name} выбывает из боя!`);
-      if (f.hero) { s.winner = other(f.owner); s.phase = 'over'; log(s, `Победа: ${HEROES[s.players[s.winner].hero].name}!`); }
-      
+      if (f.hero) eliminate(s, f.owner);
+    }
+  }
+  // герой пал: игрок выбывает вместе с помощниками; если осталась одна сторона — победа
+  function eliminate(s, p) {
+    const P = s.players[p];
+    P.out = true;
+    if (seatsOf(s).length === 2) { s.winner = other(p); s.winners = [s.winner]; s.phase = 'over'; log(s, `Победа: ${HEROES[s.players[s.winner].hero].name}!`); return; }
+    for (const f of Object.values(s.fighters)) if (f.owner === p && f.alive) { f.alive = false; log(s, `${f.name} покидает поле.`); }
+    log(s, `${HEROES[P.hero].name} выбывает из партии.`);
+    const alive = seatsOf(s).filter(q => !s.players[q].out);
+    const teams = new Set(alive.map(q => s.team[q]));
+    if (teams.size <= 1) {
+      const t = s.team[alive[0]];
+      s.winners = seatsOf(s).filter(q => s.team[q] === t);
+      s.winner = alive[0];
+      s.phase = 'over';
+      log(s, `Победа: ${s.winners.map(q => HEROES[s.players[q].hero].name).join(' и ')}!`);
     }
   }
   function heal(s, f, n, why) {
@@ -221,7 +396,7 @@
   function draw(s, p, n) {
     const P = s.players[p];
     for (let i = 0; i < n; i++) {
-      if (!P.deck.length) { damage(s, heroOf(s, p), 1, 'колода пуста'); if (s.winner) return; continue; }
+      if (!P.deck.length) { damage(s, heroOf(s, p), 1, 'колода пуста'); if (s.winner || P.out) return; continue; }
       P.hand.push(P.deck.pop());
     }
   }
@@ -232,6 +407,19 @@
     const [c] = P.hand.splice(i, 1); P.discard.push(c);
     if (p === s.turn) s.played = (s.played || 0) + 1;
     return c;
+  }
+  function discardRandom(s, p, why) {
+    const H = s.players[p].hand;
+    if (!H.length) return;
+    const i = Math.floor(rnd(s) * H.length); const [x] = H.splice(i, 1); s.players[p].discard.push(x);
+    log(s, `${why}: сброшена карта «${CARDS[x.k].name}».`);
+  }
+  // отойти от атакующего (автоматически): клетка подальше от него
+  function retreat(s, f, steps, from) {
+    if (!f.alive) return;
+    let best = f.node, bd0 = dist(from, f.node, s);
+    for (const n of reachable(s, f.id, steps)) { const d = dist(from, n, s); if (d > bd0) { bd0 = d; best = n; } }
+    if (best !== f.node) { f.node = best; log(s, `${f.name} отходит.`); }
   }
 
   // ---------- Допустимые действия ----------
@@ -257,7 +445,7 @@
     // main
     if (s.energy >= COST.move) out.push({ t: 'move' });
     if (s.energy >= COST.attack) {
-      for (const a of fightersOf(s, p)) for (const d of fightersOf(s, other(p))) if (inRange(s, a, d))
+      for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) if (inRange(s, a, d))
         for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a)) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
     }
     if (s.energy >= COST.trick) {
@@ -268,12 +456,14 @@
         else out.push({ t: 'trick', card: c.id });
       }
     }
+    const h = heroOf(s, p);
+    if (h && h.alive && h.form && !s.shifted && (RULES.freeShift || s.energy >= COST.transform)) out.push({ t: 'transform' });
     out.push({ t: 'end' });
     return out;
   }
 
   function trickTargets(s, k, user) {
-    if (k === 'ambush') return fightersOf(s, other(user.owner)).filter(d => !inFog(s, d.node) && dist(user.node, d.node) <= 2).map(d => d.id);
+    if (k === 'ambush' || k === 'haunt') return foesOf(s, user.owner).filter(d => !inFog(s, d.node) && dist(user.node, d.node, s) <= 2 && los(s, user.node, d.node) && !invisible(s, d)).map(d => d.id);
     return [];
   }
 
@@ -308,7 +498,10 @@
         P.clues -= clues;
         P.hand.splice(P.hand.indexOf(c), 1);
         s.energy -= COST.attack;
-        s.combat = { att: att.id, def: def.id, card: c, clues, attPlayer: p, defPlayer: other(p) };
+        s.combat = { att: att.id, def: def.id, card: c, clues, attPlayer: p, defPlayer: def.owner };
+        if (invisible(s, att)) s.combat.attInv = true;
+        if (invisible(s, def)) s.combat.defInv = true;
+        if (s.buff && s.buff.p === p) { s.combat.buff = s.buff.atk; s.buff = null; }
         s.phase = 'defend';
         log(s, `${att.name} атакует бойца ${def.name}.`);
         break;
@@ -336,20 +529,39 @@
         trick(s, p, c.k, user, a);
         break;
       }
+      case 'transform': {
+        need(s.phase === 'main' && !s.shifted, 'Облик уже менялся в этот ход');
+        need(RULES.freeShift || s.energy >= COST.transform, 'Нет энергии');
+        const h = heroOf(s, p); need(h && h.alive && h.form, 'Этот герой не меняет облик');
+        if (!RULES.freeShift) s.energy -= COST.transform;
+        s.shifted = true;
+        setForm(s, h, h.form === 'jekyll' ? 'hyde' : 'jekyll');
+        break;
+      }
       case 'end': { need(s.phase === 'main', ''); endTurn(s); break; }
       default: throw new Error('Неизвестное действие');
     }
+    // игрок выбыл в свой ход (например, от «колода пуста») — ход переходит дальше
+    if (!s.winner && s.players[s.turn].out) { s.phase = 'main'; s.combat = null; s.move = null; passTurn(s); }
     return s;
   }
   function need(c, m) { if (!c) throw new Error(m || 'Нельзя'); }
 
   function trick(s, p, k, user, a) {
     const P = s.players[p];
+    const adj = bd(s).adj;
     if (k === 'violin') { heal(s, user, 2); if (P.clues < MAX_CLUES) P.clues++; }
     if (k === 'informants') draw(s, p, 2);
     if (k === 'ambush') damage(s, s.fighters[a.target], 2, 'выстрел из засады');
-    if (k === 'bats') for (const d of fightersOf(s, other(p))) if (ADJ[user.node].includes(d.node)) damage(s, d, 1, 'летучие мыши');
-    if (k === 'nightcall') { draw(s, p, 1); if (!s.winner) { s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 4 }; } }
+    if (k === 'bats') for (const d of foesOf(s, p)) if (adj[user.node].includes(d.node) && !invisible(s, d)) damage(s, d, 1, 'летучие мыши');
+    if (k === 'nightcall') { draw(s, p, 1); if (!s.winner && !P.out) { s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 4 }; } }
+    if (k === 'haunt') { const t = s.fighters[a.target]; damage(s, t, 1, 'летящая мебель'); if (!s.winner && !s.players[t.owner].out) discardRandom(s, t.owner, 'Наваждение'); }
+    if (k === 'strip') { P.seen = false; s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
+    if (k === 'money') draw(s, p, 2);
+    if (k === 'terror') s.buff = { p, atk: 2 };
+    if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
+    if (k === 'elixir') { setForm(s, user, 'hyde', 'эликсир'); s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
+    if (k === 'salt') { setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'белая соль'); draw(s, p, 1); }
   }
 
   function resolveCombat(s, dc, dclues) {
@@ -360,29 +572,35 @@
     const dv = defValue(s, cb, dc, dclues);
     const ac = CARDS[cb.card.k], dcd = dc ? CARDS[dc.k] : null;
     cb.reveal = { id: s.seq, att: cb.att, target: cb.def, atk: cb.card, def: dc, av, dv, aClues: cb.clues, dClues: dclues, dmg: 0 };
+    if (cb.attInv) cb.reveal.attInv = true;
+    if (cb.defInv) cb.reveal.defInv = true;
     log(s, `Вскрытие: «${ac.name}» (${av}) против ${dcd ? '«' + dcd.name + '» (' + dv + ')' : 'пустой защиты' + (dv ? ' (' + dv + ')' : '')}.`);
     let dmg = Math.max(0, av - dv);
+    if (def.form === 'hyde') dmg = Math.max(0, dmg - RULES.hydeArmor); // толстая шкура Хайда
     if (dc && dc.k === 'mistform') dmg = 0;
     cb.reveal.dmg = dmg;
     damage(s, def, dmg);
     // после боя
     if (!s.winner) {
-      if (dmg > 0 && att.id === 'dracula') heal(s, att, cb.card.k === 'fangs' ? 2 : 1, 'жажда крови');
+      if (dmg > 0 && att.id === 'dracula' && att.alive) heal(s, att, cb.card.k === 'fangs' ? 2 : 1, 'жажда крови');
       const after = (c, p, f) => {
-        if (!c) return;
+        if (!c || s.players[p].out) return;
         const Pp = s.players[p];
         if (c.k === 'logic' && Pp.clues < MAX_CLUES) Pp.clues++;
         if (c.k === 'retreat') { if (Pp.clues < MAX_CLUES) Pp.clues++; draw(s, p, 1); }
         if (c.k === 'shot') draw(s, p, 1);
         if (c.k === 'might') damage(s, f, 1, 'цена силы');
-        if (c.k === 'gaze' && f === att && dmg > 0) {
+        if (c.k === 'gaze' && f === att && dmg > 0 && !s.players[dp].out) {
           const H = s.players[dp].hand;
           if (H.length) { const i = Math.floor(rnd(s) * H.length); const [x] = H.splice(i, 1); s.players[dp].discard.push(x); log(s, `Гипноз: сброшена карта «${CARDS[x.k].name}».`); }
         }
         if (c.k === 'mistform' && def.alive) {
-          const free = fogNodes(s).filter(n => !occupied(s, n) || n === def.node).sort((x, y) => dist(def.node, x) - dist(def.node, y));
+          const free = fogNodes(s).filter(n => !occupied(s, n) || n === def.node).sort((x, y) => dist(def.node, x, s) - dist(def.node, y, s));
           if (free.length) { def.node = free[0]; log(s, 'Дракула рассеивается и возникает в тумане.'); }
         }
+        if (c.k === 'method') draw(s, p, 1);
+        if (c.k === 'slip' && f === def) retreat(s, def, 1, att.node);
+        if (c.k === 'door' && f === def) retreat(s, def, 2, att.node);
       };
       after(cb.card, ap, att);
       if (!s.winner) after(dc, dp, def);
@@ -397,18 +615,28 @@
   function endTurn(s) {
     const p = s.turn;
     const P = s.players[p];
-    if (P.hand.length < HAND) draw(s, p, HAND - P.hand.length);
+    const lim = handLimit(s, p);
+    if (P.hand.length < lim) draw(s, p, lim - P.hand.length);
     else if (!s.played && s.round >= 12 && P.hand.length) { // затянувшаяся партия: рука полная и за ход не сыграно ни одной карты — старая уходит в сброс
       const old = P.hand.shift(); P.discard.push(old);
       log(s, `${HEROES[P.hero].name}: за ход не сыграно ни одной карты, «${CARDS[old.k].name}» уходит в сброс.`);
       draw(s, p, 1);
     }
     if (s.winner) return;
-    s.turn = other(p);
-    if (s.turn === s.first) { // круг завершён — туман дрейфует
+    passTurn(s);
+  }
+  // ход переходит к следующему живому игроку; полный круг — туман дрейфует
+  function passTurn(s) {
+    const order = seatsOf(s), n = order.length, fi = order.indexOf(s.first);
+    let i = order.indexOf(s.turn), wrapped = false;
+    do { i = (i + 1) % n; if (i === fi) wrapped = true; } while (s.players[order[i]].out);
+    s.turn = order[i];
+    if (wrapped) {
       s.round++;
-      s.fog = s.fog.map(z => FOG_PATH[(FOG_PATH.indexOf(z) + 1) % FOG_PATH.length]);
-      log(s, `Раунд ${s.round}. Туман ползёт дальше: ${s.fog.map(z => ZONES[z].name).join(" и ")}.`);
+      const B = bd(s);
+      s.fog = s.fog.map(z => B.fogPath[(B.fogPath.indexOf(z) + 1) % B.fogPath.length]);
+      const w = fogWord(s.board, s.fog[0]);
+      log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ползёт дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.`);
     }
     s.phase = 'main';
     startTurn(s, false);
@@ -418,8 +646,17 @@
   function bot(s, p, R) {
     R = R || Math.random;
     const P = s.players[p];
-    const enemy = other(p);
-    const eh = heroOf(s, enemy);
+    const B = bd(s), ADJ = B.adj;
+    const foes = foesOf(s, p);
+    const mh = heroOf(s, p);
+    // главная цель: ближайший (и послабее) вражеский герой
+    let eh = null, ebest = 1e9;
+    for (const q of seatsOf(s)) {
+      if (!isFoe(s, p, q) || s.players[q].out) continue;
+      const h = heroOf(s, q); if (!h || !h.alive) continue;
+      const sc = dist(mh.node, h.node, s) + h.hp * 0.15;
+      if (sc < ebest) { ebest = sc; eh = h; }
+    }
     const L = legal(s, p);
     if (!L.length) return null;
     if (s.phase === 'defend') {
@@ -427,24 +664,26 @@
       let best = null, bv = -1;
       for (const a of L) {
         if (!a.card) continue;
-        const v = a.card ? defValue(s, s.combat, P.hand.find(c => c.id === a.card), 0) + (P.hand.find(c => c.id === a.card).k === 'mistform' ? 4 : 0) : 0;
+        const c = P.hand.find(x => x.id === a.card);
+        const v = defValue(s, s.combat, c, 0) + (c.k === 'mistform' ? 4 : 0);
         if (v > bv) { bv = v; best = a; }
       }
       const res = best ? Object.assign({}, best) : { t: 'defend', card: null, clues: 0 };
       if (P.clues >= 2 || (P.clues && d.hp <= 5)) res.clues = d.hero ? P.clues : 1;
       return res;
     }
+    if (!eh) return s.phase === 'move' ? { t: 'endMove' } : { t: 'end' };
     if (s.phase === 'move') {
       for (const fid of s.move.allowed) {
         if (s.move.moved.includes(fid) || !s.fighters[fid].alive) continue;
         const f = s.fighters[fid];
-        const targets = fightersOf(s, enemy);
         const score = n => {
-          const dh = dist(n, eh.node);
+          const dh = dist(n, eh.node, s);
           let sc = f.ranged ? -Math.abs(dh - 2) * 2 - (dh === 1 ? 2 : 0) : -dh * 2;
-          if (!f.ranged) sc -= Math.min(...targets.map(t => dist(n, t.node))) * 0.5;
+          if (!f.ranged) sc -= Math.min(...foes.map(t => dist(n, t.node, s))) * 0.5;
           if (inFog(s, n) && P.hero === 'dracula') sc += 0.8;
           if (inFog(s, n) && f.ranged) sc += 0.3;
+          if (f.id === 'griffin' && revealFog(s, n)) sc -= 0.8;
           return sc + R() * 0.1;
         };
         const opts = reachable(s, fid, s.move.speed);
@@ -458,22 +697,43 @@
     // main
     const tricks = L.filter(a => a.t === 'trick');
     const pick = k => tricks.find(a => P.hand.find(c => c.id === a.card).k === k);
-    const mh = heroOf(s, p);
+    const handK = k => P.hand.some(c => c.k === k);
     if (pick('violin') && mh.max - mh.hp >= 2) return pick('violin');
     const amb = tricks.filter(a => P.hand.find(c => c.id === a.card).k === 'ambush');
     if (amb.length) return amb.find(a => a.target === eh.id) || amb[0];
-    if (pick('bats') && fightersOf(s, enemy).some(d => ADJ[mh.node].includes(d.node))) return pick('bats');
+    if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && !invisible(s, d))) return pick('bats');
+    // новые герои
+    if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
+    const hnt = tricks.filter(a => P.hand.find(c => c.id === a.card).k === 'haunt');
+    if (hnt.length) return hnt.find(a => a.target === eh.id) || hnt[0];
+    if (mh.form) {
+      const hydeAtk = P.hand.filter(c => CARDS[c.k].who === 'hyde' && CARDS[c.k].type !== 'def').length;
+      const jekCards = P.hand.filter(c => CARDS[c.k].who === 'jekyll').length;
+      const dh = dist(mh.node, eh.node, s), canShift = L.some(a => a.t === 'transform');
+      // в бой — Хайдом, если есть чем бить; издалека и без атак — Джекилом (добор и защита)
+      if (mh.form === 'jekyll' && hydeAtk >= 1 && dh <= (s.energy >= 3 ? 5 : 1)) {
+        if (pick('elixir') && dh > 1) return pick('elixir');
+        if (canShift) return { t: 'transform' };
+        if (pick('salt')) return pick('salt');
+      }
+      if (mh.form === 'hyde' && canShift && (hydeAtk === 0 || dh > 5) && s.energy < 3 && jekCards >= 2) return { t: 'transform' };
+    }
     const atks = L.filter(a => a.t === 'attack');
     if (atks.length) {
+      if (pick('terror') && s.energy >= 3 && atks.some(a => a.f === 'griffin')) return pick('terror');
       let best = null, bv = -1;
       for (const a of atks) {
         const c = P.hand.find(x => x.id === a.card);
         let v = CARDS[c.k].val;
         if (c.k === 'fogstrike' && inFog(s, s.fighters[a.f].node)) v += 2;
         if (c.k === 'baritsu') v += 1;
+        if (c.k === 'void' && invisible(s, s.fighters[a.f])) v += 2;
+        if (c.k === 'trample' && !s.fighters[a.target].hero) v += 2;
+        if (c.k === 'fury' && mh.hp * 2 < mh.max) v += 2;
         if (CARDS[c.k].type === 'uni') v -= 0.5;
         const t = s.fighters[a.target];
         v += t.hero ? 3 : (t.hp <= CARDS[c.k].val ? 1 : -1);
+        if (t.hero && t !== eh) v -= 0.5;
         if (v > bv) { bv = v; best = a; }
       }
       const res = Object.assign({}, best);
@@ -481,17 +741,23 @@
       return res;
     }
     if (pick('informants') && P.hand.length <= 4) return pick('informants');
+    if (pick('money') && P.hand.length <= 4) return pick('money');
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
       // двигаемся, только если кто-то из бойцов не на позиции
-      const anyAway = fightersOf(s, p).some(f => !fightersOf(s, enemy).some(d => inRange(s, f, d)));
+      const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d)));
       if (anyAway) {
-        if (s.movesThisTurn === 0 && pick('nightcall') && dist(mh.node, eh.node) > 2) return pick('nightcall');
+        if (s.movesThisTurn === 0 && pick('nightcall') && dist(mh.node, eh.node, s) > 2) return pick('nightcall');
+        if (s.movesThisTurn === 0 && pick('strip') && dist(mh.node, eh.node, s) > 2) return pick('strip');
         return { t: 'move' };
       }
     }
     return { t: 'end' };
   }
 
-  const api = { BOARD, HEROES, CARDS, HAND, ENERGY, COST, MAX_CLUES, newGame, legal, apply, bot, actor, reachable, inRange, dist, inFog, fogNodes, trickTargets, canUse, other, heroOf, fightersOf };
+  const api = {
+    BOARD, BOARDS, RULES, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
+    newGame, legal, apply, bot, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
+    heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd,
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

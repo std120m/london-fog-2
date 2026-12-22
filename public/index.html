@@ -105,6 +105,34 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .rules ul{margin:6px 0 4px;padding-left:20px;display:grid;gap:6px}
 .rules b{color:#5a1018}
 @media(max-width:760px){.duel{grid-template-columns:1fr}.vs{justify-self:center}}
+/* выбор партии */
+.setup{display:grid;gap:14px;padding:6px 10px}
+.srow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.slabel{font:800 18px "Alegreya SC",serif;color:var(--brass);min-width:5.2em}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-width:260px}
+.bcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;text-align:start;padding:8px 14px 8px 8px;font:inherit;color:var(--ink);text-shadow:none}
+.bcard .bimg{height:74px;border-radius:4px;background-size:cover;background-position:50% 40%;box-shadow:0 0 0 2px #1a0f06,0 0 0 3px #b8862e}
+.bcard b{font:800 19px "Alegreya SC",serif;color:var(--brass-hi);display:block}
+.bcard small{font-size:14px;color:var(--dim);display:block;margin-top:2px}
+.bcard[aria-pressed=false],.seg button[aria-pressed=false],.hchip[aria-pressed=false]{filter:saturate(.45) brightness(.72)}
+.bcard[aria-pressed=true],.seg button[aria-pressed=true]{box-shadow:0 0 0 2px #f6dc8e,0 0 22px #ffb84a66,0 6px 12px #0009}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-width:52px}
+#seats{display:grid;gap:10px}
+.seat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;background:#0d080699;box-shadow:inset 0 0 0 1px #6b471088}
+.seat .snum{display:grid;justify-items:center;gap:2px;font:800 15px "Alegreya SC",serif;color:var(--brass-hi);min-width:62px;text-align:center}
+.seat .snum i{font:600 12px "Alegreya Sans",sans-serif;font-style:normal;color:var(--dim)}
+.seat .team{font:800 12px "Alegreya SC",serif;padding:2px 8px;border-radius:10px;color:#1a0f06;background:var(--tcol)}
+.hchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hchip{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;padding:4px 8px 4px 4px;min-height:52px;font:700 14px/1.1 "Alegreya SC",serif;text-align:start;color:var(--ink);text-shadow:none}
+.hchip svg{width:44px;height:44px;filter:drop-shadow(0 2px 3px #000)}
+.hchip[aria-pressed=true]{box-shadow:0 0 0 2px var(--hc),0 0 18px color-mix(in srgb,var(--hc) 70%,transparent),0 6px 12px #0009;color:#fff}
+.hchip:disabled{filter:saturate(.2) brightness(.45);cursor:not-allowed}
+.seat .sdesc{grid-column:2/4;font-size:14px;color:var(--dim);margin-top:-2px}
+.ctl button{min-width:110px;font-size:15px}
+.ctl .you{font:800 16px "Alegreya SC",serif;color:var(--brass-hi);padding:0 14px;display:inline-block;min-width:110px;text-align:center}
+@media(max-width:860px){.hchips{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:1fr}}
+@media(max-width:560px){.seat{grid-template-columns:auto minmax(0,1fr)}.seat .ctl{grid-column:1/3}.seat .sdesc{grid-column:1/3}.bcard{grid-template-columns:88px minmax(0,1fr)}.bcard .bimg{height:60px}.hchip{font-size:13px}}
 
 /* ---------- игра ---------- */
 #game{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "board side" "hand side";height:100%;background:var(--grain),radial-gradient(ellipse at 40% 40%,#2b1a13,#120b09 75%)}
@@ -474,6 +502,41 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .frow .fn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .frow .fog{display:block;font-size:11px;line-height:1.1}
 
+/* 2.0: новые герои, поле «Особняк», 3–4 игрока */
+.card.c-griffin{--hc:#2b7c8a}.card.c-jekyll{--hc:#6c7a1c}
+.pmeta .chip.state{font:800 11.5px "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px}
+.chip.state.inv{background:#123c44;color:#bff4ff;box-shadow:inset 0 0 0 1px #6fd6e8}
+.chip.state.seen{background:#3c2a12;color:#ffe2b0;box-shadow:inset 0 0 0 1px #c9a04f}
+.chip.state.hyde{background:#3d4410;color:#f0ff9c;box-shadow:inset 0 0 0 1px #c9d86a}
+.chip.state.jek{background:#2a2016;color:#f6dc8e;box-shadow:inset 0 0 0 1px #8a5f1c}
+.plate.out{opacity:.5;filter:grayscale(.7)}
+.plate .tteam{font:800 10.5px "Alegreya Sans",sans-serif;text-transform:uppercase;padding:1px 6px;border-radius:999px;color:#1a0f06;background:var(--tcol)}
+#plates.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#plates.many .plate.frame{grid-template-columns:40px minmax(0,1fr);gap:7px;padding:3px 5px}
+#plates.many .plate .cameo{width:40px;height:40px;padding:2px}
+#plates.many .pname{font-size:14.5px}
+#plates.many .pname small{font-size:9.5px;padding:1px 5px}
+#plates.many .pmeta{gap:4px;margin:2px 0 3px;padding-bottom:3px}
+#plates.many .pmeta .chip{font-size:11.5px;padding:1px 6px 1px 4px}
+#plates.many .pmeta .chip svg,#plates.many .pmeta .chip .glass{width:13px;height:13px}
+#plates.many .frow{grid-template-columns:20px minmax(0,1fr) 3em;font-size:12px;gap:5px}
+#plates.many .frow svg{width:20px;height:20px}
+#plates.many .frow .vial{display:none}
+#plates.many .frow .num{font-size:11px;padding:0 5px}
+@media(min-width:600px) and (max-width:980px) and (min-height:541px){#plates.many{grid-template-columns:1fr 1fr}}
+.puck.invis .top{opacity:.38;filter:blur(.04em)}
+.puck.invis .body i{opacity:.35}
+.puck.invis .top::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#bff4ff22 0 .3em,transparent .3em .7em);animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{to{transform:rotate(360deg)}}
+.puck.morph .body{animation:morph .7s var(--ease-out)}
+@keyframes morph{0%{transform:translateZ(var(--lift)) rotateY(0)}50%{transform:translateZ(calc(var(--lift) + 2em)) rotateY(90deg)}100%{transform:translateZ(var(--lift)) rotateY(0)}}
+.path.link{stroke:#9fe8ff;stroke-dasharray:10 8;opacity:.9}
+.lmark{color:#e8c26a}
+.lmark.secret{color:#b98be8}
+#pass{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0b0608f2}
+#pass .box{display:grid;gap:14px;justify-items:center;text-align:center;padding:18px 26px;max-width:92vw}
+#pass h2{font-size:30px;color:var(--brass-hi)}
+
 /* ===== Телефоны и планшеты ===== */
 *{-webkit-tap-highlight-color:transparent}
 button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
@@ -611,6 +674,16 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
     <symbol id="p-bride2" viewBox="595 55 380 380"><g clip-path="url(#cp-bride2)"><image href="img/brides.webp" width="1536" height="1024"/></g></symbol>
     <clipPath id="cp-bride3"><circle cx="1262" cy="255" r="190"/></clipPath>
     <symbol id="p-bride3" viewBox="1072 65 380 380"><g clip-path="url(#cp-bride3)"><image href="img/brides.webp" width="1536" height="1024"/></g></symbol>
+    <clipPath id="cp-griffin"><circle cx="630" cy="470" r="330"/></clipPath>
+    <symbol id="p-griffin" viewBox="300 140 660 660"><g clip-path="url(#cp-griffin)"><image href="img/griffin.webp" width="1254" height="1254"/></g></symbol>
+    <clipPath id="cp-jekyll"><circle cx="690" cy="410" r="300"/></clipPath>
+    <symbol id="p-jekyll" viewBox="390 110 600 600"><g clip-path="url(#cp-jekyll)"><image href="img/jekyll.webp" width="1254" height="1254"/></g></symbol>
+    <clipPath id="cp-hyde"><circle cx="760" cy="540" r="320"/></clipPath>
+    <symbol id="p-hyde" viewBox="440 220 640 640"><g clip-path="url(#cp-hyde)"><image href="img/hyde.webp" width="1254" height="1254"/></g></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v6.2L4.6 18.4c-.9 1.6.3 3.1 1.9 3.1h11c1.6 0 2.8-1.5 1.9-3.1L14 8.7V2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.6 15h10.8l1.6 3.1c.5 1-.2 1.9-1.2 1.9H6.2c-1 0-1.7-.9-1.2-1.9z" fill="currentColor"/><circle cx="11" cy="12" r="1" fill="currentColor"/><circle cx="13.6" cy="10.2" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 6.2a2.7 2.7 0 0 0-1.4 5L9.6 17.6h4.8l-1-6.4A2.7 2.7 0 0 0 12 6.2z" fill="#1a0f06"/></symbol>
+    <symbol id="i-stairs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M5.5 17.5h4v-3.5h3.5v-3.5h3.5V7h2" fill="none" stroke="#1a0f06" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-ivy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 4.5v15M12 8c-2.6-1.6-4.4-.6-4.6 1.4 2.2.6 3.6.1 4.6-1.4zm0 4.5c2.6-1.6 4.4-.6 4.6 1.4-2.2.6-3.6.1-4.6-1.4zm0 4c-2.4-1.3-4-.4-4.2 1.4 2 .5 3.3 0 4.2-1.4z" fill="none" stroke="#1a0f06" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 
     <!-- гравированные иконки -->
     <symbol id="i-sword" viewBox="0 0 24 24"><path d="M21.6 1.6l.8.8L10.9 13.9l-.8-.8z" fill="currentColor"/><path d="M21.6 1.6L22.4 2.4 11.3 13.5" stroke="currentColor" stroke-width=".6" opacity=".5"/><path d="M6.2 13.2c1.7-1.6 3.9-1.5 5.3 0s1.6 3.6 0 5.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 11.6l7.4 7.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7.2 16.8l-3.6 3.6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="2.8" cy="21.2" r="1.7" fill="currentColor"/></symbol>
@@ -644,35 +717,30 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
     <header class="title">
       <svg class="orn" viewBox="0 0 420 22" aria-hidden="true"><path d="M0 11h170M250 11h170" stroke="currentColor" stroke-width="1.5"/><path d="M175 11c10-12 25-12 35 0 10 12 25 12 35 0-10-12-25-12-35 0-10 12-25 12-35 0z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="210" cy="11" r="4" fill="currentColor"/></svg>
       <h1>Лондонский туман</h1>
-      <p>Дуэль на двух берегах Темзы. Холмс с Ватсоном против Дракулы и трёх его невест. Ходите по районам, бейте картами, прячьтесь в тумане. Побеждает тот, кто первым выведет из боя вражеского героя.</p>
+      <p>Сыщики, вампиры и чудовища викторианской Англии сходятся в схватке на улицах туманного Лондона или в старом особняке. От двух до четырёх игроков. Ходите, бейте картами, прячьтесь в тумане. Побеждает последний уцелевший герой.</p>
     </header>
-    <div class="duel">
-      <button class="hero-card" aria-pressed="true" data-h="holmes">
-        <span class="art" style="background-image:url(img/holmes.webp)"></span>
-        <span class="pick">Ваш герой</span>
-        <span class="txt"><h2>Шерлок Холмс</h2><span class="sub">16 здоровья. Копит улики и усиливает ими любую карту. Ватсон (8 здоровья) стреляет издалека.</span><span class="mates"><svg viewBox="0 0 100 100"><use href="#p-watson"/></svg><span class="note">Ватсон</span></span></span>
-      </button>
-      <span class="vs">против</span>
-      <button class="hero-card" aria-pressed="false" data-h="dracula">
-        <span class="art" style="background-image:url(img/dracula.webp)"></span>
-        <span class="pick">Ваш герой</span>
-        <span class="txt"><h2>Граф Дракула</h2><span class="sub">13 здоровья. Лечится, нанося раны, сильнее в тумане. Три бесплотные невесты по 2 здоровья прикрывают господина.</span><span class="mates"><svg viewBox="0 0 100 100"><use href="#p-bride1"/></svg><svg viewBox="0 0 100 100"><use href="#p-bride2"/></svg><svg viewBox="0 0 100 100"><use href="#p-bride3"/></svg><span class="note">Невесты</span></span></span>
-      </button>
+    <div class="setup frame">
+      <div class="srow"><span class="slabel">Поле</span>
+        <div class="boards" id="s-board">
+          <button class="bcard" data-b="london" aria-pressed="true"><span class="bimg" style="background-image:url(img/board.webp)"></span><span class="btxt"><b>Туманный Лондон</b><small>Два берега Темзы, мосты, туман ползёт по районам</small></span></button>
+          <button class="bcard" data-b="manor" aria-pressed="false"><span class="bimg" style="background-image:url(img/board-manor.webp)"></span><span class="btxt"><b>Особняк</b><small>Комнаты, лестницы и стены; в доме сумрак, в саду туман</small></span></button>
+        </div>
+      </div>
+      <div class="srow"><span class="slabel">Игроков</span>
+        <div class="seg" id="s-count"><button data-n="2" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button></div>
+        <div class="seg" id="s-mode"><button data-m="ffa" aria-pressed="true">Каждый сам за себя</button><button data-m="teams" aria-pressed="false">2 на 2</button></div>
+      </div>
+      <div id="seats"></div>
     </div>
     <div class="modes">
       <div class="mode frame">
-        <h3><svg viewBox="0 0 24 24"><use href="#i-robot"/></svg>Против бота</h3>
-        <p>Быстрая партия на 15–20 минут, чтобы освоиться.</p>
-        <button class="main" id="go-bot">Играть</button>
+        <h3><svg viewBox="0 0 24 24"><use href="#i-robot"/></svg><span id="local-h">Против бота</span></h3>
+        <p id="local-p">Быстрая партия на 15–20 минут, чтобы освоиться.</p>
+        <button class="main" id="go-local">Играть</button>
       </div>
       <div class="mode frame">
-        <h3><svg viewBox="0 0 24 24"><use href="#i-pair"/></svg>За одним экраном</h3>
-        <p>Вдвоём на одном компьютере: ходите по очереди.</p>
-        <button id="go-hot">Играть вдвоём</button>
-      </div>
-      <div class="mode frame">
-        <h3><svg viewBox="0 0 24 24"><use href="#i-letter"/></svg>Онлайн с другом</h3>
-        <p>Создайте комнату и отправьте код другу или введите код друга.</p>
+        <h3><svg viewBox="0 0 24 24"><use href="#i-letter"/></svg>Онлайн с друзьями</h3>
+        <p id="net-p">Создайте комнату и отправьте код другу или введите код друга.</p>
         <div class="row"><button id="go-create">Создать комнату</button></div>
         <div class="row"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код комнаты"><button id="go-join">Войти</button></div>
         <span class="note" id="net-note">Подключение…</span>
@@ -681,13 +749,16 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
     <details class="rules frame parch">
       <summary>Правила на одной странице</summary>
       <ul>
-        <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение.</li>
+        <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение. Когда игроков больше двух, павший герой уходит с поля вместе с помощниками, а побеждает последний уцелевший (в режиме «2 на 2» — команда, у которой остался герой).</li>
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт.</li>
-        <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя.</li>
+        <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
         <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон стреляет на 2 клетки, но не по цели в тумане. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
-        <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю.</li>
+        <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
+        <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
+        <li><b>Человек-невидимка.</b> В начале своего хода Гриффин невидим: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раненый, он заметен до своего следующего хода; в тумане и сумраке его выдаёт силуэт.</li>
+        <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки) и бьёт сильнее (+2), но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
         <li><b>Колода кончилась</b> — за каждую недобранную карту герой теряет 1 здоровья.</li>
         <li><b>Затянувшаяся партия.</b> С 12-го раунда: если рука полная, а за ход не сыграно ни одной карты, самая старая карта уходит в сброс и берётся новая.</li>
       </ul>
@@ -730,65 +801,128 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 <div id="reveal" class="hide"><div class="box frame"><h3 class="big" id="rv-title"></h3><div class="vsrow" id="rv-cards"></div><div class="res" id="rv-res"></div><button class="main" id="rv-ok">Дальше</button></div></div>
 <div id="over" class="hide"><div class="box frame"><div class="cameo" id="over-face"></div><h2 id="over-t"></h2><p id="over-p" class="note"></p><button class="main" id="over-menu">В меню</button></div></div>
 <div id="toast" class="hide parch" role="status"></div>
+<div id="pass" class="hide" role="dialog" aria-modal="true" aria-labelledby="pass-h"><div class="box frame"><div class="cameo" id="pass-face"></div><h2 id="pass-h"></h2><p class="note" id="pass-p">Передайте устройство. Остальные — не подглядывайте в карты.</p><button class="main" id="pass-ok">Я готов</button></div></div>
 <div id="rules-pop" class="hide" role="dialog" aria-modal="true" aria-labelledby="rules-h"><div class="box frame parch"><h2 id="rules-h">Правила на одной странице</h2><ul id="rules-list"></ul><button class="main" id="rules-ok">Понятно</button></div></div>
 
 <script src="engine.js"></script>
 <script>
 {
 const E = window.Engine;
-const B = E.BOARD;
+let B = E.BOARDS.london;
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPE = { atk: 'Атака', def: 'Защита', uni: 'Атака или защита', trick: 'Приём' };
 const TICON = { atk: 'i-sword', def: 'i-shield', uni: 'i-both', trick: 'i-trick' };
 const WHEN = { atk: 'Играйте, когда атакуете', def: 'Играйте, когда вас атакуют', uni: 'Годится и для атаки, и для защиты', trick: 'Играйте в свой ход за 1 фонарь' };
-const SIDE = { holmes: ['watson'], dracula: ['bride1', 'bride2', 'bride3'] };
-const HEROF = { holmes: 'holmes', dracula: 'dracula' };
-const FNAME = { holmes: 'Холмс', watson: 'Ватсон', dracula: 'Дракула', bride1: 'Алая невеста', bride2: 'Бледная невеста', bride3: 'Тёмная невеста' };
-const FCOL = { holmes: '#4a95d8', watson: '#5bb070', dracula: '#d8394a', bride1: '#ef6a72', bride2: '#bfe8f5', bride3: '#b98be8' };
-const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f' };
-const FINFO = {
-  holmes: 'Ближний бой. Дедукция: в начале хода +1 улика (до 3). Улику можно потратить в бою: +1 к карте.',
-  watson: 'Стреляет на 2 клетки, но не по цели в тумане.',
-  dracula: 'Ближний бой. Жажда крови: лечит 1, когда ранит врага. Из тумана бьёт сильнее картой «Удар из тумана».',
-  bride1: 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.',
-  bride2: 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.',
-  bride3: 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.',
+const SIDE = { holmes: ['watson'], dracula: ['bride1', 'bride2', 'bride3'], griffin: [], jekyll: [] };
+const FNAME = { holmes: 'Холмс', watson: 'Ватсон', dracula: 'Дракула', bride1: 'Алая невеста', bride2: 'Бледная невеста', bride3: 'Тёмная невеста', griffin: 'Гриффин', jekyll: 'Джекил', hyde: 'Хайд' };
+const FCOL = { holmes: '#4a95d8', watson: '#5bb070', dracula: '#d8394a', bride1: '#ef6a72', bride2: '#bfe8f5', bride3: '#b98be8', griffin: '#7fd0de', jekyll: '#c9d86a' };
+const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f', griffin: '#23707e', jekyll: '#5f6d14' };
+const HDESC = {
+  holmes: '16 здоровья. Копит улики и усиливает ими любую карту. Ватсон (8 здоровья) стреляет издалека.',
+  dracula: '13 здоровья. Лечится, нанося раны, сильнее в тумане. Три бесплотные невесты по 2 здоровья прикрывают господина.',
+  griffin: `${E.HEROES.griffin.fighters[0].hp} здоровья, один. Невидим в начале своего хода: по нему не стреляют и не бьют приёмами, а в ближнем бою он защищается лучше. Выдают его раны, туман и сумрак.`,
+  jekyll: `${E.HEROES.jekyll.fighters[0].hp} здоровья, один. Раз за ход бесплатно меняет облик: Джекил осторожен и добирает 6 карт, Хайд быстр и бьёт на 2 сильнее.`,
 };
-// шайбы: диаметр в % ширины поля и цвета команды
+const fname = id => (S && S.fighters[id] ? S.fighters[id].name : FNAME[id]);
+const pid = f => (f.form === 'hyde' ? 'hyde' : f.id); // портрет бойца
+const fogw = n => E.fogWord(S ? S.board : 'london', B.nodes[n].zones.find(z => S && S.fog.includes(z)) || B.nodes[n].zones[0]);
+function finfo(f) {
+  const r = E.RULES;
+  const t = {
+    holmes: 'Ближний бой. Дедукция: в начале хода +1 улика (до 3). Улику можно потратить в бою: +1 к карте.',
+    watson: 'Стреляет на 2 клетки, но не по цели в тумане' + (B.walls ? ' и не сквозь стены.' : '.'),
+    dracula: 'Ближний бой. Жажда крови: лечит 1, когда ранит врага. Из тумана бьёт сильнее картой «Удар из тумана».',
+    griffin: `Ближний бой. ${E.invisible(S, f) ? 'Сейчас невидим' : 'Сейчас на виду'}: невидимого нельзя атаковать издалека и выбирать целью приёмов, в ближнем бою к его защите +${r.invDef}.`,
+    jekyll: f.form === 'hyde' ? `Хайд: скорость ${r.hydeSpeed}, +${r.hydeAtk} к атакам, играет только карты Хайда и общие.` : 'Джекил: скорость 2, добирает руку до 6 карт, играет только карты Джекила и общие.',
+  };
+  return t[f.id] || 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
+}
+// шайбы: диаметр в % ширины поля и цвета героя
 const PD = { hero: 7.4, watson: 6.2, bride: 5.6 };
-const TEAM = { holmes: { edge: '#9a6c10', shine: '#ffe58a', rim: '#e8b52c', bg: '#173a63', bg2: '#0b1c33', fil: '#e8c26a' }, dracula: { edge: '#141013', shine: '#6d6470', rim: '#2a2328', bg: '#b3202c', bg2: '#5a0a12', fil: '#16090c' } };
+const TEAM = {
+  holmes: { edge: '#9a6c10', shine: '#ffe58a', rim: '#e8b52c', bg: '#173a63', bg2: '#0b1c33', fil: '#e8c26a' },
+  dracula: { edge: '#141013', shine: '#6d6470', rim: '#2a2328', bg: '#b3202c', bg2: '#5a0a12', fil: '#16090c' },
+  griffin: { edge: '#0f2a30', shine: '#8fe0ec', rim: '#a9dfe8', bg: '#1d5a66', bg2: '#0a252b', fil: '#d8f6fb' },
+  jekyll: { edge: '#2e3010', shine: '#d9e08a', rim: '#b8c25a', bg: '#4f5a14', bg2: '#1c2208', fil: '#eef4a8' },
+};
 function mixHex(a, b, t) { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), C = p(b); return '#' + A.map((v, i) => Math.round(v + (C[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function edgeShade(team, k) { const t = TEAM[team]; const x = k / 9; return x > .88 ? '#e8c26a' : mixHex(t.edge, t.shine, Math.max(0, Math.sin(x * Math.PI)) * .75); }
-function puckTop(id, team) {
+function puckTop(id, team, por) {
   const t = TEAM[team];
   let curls = '';
   for (let i = 0; i < 8; i++) curls += `<use href="#curl" transform="rotate(${i * 45} 50 50)"/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pg-${id}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${t.bg}"/><stop offset="1" stop-color="${t.bg2}"/></radialGradient><radialGradient id="ps-${id}" cx=".32" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
     <circle cx="50" cy="50" r="50" fill="${t.rim}"/><circle cx="50" cy="50" r="49" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
     <circle cx="50" cy="50" r="44" fill="url(#pg-${id})"/><g color="${t.fil}" opacity=".9">${curls}</g>
-    <circle cx="50" cy="50" r="31.5" fill="${t.rim}"/><svg x="20" y="20" width="60" height="60" viewBox="0 0 100 100"><use href="#p-${id}"/></svg>
+    <circle cx="50" cy="50" r="31.5" fill="${t.rim}"/><svg x="20" y="20" width="60" height="60" viewBox="0 0 100 100"><use href="#p-${por || id}"/></svg>
     <circle cx="50" cy="50" r="44" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/><circle cx="50" cy="50" r="50" fill="url(#ps-${id})"/></svg>`;
 }
 const TILT = 32;
 const ic = (id, cls) => `<svg class="${cls || 'ic'}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
 const pt = (id, cls) => `<svg class="${cls === undefined ? 'pt' : cls}" viewBox="0 0 100 100"><use href="#p-${id}"/></svg>`;
 const lamp = on => `<svg class="lamp${on ? ' on' : ''}" viewBox="0 0 20 28"><use href="#lamp"/></svg>`;
+const hname = p => E.HEROES[S.players[p].hero].name;
+const SEATN = { A: 'Игрок 1', B: 'Игрок 2', C: 'Игрок 3', D: 'Игрок 4' };
+const TCOL = { A: '#e8c26a', B: '#9fd8e8' };
 
-let pick = 'holmes';
-let mode = null;      // 'bot' | 'hot' | 'net'
+let mode = null;      // 'bot' (один человек и боты) | 'hot' (несколько человек за экраном) | 'net'
 let me = 'A';
+let humans = ['A'];   // места людей за этим экраном
 let S = null;
 let ui = { sel: null, card: null, clues: 0, act: null };
 let net = { db: null, srv: false, code: null, unsub: null, seats: null, busy: false, created: null };
 let botTimer = null;
-let seenFight = null, lastActor = null, confirmEnd = false;
+let seenFight = null, lastActor = null, confirmEnd = false, lastView = 'A', passFor = null, outShown = false;
 let prevHp = null, plateHp = {}, prevEnergy = null, seenCards = new Set();
 let tilted = true;
 try { tilted = localStorage.getItem('lt-tilt') !== '0'; } catch (e) {}
 
 let cid = null;
 try { cid = localStorage.getItem('lt-cid'); if (!cid) { cid = Math.random().toString(36).slice(2, 12); localStorage.setItem('lt-cid', cid); } } catch (e) { cid = Math.random().toString(36).slice(2, 12); }
+
+// ---------- выбор партии ----------
+let setup = { board: 'london', n: 2, mode: 'ffa', heroes: ['holmes', 'dracula', 'griffin', 'jekyll'], ctl: ['me', 'bot', 'bot', 'bot'] };
+try { const j = JSON.parse(localStorage.getItem('lt-setup') || 'null'); if (j && j.heroes && j.heroes.length === 4 && new Set(j.heroes).size === 4 && j.heroes.every(h => E.HEROES[h])) setup = Object.assign(setup, j, { ctl: ['me'].concat((j.ctl || []).slice(1, 4)) }); } catch (e) {}
+function saveSetup() { try { localStorage.setItem('lt-setup', JSON.stringify(setup)); } catch (e) {} }
+function renderSetup() {
+  for (const b of document.querySelectorAll('#s-board .bcard')) b.setAttribute('aria-pressed', String(b.dataset.b === setup.board));
+  for (const b of document.querySelectorAll('#s-count button')) b.setAttribute('aria-pressed', String(+b.dataset.n === setup.n));
+  $('s-mode').classList.toggle('hide', setup.n !== 4);
+  for (const b of document.querySelectorAll('#s-mode button')) b.setAttribute('aria-pressed', String(b.dataset.m === setup.mode));
+  const teams = setup.n === 4 && setup.mode === 'teams';
+  let h = '';
+  for (let i = 0; i < setup.n; i++) {
+    const p = E.SEATS[i], mine = setup.heroes[i];
+    const chips = E.HERO_IDS.map(id => {
+      const j = setup.heroes.indexOf(id), taken = j >= 0 && j < setup.n && j !== i;
+      return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" title="${esc(taken ? 'Этот герой уже у ' + SEATN[E.SEATS[j]] + ' — выбор поменяет их местами' : E.HEROES[id].name)}">${pt(id, '')}<span>${esc(E.HEROES[id].name)}</span></button>`;
+    }).join('');
+    const ctl = i === 0 ? `<span class="you">Вы</span>` : `<button data-ctl="${i}" title="Кто играет за это место">${setup.ctl[i] === 'bot' ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
+    const tm = teams ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
+    h += `<div class="seat"><span class="snum">${SEATN[p]}${tm}<i>место ${i + 1} за столом</i></span><div class="hchips">${chips}</div><span class="ctl">${ctl}</span><span class="sdesc">${esc(HDESC[mine])}</span></div>`;
+  }
+  $('seats').innerHTML = h;
+  const ppl = setup.ctl.slice(0, setup.n).filter(c => c !== 'bot').length;
+  $('local-h').textContent = ppl > 1 ? 'За одним экраном' : setup.n > 2 ? 'Против ботов' : 'Против бота';
+  $('local-p').textContent = ppl > 1 ? `${ppl} человека за одним устройством ходят по очереди${ppl < setup.n ? ', остальные места — боты' : ''}.` : setup.n > 2 ? 'Вы против ботов: каждый сам за себя или в команде.' : 'Быстрая партия на 15–20 минут, чтобы освоиться.';
+  $('go-local').textContent = ppl > 1 ? 'Играть за одним экраном' : 'Играть';
+  const friends = setup.n - 1 - setup.ctl.slice(1, setup.n).filter(c => c === 'bot').length;
+  $('net-p').textContent = friends ? `Создайте комнату и отправьте ссылку ${friends > 1 ? friends + ' друзьям' : 'другу'}. Места с ботом займут боты. Или введите код друга.` : 'Отметьте «Человек» у мест для друзей, создайте комнату и отправьте ссылку. Или введите код друга.';
+}
+$('s-board').addEventListener('click', e => { const b = e.target.closest('.bcard'); if (!b) return; setup.board = b.dataset.b; saveSetup(); renderSetup(); });
+$('s-count').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setup.n = +b.dataset.n; saveSetup(); renderSetup(); });
+$('s-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setup.mode = b.dataset.m; saveSetup(); renderSetup(); });
+$('seats').addEventListener('click', e => {
+  const c = e.target.closest('[data-ctl]');
+  if (c) { const i = +c.dataset.ctl; setup.ctl[i] = setup.ctl[i] === 'bot' ? 'human' : 'bot'; saveSetup(); return renderSetup(); }
+  const b = e.target.closest('.hchip'); if (!b) return;
+  const i = +b.dataset.seat, h = b.dataset.h, j = setup.heroes.indexOf(h);
+  [setup.heroes[i], setup.heroes[j]] = [h, setup.heroes[i]]; // герой уже у другого места — меняем местами
+  saveSetup(); renderSetup();
+});
+renderSetup();
+function newState() { return E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode }); }
 
 // ---------- статичная часть поля ----------
 function segDist(px, py, ax, ay, bx, by) {
@@ -797,6 +931,7 @@ function segDist(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 const isBridge = (a, b) => B.bridges.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const linkOf = (a, b) => B.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
 const NR = 30;
 function sectors(n) {
   const cols = n.zones.map(z => B.zones[z].color);
@@ -810,7 +945,7 @@ function sectors(n) {
   cols.forEach((c, i) => { const a0 = start + i * step; h += `<line x1="${n.x}" y1="${n.y}" x2="${(n.x + NR * Math.cos(a0)).toFixed(1)}" y2="${(n.y + NR * Math.sin(a0)).toFixed(1)}" stroke="#1a1206" stroke-width="3"/>`; });
   return h;
 }
-const STATIC = (() => {
+function buildStatic() {
   let h = `<defs>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".7"/></filter>
     <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
@@ -818,15 +953,18 @@ const STATIC = (() => {
     <linearGradient id="brassl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#b8862e"/><stop offset="1" stop-color="#e8c26a"/></linearGradient>
     <radialGradient id="enamel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
     <radialGradient id="fogg"><stop offset="0" stop-color="#eef2f5" stop-opacity=".7"/><stop offset=".55" stop-color="#e2e8ee" stop-opacity=".35"/><stop offset="1" stop-color="#e2e8ee" stop-opacity="0"/></radialGradient>
+    <radialGradient id="duskg"><stop offset="0" stop-color="#06040c" stop-opacity=".78"/><stop offset=".55" stop-color="#0a0714" stop-opacity=".45"/><stop offset="1" stop-color="#0a0714" stop-opacity="0"/></radialGradient>
     <radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>
   <image href="${B.image}" width="${B.w}" height="${B.h}" preserveAspectRatio="none"/>
   <rect width="${B.w}" height="${B.h}" fill="#0b0a12" opacity=".14"/>`;
-  for (const [a, b] of B.edges) { const A = B.nodes[a], C = B.nodes[b]; h += `<line class="path-b" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
-  for (const [a, b] of B.edges) { const A = B.nodes[a], C = B.nodes[b]; h += `<line class="path${isBridge(a, b) ? ' bridge' : ''}" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
+  const shown = B.edges.filter(([a, b]) => { const l = linkOf(a, b); return !l || l.kind !== 'secret'; });
+  for (const [a, b] of shown) { const A = B.nodes[a], C = B.nodes[b]; h += `<line class="path-b" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
+  for (const [a, b] of shown) { const A = B.nodes[a], C = B.nodes[b], l = linkOf(a, b); h += `<line class="path${isBridge(a, b) ? ' bridge' : ''}${l ? ' link' : ''}" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
   const placed = [];
   for (const [z, zd] of Object.entries(B.zones)) {
     const ns = B.nodes.filter(n => n.zones.length === 1 && n.zones[0] === z);
+    if (!ns.length) continue;
     const cx = ns.reduce((s, n) => s + n.x, 0) / ns.length, cy = ns.reduce((s, n) => s + n.y, 0) / ns.length;
     const w = zd.name.length * 15 + 40;
     let best = [cx, cy], bs = -1e9;
@@ -836,7 +974,7 @@ const STATIC = (() => {
       let sc = 1e9;
       const xs = [x - w / 2 + 10, x - w / 4, x, x + w / 4, x + w / 2 - 10];
       for (const n of B.nodes) for (const px of xs) sc = Math.min(sc, Math.hypot(n.x - px, n.y - y) - 48);
-      for (const [p, q] of B.edges) for (const px of xs) sc = Math.min(sc, segDist(px, y, B.nodes[p].x, B.nodes[p].y, B.nodes[q].x, B.nodes[q].y) - 24);
+      for (const [p, q] of shown) for (const px of xs) sc = Math.min(sc, segDist(px, y, B.nodes[p].x, B.nodes[p].y, B.nodes[q].x, B.nodes[q].y) - 24);
       for (const [qx, qy, qw] of placed) if (Math.abs(qx - x) < (qw + w) / 2 + 10 && Math.abs(qy - y) < 46) sc = -1e6;
       sc -= Math.hypot(dx, dy) * .1;
       if (sc > bs) { bs = sc; best = [x, y]; }
@@ -851,13 +989,27 @@ const STATIC = (() => {
       <circle cx="${n.x}" cy="${n.y}" r="${NR + 7}" fill="url(#brass)" stroke="#2a1a05" stroke-width="2.5"/>
       ${sectors(n)}
       <circle cx="${n.x}" cy="${n.y}" r="${NR}" fill="url(#enamel)" stroke="#2a1a05" stroke-width="3"/>
-      <circle cx="${n.x}" cy="${n.y}" r="${NR + 3.5}" fill="none" stroke="#2a1a05" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>
-      <circle class="node-hit" data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="${NR + 8}"/>`;
+      <circle cx="${n.x}" cy="${n.y}" r="${NR + 3.5}" fill="none" stroke="#2a1a05" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>`;
   }
+  // значки особых переходов: лестницы, плющ, потайной ход — на обоих концах
+  const ICON = { stairs: 'i-stairs', ivy: 'i-ivy', secret: 'i-key' };
+  for (const l of B.links) for (const e of [l.a, l.b]) {
+    const n = B.nodes[e];
+    h += `<g class="lmark${l.kind === 'secret' ? ' secret' : ''}" filter="url(#soft)"><title>${esc(l.name)}${l.heroOnly ? ' — только для героев' : ''}</title><svg x="${n.x + 16}" y="${n.y - 46}" width="30" height="30" viewBox="0 0 24 24"><use href="#${ICON[l.kind]}"/></svg></g>`;
+  }
+  for (const n of B.nodes) h += `<circle class="node-hit" data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="${NR + 8}"/>`;
   h += `<rect width="${B.w}" height="${B.h}" fill="url(#vign)" pointer-events="none"/><g id="dyn"></g>`;
   return h;
-})();
-$('board').innerHTML = STATIC;
+}
+let builtBoard = null;
+function useBoard(id) {
+  B = E.BOARDS[id || 'london'];
+  if (builtBoard === B.id) return;
+  builtBoard = B.id;
+  $('board').innerHTML = buildStatic();
+  $('board').setAttribute('aria-label', B.id === 'manor' ? 'План особняка с клетками' : 'Карта Лондона с клетками');
+}
+useBoard('london');
 
 // ---------- камера ----------
 function applyTilt() {
@@ -880,12 +1032,7 @@ $('cam').addEventListener('click', () => { tilted = !tilted; try { localStorage.
 applyTilt();
 
 // ---------- меню ----------
-for (const b of document.querySelectorAll('.hero-card')) b.addEventListener('click', () => {
-  pick = b.dataset.h;
-  for (const x of document.querySelectorAll('.hero-card')) x.setAttribute('aria-pressed', x === b);
-});
-$('go-bot').addEventListener('click', () => startLocal('bot'));
-$('go-hot').addEventListener('click', () => startLocal('hot'));
+$('go-local').addEventListener('click', startLocal);
 $('go-create').addEventListener('click', createRoom);
 $('go-join').addEventListener('click', () => joinRoom($('code').value.trim().toUpperCase()));
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go-join').click(); });
@@ -902,11 +1049,13 @@ $('m-cam').addEventListener('click', () => { closeMenu(); $('cam').click(); });
 $('over-menu').addEventListener('click', toMenu);
 $('rv-ok').addEventListener('click', () => { $('reveal').classList.add('hide'); schedule(); });
 $('reveal').addEventListener('click', e => { if (e.target.id === 'reveal') { $('reveal').classList.add('hide'); schedule(); } });
+$('pass-ok').addEventListener('click', () => { $('pass').classList.add('hide'); passFor = null; render(); });
 
 function confetti(hero) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = document.createElement('div'); box.id = 'confetti';
-  const cols = hero === 'holmes' ? ['#f6dc8e', '#e8b52c', '#fff3c4', '#4a95d8', '#c9973a'] : ['#b3202c', '#7a0d18', '#e8475a', '#2a2328', '#f6dc8e'];
+  const CC = { holmes: ['#f6dc8e', '#e8b52c', '#fff3c4', '#4a95d8', '#c9973a'], dracula: ['#b3202c', '#7a0d18', '#e8475a', '#2a2328', '#f6dc8e'], griffin: ['#bff4ff', '#7fd0de', '#f6dc8e', '#e8eef0', '#2b7c8a'], jekyll: ['#d9e08a', '#9b4fd6', '#6fe08a', '#f6dc8e', '#5f6d14'] };
+  const cols = CC[hero] || CC.holmes;
   let h = '';
   for (let i = 0; i < 70; i++) {
     const st = `left:${Math.random() * 100}%;--dx:${(Math.random() * 160 - 80).toFixed(0)}px;--rot:${(Math.random() * 900 - 450).toFixed(0)}deg;--t:${(2.6 + Math.random() * 2).toFixed(2)}s;--dl:${(Math.random() * 1.2).toFixed(2)}s`;
@@ -921,36 +1070,47 @@ function toMenu() {
   delete $('over').dataset.shown;
   clearTimeout(botTimer);
   if (net.unsub) { net.unsub(); net.unsub = null; }
-  mode = null; S = null; net.code = null;
-  for (const id of ['over', 'reveal', 'game']) $(id).classList.add('hide');
+  mode = null; S = null; net.code = null; passFor = null;
+  for (const id of ['over', 'reveal', 'game', 'pass']) $(id).classList.add('hide');
   $('menu').classList.remove('hide');
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
   save();
 }
 
-function startLocal(m) {
+function startLocal() {
   delete $('over').dataset.shown;
-  mode = m;
-  me = pick === 'holmes' ? 'A' : 'B';
-  S = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0 });
+  S = newState();
+  me = 'A';
+  humans = S.order.filter((p, i) => i === 0 || setup.ctl[i] !== 'bot');
+  mode = humans.length > 1 ? 'hot' : 'bot';
   openGame();
 }
 
 function openGame() {
   ui = { sel: null, card: null, clues: 0, act: null };
-  seenFight = S.lastCombat ? S.lastCombat.id : null; lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set();
+  useBoard(S.board);
+  seenFight = S.lastCombat ? S.lastCombat.id : null; lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set(); outShown = false; passFor = null;
+  lastView = humans[0] || me;
   $('tokens').innerHTML = '';
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
   fit(); render(); schedule();
 }
 
-function viewer() { return mode === 'hot' ? E.actor(S) : me; }
+const isBot = p => (mode === 'net' ? net.seats && net.seats[p] === 'bot' : !humans.includes(p));
+// чьими глазами смотрим: в сети — своими; за экраном — того человека, кто сейчас решает
+function viewer() {
+  if (mode === 'net') return me;
+  if (!S) return me;
+  const a = E.actor(S);
+  if (humans.includes(a) && !S.winner) lastView = a;
+  return lastView;
+}
 function resetUi() { ui.card = null; ui.clues = 0; ui.act = null; if (S && S.phase !== 'move') ui.sel = null; }
 
 // ---------- действия ----------
 function act(a) {
   if (!S) return;
-  const p = mode === 'hot' ? E.actor(S) : me;
+  const p = viewer();
   if (mode === 'net') return netAct(p, a);
   try { E.apply(S, p, a); } catch (e) { return toast(e.message); }
   afterAct();
@@ -958,10 +1118,11 @@ function act(a) {
 function afterAct() { resetUi(); render(); schedule(); save(); }
 function schedule() {
   clearTimeout(botTimer);
-  if (mode !== 'bot' || !S || S.winner) return;
+  if (!S || S.winner) return;
   const p = E.actor(S);
-  if (p === me) return;
-  const wait = !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : 800);
+  if (mode === 'net') { if (!net.srv && net.seats && net.seats[p] === 'bot' && net.seats.A === cid && seatsFull()) botTimer = setTimeout(() => { const a = E.bot(S, p); if (a) netAct(p, a, true); }, S.phase === 'defend' ? 900 : 800); return; }
+  if (!isBot(p)) return;
+  const wait = !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : humans.some(h => !S.players[h].out) ? 800 : 350);
   botTimer = setTimeout(() => {
     const a = E.bot(S, p);
     if (!a) return;
@@ -981,7 +1142,7 @@ async function api(path, body) {
 (async () => {
   try { const d = await api('ping'); net.srv = !!(d && d.app === 'london-fog'); } catch (e) { net.srv = false; }
   if (!net.srv) { try { net.db = await window.claude?.use?.('db'); } catch (e) { net.db = null; } }
-  $('net-note').textContent = net.srv ? 'Создайте комнату и отправьте другу ссылку-приглашение.' : net.db ? 'Другу нужно открыть эту же страницу и ввести код.' : 'Онлайн недоступен: запустите игру через start-public.cmd.';
+  $('net-note').textContent = net.srv ? 'Создайте комнату и отправьте друзьям ссылку-приглашение.' : net.db ? 'Друзьям нужно открыть эту же страницу и ввести код.' : 'Онлайн недоступен: запустите игру через start-public.cmd.';
   if (!net.srv && !net.db) return;
   let r = null; try { r = localStorage.getItem('lt-room'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('room');
@@ -991,17 +1152,21 @@ async function api(path, body) {
 })();
 
 function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function roomCfg() { return { board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode, bots: E.SEATS.slice(1, setup.n).filter((p, i) => setup.ctl[i + 1] === 'bot') }; }
+const seatsFull = () => !!(S && net.seats && S.order.every(p => net.seats[p]));
 
 async function createRoom() {
-  me = pick === 'holmes' ? 'A' : 'B';
+  const cfg = roomCfg();
+  if (cfg.bots.length === setup.n - 1) return toast('Все места, кроме вашего, заняты ботами. Отметьте «Человек» у мест для друзей.');
   if (net.srv) {
-    try { const d = await api('rooms', { cid, seat: me }); me = d.seat; return listen(d.code); }
+    try { const d = await api('rooms', { cid, cfg }); me = d.seat; return listen(d.code); }
     catch (e) { return toast('Не удалось создать комнату: ' + e.message); }
   }
   if (!net.db) return toast('Онлайн недоступен: запустите игру через start-public.cmd.');
   const code = newCode();
-  const st = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0 });
-  const seats = { A: null, B: null }; seats[me] = cid;
+  let st; try { st = newState(); } catch (e) { return toast(e.message); }
+  const seats = {}; for (const p of st.order) seats[p] = cfg.bots.includes(p) ? 'bot' : null;
+  seats.A = cid; me = 'A';
   try { await net.db.doc('games/' + code).set({ state: st, seats, created: Date.now() }); }
   catch (e) { return toast(e.code === 'invalid_argument' ? 'Нет прав на запись. Владелец страницы должен дать вам доступ «Редактор» или «Участник».' : 'Не удалось создать комнату: ' + (e.message || e.code)); }
   listen(code);
@@ -1018,11 +1183,12 @@ async function joinRoom(code, quiet) {
   try { snap = await net.db.doc('games/' + code).get(); } catch (e) { return toast('Не удалось открыть комнату.'); }
   if (!snap.exists) return toast('Комната ' + code + ' не найдена.');
   const d = snap.data();
-  const seats = Object.assign({ A: null, B: null }, d.seats);
-  let mine = seats.A === cid ? 'A' : seats.B === cid ? 'B' : null;
+  const order = (d.state && d.state.order) || ['A', 'B'];
+  const seats = Object.assign({}, ...order.map(p => ({ [p]: null })), d.seats);
+  let mine = order.find(p => seats[p] === cid) || null;
   if (!mine) {
-    mine = !seats.A ? 'A' : !seats.B ? 'B' : null;
-    if (!mine) return toast('В комнате уже два игрока.');
+    mine = order.find(p => !seats[p]) || null;
+    if (!mine) return toast('В комнате нет свободных мест.');
     seats[mine] = cid;
     try { await net.db.doc('games/' + code).update({ seats }); } catch (e) { return toast('Нет прав на запись в эту комнату.'); }
   }
@@ -1032,7 +1198,7 @@ async function joinRoom(code, quiet) {
 
 function listen(code) {
   if (net.unsub) net.unsub();
-  net.code = code; mode = 'net'; S = null; prevHp = null;
+  net.code = code; mode = 'net'; S = null; prevHp = null; humans = [];
   $('tokens').innerHTML = '';
   history.replaceState(null, '', '#room-' + code);
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
@@ -1065,13 +1231,13 @@ function onRoom(state, seats, created) {
   const first = !S;
   const phaseChanged = !S || S.phase !== fresh.phase || S.turn !== fresh.turn;
   S = fresh;
-  if (first) { seenFight = S.lastCombat ? S.lastCombat.id : null; $('tokens').innerHTML = ''; prevHp = null; }
+  if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
   if (phaseChanged) resetUi();
-  render();
+  render(); schedule();
 }
 function inviteLink() { return location.origin + location.pathname + '?room=' + net.code; }
 
-async function netAct(p, a) {
+async function netAct(p, a, asBot) {
   if (net.srv) {
     if (net.busy) return;
     const next = JSON.parse(JSON.stringify(S));
@@ -1085,30 +1251,36 @@ async function netAct(p, a) {
   }
   if (net.busy) return;
   const next = JSON.parse(JSON.stringify(S));
-  try { E.apply(next, p, a); } catch (e) { return toast(e.message); }
+  try { E.apply(next, p, a); } catch (e) { return asBot ? E.apply(next, p, next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }) : toast(e.message); }
   net.busy = true;
   S = next; resetUi(); render();
   try { await net.db.doc('games/' + net.code).set({ state: next, seats: net.seats, created: net.created || Date.now() }); }
   catch (e) { toast('Ход не отправлен: ' + (e.message || e.code)); }
   net.busy = false;
+  schedule();
 }
 
 function save() {
   try {
-    if (mode === 'bot' || mode === 'hot') localStorage.setItem('lt-local2', JSON.stringify({ mode, me, S }));
-    else localStorage.removeItem('lt-local2');
+    if (mode === 'bot' || mode === 'hot') localStorage.setItem('lt-local3', JSON.stringify({ mode, me, humans, S }));
+    else localStorage.removeItem('lt-local3');
+    localStorage.removeItem('lt-local2');
     if (mode === 'net') localStorage.setItem('lt-room', net.code); else localStorage.removeItem('lt-room');
   } catch (e) {}
 }
 function resume() {
   try {
-    const j = JSON.parse(localStorage.getItem('lt-local2') || 'null');
-    if (j && j.S && !j.S.winner) { mode = j.mode; me = j.me; S = j.S; openGame(); }
+    const j = JSON.parse(localStorage.getItem('lt-local3') || 'null');
+    if (j && j.S && !j.S.winner && j.S.order) { mode = j.mode; me = j.me; humans = j.humans || ['A']; S = j.S; openGame(); }
   } catch (e) {}
 }
 
 // ---------- подсказки ----------
-function canAct(v) { return S && !S.winner && E.actor(S) === v && (mode !== 'net' || (net.seats && net.seats[v] === cid && net.seats.A && net.seats.B)); }
+function canAct(v) {
+  if (!S || S.winner || E.actor(S) !== v) return false;
+  if (mode === 'net') return !!(net.seats && net.seats[v] === cid && seatsFull());
+  return humans.includes(v) && !passFor;
+}
 function handCard(v, id) { return S.players[v].hand.find(c => c.id === id); }
 function optionsFor(v, cardId) { return E.legal(S, v).filter(a => a.card === cardId && (a.t === 'attack' || a.t === 'trick')); }
 
@@ -1116,12 +1288,15 @@ function actionState(v) {
   const L = E.legal(S, v), P = S.players[v];
   const atk = L.filter(a => a.t === 'attack'), tr = L.filter(a => a.t === 'trick');
   const hasAtkCards = P.hand.some(c => ['atk', 'uni'].includes(E.CARDS[c.k].type));
-  const enemyNear = E.fightersOf(S, v).some(f => E.fightersOf(S, E.other(v)).some(d => E.inRange(S, f, d)));
+  const enemyNear = E.fightersOf(S, v).some(f => E.foesOf(S, v).some(d => E.inRange(S, f, d)));
   const hasTricks = P.hand.some(c => E.CARDS[c.k].type === 'trick');
+  const sp = [...new Set(E.fightersOf(S, v).map(f => f.speed))];
+  const h = E.heroOf(S, v);
   return {
-    move: { ok: L.some(a => a.t === 'move'), why: S.energy < 1 ? 'Нет энергии' : 'Каждый боец пройдёт до 2 клеток' },
-    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => FNAME[a.target]))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? 'Рядом нет врага — сначала подойдите' : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
+    move: { ok: L.some(a => a.t === 'move'), why: S.energy < 1 ? 'Нет энергии' : `Каждый боец пройдёт до ${sp.length === 1 ? sp[0] : sp.join(' или ')} клеток` },
+    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => fname(a.target)))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? 'Рядом нет врага — сначала подойдите' : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
     trick: { ok: tr.length > 0, why: tr.length ? 'Зелёные карты срабатывают сразу' : S.energy < 1 ? 'Нет энергии' : !hasTricks ? 'В руке нет приёмов' : 'Сейчас приём не сработает' },
+    shift: h && h.form ? { ok: L.some(a => a.t === 'transform'), why: S.shifted ? 'Облик уже менялся в этот ход' : h.form === 'jekyll' ? 'Стать Хайдом: быстрее и сильнее' : 'Стать Джекилом: защита и добор' } : null,
   };
 }
 
@@ -1129,18 +1304,35 @@ function actionState(v) {
 function render() {
   if (!S) return;
   const v = viewer();
+  maybePass();
   if (S.phase === 'move' && canAct(v)) {
     const left = S.move.allowed.filter(id => !S.move.moved.includes(id) && S.fighters[id].alive);
     if (!ui.sel || !left.includes(ui.sel)) ui.sel = left[0] || null;
   }
   renderTop(); renderPlates(); renderBoard(v); renderSide(v); renderHand(v);
-  maybeReveal(); maybeBanner();
+  maybeReveal(); maybeBanner(); maybeOut();
   if (S.winner) {
-    const P = S.players[S.winner];
-    $('over-t').textContent = E.HEROES[P.hero].name + ' побеждает';
-    $('over-face').innerHTML = pt(P.hero, '');
-    $('over-p').textContent = mode === 'hot' ? 'Отличная партия!' : (S.winner === me ? 'Вы победили!' : 'Вы проиграли. Реванш?');
+    const W = S.winners || [S.winner];
+    const P = S.players[W[0]];
+    $('over-t').textContent = W.map(p => hname(p)).join(' и ') + (W.length > 1 ? ' побеждают' : ' побеждает');
+    $('over-face').innerHTML = pt(E.heroOf(S, W[0]).form === 'hyde' ? 'hyde' : P.hero, '');
+    const mine = mode === 'net' ? W.includes(me) : humans.some(h => W.includes(h));
+    $('over-p').textContent = mode === 'hot' ? 'Отличная партия!' : (mine ? (W.length > 1 ? 'Ваша команда победила!' : 'Вы победили!') : 'Вы проиграли. Реванш?');
     if (!$('over').dataset.shown) { $('over').dataset.shown = 1; setTimeout(() => { if (S && S.winner) { $('over').classList.remove('hide'); confetti(P.hero); } }, $('reveal').classList.contains('hide') ? 900 : 3400); }
+  }
+}
+
+// за одним экраном втроём и вчетвером карты прячутся, пока следующий игрок не нажмёт «Я готов»
+function maybePass() {
+  if (mode !== 'hot' || humans.length < 3 || !S || S.winner) return;
+  const a = E.actor(S);
+  if (!humans.includes(a)) return;
+  if (a !== lastView && !passFor && $('pass').classList.contains('hide')) {
+    passFor = a;
+    $('pass-h').textContent = `${SEATN[a]}: ${hname(a)}`;
+    $('pass-p').textContent = S.phase === 'defend' ? 'Вас атакуют! Передайте устройство — остальные, не подглядывайте в карты.' : 'Ваш ход. Передайте устройство — остальные, не подглядывайте в карты.';
+    $('pass-face').innerHTML = pt(pid(E.heroOf(S, a)), '');
+    $('pass').classList.remove('hide');
   }
 }
 
@@ -1148,28 +1340,39 @@ function renderTop() {
   const a = E.actor(S);
   let t;
   if (S.winner) t = 'Партия окончена';
-  else if (mode === 'hot') t = S.phase === 'defend' ? `Защищается: ${E.HEROES[S.players[a].hero].name}` : `Ход: ${E.HEROES[S.players[S.turn].hero].name}`;
-  else if (a === me) t = S.phase === 'defend' ? 'Вас атакуют!' : 'Ваш ход';
-  else t = `Ходит соперник`;
+  else if (mode === 'hot' && humans.includes(a)) t = S.phase === 'defend' ? `Защищается: ${hname(a)}` : `Ход: ${hname(S.turn)}`;
+  else if (a === viewer() && canAct(a)) t = S.phase === 'defend' ? 'Вас атакуют!' : 'Ваш ход';
+  else t = S.order.length > 2 || mode === 'hot' ? (S.phase === 'defend' ? `Защищается: ${hname(a)}` : `Ходит: ${hname(S.turn)}`) : 'Ходит соперник';
   $('turn-t').textContent = t;
   $('turn').style.setProperty('--tc', PCOL[S.players[S.phase === 'defend' ? a : S.turn].hero]);
   $('lamps').innerHTML = [0, 1, 2].map(i => `<span class="${prevEnergy !== null && prevEnergy !== S.energy && i < S.energy ? 'pop' : ''}">${lamp(i < S.energy)}</span>`).join('');
   prevEnergy = S.energy;
   $('lamps').setAttribute('aria-label', `Энергия: ${S.energy} из 3`);
-  $('room-note').innerHTML = mode === 'net' ? `${ic('i-letter')}<span>Комната ${esc(net.code)}</span>` : mode === 'bot' ? `${ic('i-robot')}<span>Против бота</span>` : `${ic('i-pair')}<span>Вдвоём за экраном</span>`;
+  const bn = B.id === 'manor' ? ' · Особняк' : '';
+  $('room-note').innerHTML = mode === 'net' ? `${ic('i-letter')}<span>Комната ${esc(net.code)}${bn}</span>` : mode === 'bot' ? `${ic('i-robot')}<span>${S.order.length > 2 ? 'Против ботов' : 'Против бота'}${bn}</span>` : `${ic('i-pair')}<span>За одним экраном${bn}</span>`;
 }
 
 function renderPlates() {
-  $('plates').innerHTML = ['A', 'B'].map(p => {
-    const P = S.players[p], h = P.hero;
-    const you = mode !== 'hot' ? (p === me ? '· вы' : '· соперник') : '';
+  const many = S.order.length > 2;
+  $('plates').classList.toggle('many', many);
+  const v = viewer();
+  $('plates').innerHTML = S.order.map(p => {
+    const P = S.players[p], h = P.hero, hf = E.heroOf(S, p);
+    let you = '';
+    if (mode === 'net') you = p === me ? 'вы' : net.seats && net.seats[p] === 'bot' ? 'бот' : net.seats && !net.seats[p] ? 'ждём' : E.isFoe(S, me, p) ? 'соперник' : 'союзник';
+    else if (mode === 'bot') you = p === me ? 'вы' : 'бот';
+    else if (isBot(p)) you = 'бот';
     const fs = Object.values(S.fighters).filter(f => f.owner === p);
     const clues = h === 'holmes' ? `<span title="Улики">${[0, 1, 2].map(i => `<svg class="glass${i < P.clues ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-glass"/></svg>`).join('')}</span>` : '';
-    return `<div class="plate frame${S.turn === p && !S.winner ? ' active' : ''}" style="--pc:${PCOL[h]}">
-      <div class="cameo">${pt(h, '')}</div>
-      <div><div class="pname">${E.HEROES[h].name}${you ? `<small class="${p === me ? 'me' : ''}">${you.replace('· ', '')}</small>` : ''}</div>
-        <div class="pmeta"><span class="chip" title="Карт в руке">${ic('i-cards')}${P.hand.length}</span><span class="chip" title="Карт в колоде">${ic('i-deck')}${P.deck.length}</span>${clues ? `<span class="chip clues">${clues}</span>` : ''}</div></div>
-        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(f.id, '')}<span class="fn">${FNAME[f.id]}${E.inFog(S, f.node) && f.alive ? '<span class="fog">в тумане</span>' : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
+    let state = '';
+    if (h === 'griffin' && hf.alive) state = E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен, в тумане или в сумраке: его видно">на виду</span>';
+    if (hf.form && hf.alive) state = hf.form === 'hyde' ? '<span class="chip state hyde">Хайд</span>' : '<span class="chip state jek">Джекил</span>';
+    const team = S.mode === 'teams' ? `<span class="tteam" style="--tcol:${TCOL[S.team[p]]}">команда ${S.team[p] === 'A' ? 1 : 2}</span>` : '';
+    return `<div class="plate frame${S.turn === p && !S.winner ? ' active' : ''}${P.out ? ' out' : ''}" style="--pc:${PCOL[h]}">
+      <div class="cameo">${pt(pid(hf), '')}</div>
+      <div><div class="pname">${esc(E.HEROES[h].name)}${you ? `<small class="${(mode === 'net' ? p === me : humans.includes(p) && mode === 'bot') ? 'me' : ''}">${you}</small>` : ''}</div>
+        <div class="pmeta">${team}<span class="chip" title="Карт в руке">${ic('i-cards')}${P.hand.length}</span><span class="chip" title="Карт в колоде">${ic('i-deck')}${P.deck.length}</span>${clues ? `<span class="chip clues">${clues}</span>` : ''}${state}</div></div>
+        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${E.inFog(S, f.node) && f.alive ? `<span class="fog">в ${fogw(f.node) === 'сумрак' ? 'сумраке' : 'тумане'}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
@@ -1183,8 +1386,11 @@ function renderBoard(v) {
   const targets = new Set();
   if (canAct(v) && ui.card) for (const a of optionsFor(v, ui.card)) if (a.target) targets.add(a.target);
   let h = '';
-  for (const z of S.fog) for (const n of B.nodes.filter(n => n.zones.includes(z)))
-    h += `<g style="animation-delay:-${(n.id % 5) * 1.3}s" class="fogc"><circle cx="${n.x}" cy="${n.y}" r="110" fill="url(#fogg)"/><circle cx="${n.x + 60}" cy="${n.y - 30}" r="80" fill="url(#fogg)"/><circle cx="${n.x - 56}" cy="${n.y + 26}" r="70" fill="url(#fogg)"/></g>`;
+  for (const z of S.fog) {
+    const dusk = E.fogWord(S.board, z) === 'сумрак', g = dusk ? 'duskg' : 'fogg';
+    for (const n of B.nodes.filter(n => n.zones.includes(z)))
+      h += `<g style="animation-delay:-${(n.id % 5) * 1.3}s" class="fogc"><circle cx="${n.x}" cy="${n.y}" r="${dusk ? 90 : 110}" fill="url(#${g})"/><circle cx="${n.x + 60}" cy="${n.y - 30}" r="${dusk ? 64 : 80}" fill="url(#${g})"/><circle cx="${n.x - 56}" cy="${n.y + 26}" r="${dusk ? 56 : 70}" fill="url(#${g})"/></g>`;
+  }
   for (const id of reach) { const n = B.nodes[id]; h += `<circle class="reach-ring" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit" data-n="${id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
   $('dyn').innerHTML = h;
   renderTokens(v, targets, moving);
@@ -1200,24 +1406,31 @@ function renderTokens(v, targets, moving) {
       if (el && !el.classList.contains('dead')) { el.classList.add('dead'); setTimeout(() => el.remove(), 800); }
       continue;
     }
-    const n = B.nodes[f.node];
+    const n = B.nodes[f.node], team = S.players[f.owner].hero;
     if (!el) {
       el = document.createElement('button');
-      el.id = 'st-' + f.id; el.className = 'puck'; el.dataset.f = f.id; el.dataset.node = f.node;
+      el.id = 'st-' + f.id; el.className = 'puck'; el.dataset.f = f.id; el.dataset.node = f.node; el.dataset.por = pid(f);
       el.style.setProperty('--d', (f.hero ? PD.hero : f.id === 'watson' ? PD.watson : PD.bride) + '%');
-      el.style.setProperty('--rim', TEAM[S.players[f.owner].hero].rim);
-      el.innerHTML = `<span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(S.players[f.owner].hero, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, S.players[f.owner].hero)}</span></span><span class="hp"><b></b></span>`;
+      el.style.setProperty('--rim', TEAM[team].rim);
+      el.innerHTML = `<span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(team, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, team, pid(f))}</span></span><span class="hp"><b></b></span>`;
       lay.appendChild(el);
     } else if (+el.dataset.node !== f.node) {
       el.dataset.node = f.node;
       el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
       setTimeout(() => el.classList.remove('hop'), 600);
     }
+    if (el.dataset.por !== pid(f)) { // Джекил ⇄ Хайд
+      el.dataset.por = pid(f);
+      el.querySelector('.top').innerHTML = puckTop(f.id, team, pid(f));
+      el.classList.remove('morph'); void el.offsetWidth; el.classList.add('morph');
+      setTimeout(() => el.classList.remove('morph'), 750);
+    }
+    el.classList.toggle('invis', E.invisible(S, f));
     el.style.left = (n.x / B.w * 100) + '%';
     el.style.top = (n.y / B.h * 100) + '%';
     const b = el.querySelector('.hp b');
     if (b.textContent !== String(f.hp)) { b.textContent = f.hp; if (prevHp) { const p = el.querySelector('.hp'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } }
-    el.setAttribute('aria-label', `${FNAME[f.id]}, здоровье ${f.hp} из ${f.max}`);
+    el.setAttribute('aria-label', `${f.name}, здоровье ${f.hp} из ${f.max}${E.invisible(S, f) ? ', невидим' : ''}`);
     const selectable = moving && f.owner === v && S.move.allowed.includes(f.id) && !S.move.moved.includes(f.id);
     el.classList.toggle('sel', ui.sel === f.id && moving);
     el.classList.toggle('tgt', targets.has(f.id));
@@ -1262,10 +1475,12 @@ $('stage').addEventListener('mousemove', e => {
   let html = '';
   if (tok && S) {
     const f = S.fighters[tok.dataset.f];
-    html = `<b>${FNAME[f.id]} · ${f.hp}/${f.max}</b>${FINFO[f.id]}`;
+    html = `<b>${esc(f.name)} · ${f.hp}/${f.max}</b>${esc(finfo(f))}`;
   } else if (nd && S) {
     const n = B.nodes[+nd.dataset.n];
-    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${E.inFog(S, n.id) ? 'Сейчас в тумане: Ватсон сюда не выстрелит.' : ''}`;
+    const ls = B.links.filter(l => l.a === n.id || l.b === n.id).map(l => `${l.name}${l.heroOnly ? ' (только для героев)' : ''}. `).join('');
+    const w = fogw(n.id);
+    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
   }
   const tip = $('tip');
   if (!html) { tip.classList.add('hide'); return; }
@@ -1290,15 +1505,21 @@ function actBtn(key, icon, title, cost, st, cur, nudge) {
 function renderSide(v) {
   const P = S.players[v];
   let opts = '', acts = '';
+  const waitNet = mode === 'net' && !seatsFull();
   if (S.winner) setHint('Конец', 'Партия окончена', 'Можно вернуться в меню и сыграть снова.', 'wait');
+  else if (waitNet) {
+    const free = S.order.filter(p => !net.seats[p]).length;
+    setHint('Ожидание', `Код комнаты: ${net.code}`, (free > 1 ? `Ждём ещё ${free} игроков. ` : 'Ждём ещё одного игрока. ') + (net.srv ? 'Отправьте ссылку-приглашение: по ней сразу попадают в комнату. Или пусть введут код в меню.' : 'Отправьте код: его вводят в меню и нажимают «Войти».'), 'wait');
+    if (net.srv) opts += `<button class="main" data-a="invite">${ic('i-letter')} Скопировать приглашение</button><div class="note" style="word-break:break-all">${esc(inviteLink())}</div>`;
+  } else if (P.out && !canAct(v)) setHint('Выбыли', `${hname(v)} выбывает`, 'Ваш герой пал. Партия продолжается — следите за остальными.', 'wait');
   else if (!canAct(v)) {
-    if (mode === 'net' && net.seats && (!net.seats.A || !net.seats.B)) { setHint('Ожидание', `Код комнаты: ${net.code}`, net.srv ? 'Отправьте другу ссылку-приглашение: он откроет её и сразу попадёт в комнату. Или пусть введёт код в меню.' : 'Отправьте код другу: он откроет эту страницу, введёт код и нажмёт «Войти».', 'wait'); if (net.srv) opts += `<button class="main" data-a="invite">${ic('i-letter')} Скопировать приглашение</button><div class="note" style="word-break:break-all">${esc(inviteLink())}</div>`; }
-    else if (S.phase === 'defend') setHint('Бой', 'Соперник выбирает защиту', 'Ваша карта лежит рубашкой вверх. Сейчас карты откроются.', 'wait');
-    else setHint('Ожидание', mode === 'bot' ? 'Бот думает…' : 'Ходит соперник', 'Следите за полем: фигурки соперника двигаются, бои открываются картами.', 'wait');
+    const a = E.actor(S);
+    if (S.phase === 'defend' && S.combat.attPlayer === v) setHint('Бой', 'Соперник выбирает защиту', 'Ваша карта лежит рубашкой вверх. Сейчас карты откроются.', 'wait');
+    else setHint('Ожидание', isBot(a) ? `Бот думает: ${hname(a)}…` : `Ходит ${hname(a)}`, 'Следите за полем: фигурки двигаются, бои открываются картами.', 'wait');
   } else if (S.phase === 'defend') {
     const cb = S.combat, def = S.fighters[cb.def];
     const usable = P.hand.filter(c => ['def', 'uni'].includes(E.CARDS[c.k].type) && E.canUse(E.CARDS[c.k], def));
-    setHint('Защита', `${FNAME[cb.att]} атакует: ${FNAME[cb.def]}!`, usable.length ? 'Выберите подсвеченную карту в руке и нажмите «Защищаться». Урон = атака соперника − ваша защита.' : 'Подходящих карт защиты нет. Нажмите «Не защищаться».', 'def');
+    setHint('Защита', `${fname(cb.att)} атакует: ${fname(cb.def)}!`, (cb.defInv ? `${fname(cb.def)} невидим: +${E.RULES.invDef} к защите. ` : '') + (usable.length ? 'Выберите подсвеченную карту в руке и нажмите «Защищаться». Урон = атака соперника − ваша защита.' : 'Подходящих карт защиты нет. Нажмите «Не защищаться».'), 'def');
     const c = ui.card && handCard(v, ui.card);
     const ok = c && usable.some(x => x.id === c.id);
     opts += clueStep(P);
@@ -1306,7 +1527,7 @@ function renderSide(v) {
     opts += `<button class="danger" data-a="nodef">Не защищаться</button>`;
   } else if (S.phase === 'move') {
     const left = S.move.allowed.filter(id => !S.move.moved.includes(id) && S.fighters[id].alive);
-    setHint('Перемещение', ui.sel ? `Куда пойдёт ${FNAME[ui.sel]}?` : 'Перемещение', ui.sel ? `Нажмите на клетку с золотым кольцом.${left.length > 1 ? ' Чтобы сначала двинуть другого бойца, нажмите на его фигурку.' : ''} Можно и остаться на месте.` : 'Все бойцы походили.', 'go', 'move');
+    setHint('Перемещение', ui.sel ? `Куда пойдёт ${fname(ui.sel)}?` : 'Перемещение', ui.sel ? `Нажмите на клетку с золотым кольцом.${left.length > 1 ? ' Чтобы сначала двинуть другого бойца, нажмите на его фигурку.' : ''} Можно и остаться на месте.` : 'Все бойцы походили.', 'go', 'move');
     opts += `<button class="main" data-a="endMove">${ic('i-flag')} Закончить перемещение</button>`;
   } else {
     const st = actionState(v);
@@ -1318,11 +1539,11 @@ function renderSide(v) {
       else if (!o.length) setHint('Нельзя сейчас', cd.name, cd.type === 'trick' ? 'Этот приём сейчас не сработает: нет подходящего бойца, цели или энергии.' : st.attack.why, 'wait');
       else if (cd.type === 'trick') {
         setHint('Приём', cd.name, o[0].target ? 'Нажмите на цель на поле (горит красным) или выберите её ниже.' : 'Нажмите «Сыграть» — эффект сработает сразу.', 'go', 'trick');
-        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-trick')} ${a.target ? 'Цель: ' + FNAME[a.target] : 'Сыграть «' + esc(cd.name) + '»'}</button>`;
+        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-trick')} ${a.target ? 'Цель: ' + esc(fname(a.target)) : 'Сыграть «' + esc(cd.name) + '»'}</button>`;
       } else {
         setHint('Атака · шаг 2 из 2', 'Кого бьём?', 'Нажмите на фигурку в красном сиянии или кнопку ниже. Соперник сможет защититься картой.', 'go', 'atk');
         opts += clueStep(P);
-        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${FNAME[a.f]} бьёт: ${FNAME[a.target]}</button>`;
+        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.f))} бьёт: ${esc(fname(a.target))}</button>`;
       }
       opts += `<button data-a="uncard">${ic('i-back')} Отменить</button>`;
     } else if (ui.act === 'attack') {
@@ -1339,11 +1560,13 @@ function renderSide(v) {
     acts += actBtn('move', 'i-boot', 'Идти', 1, st.move, false, idle && !st.attack.ok && st.move.ok);
     acts += actBtn('attack', 'i-sword', 'Атаковать', 2, st.attack, ui.act === 'attack', idle && st.attack.ok);
     acts += actBtn('trick', 'i-trick', 'Сыграть приём', 1, st.trick, ui.act === 'trick');
-    acts += `<button class="act frame" data-a="end" data-tip="Рука доберётся до 5 карт"><span class="med">${ic('i-hourglass')}</span><span><span class="t">Закончить ход</span><span class="why">Рука доберётся до 5 карт</span></span><span></span></button>`;
+    if (st.shift) acts += actBtn('shift', 'i-flask', E.heroOf(S, v).form === 'jekyll' ? 'Стать Хайдом' : 'Стать Джекилом', E.RULES.freeShift ? 0 : 1, st.shift, false);
+    const lim = E.handLimit(S, v);
+    acts += `<button class="act frame" data-a="end" data-tip="Рука доберётся до ${lim} карт"><span class="med">${ic('i-hourglass')}</span><span><span class="t">Закончить ход</span><span class="why">Рука доберётся до ${lim} карт</span></span><span></span></button>`;
   }
   $('opts').innerHTML = opts; $('acts').innerHTML = acts;
   const lc = S.lastCombat;
-  $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${FNAME[lc.att]} → ${FNAME[lc.target]} · ${lc.av} : ${lc.dv}</div><div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
+  $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div><div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
   $('log').innerHTML = S.log.map(t => `<div>${esc(t)}</div>`).join('');
   $('loglast').innerHTML = S.log.slice(-2).map(t => `<div>${esc(t)}</div>`).join('');
 }
@@ -1365,8 +1588,9 @@ function sideClick(e) {
   if (a === 'attack' || a === 'trick') { ui.act = ui.act === a ? null : a; ui.card = null; return render(); }
   if (a === 'defend') return act({ t: 'defend', card: ui.card, clues: ui.clues });
   if (a === 'nodef') return act({ t: 'defend', card: null, clues: ui.clues });
-  if (a === 'invite') { const l = inviteLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Ссылка скопирована — отправьте её другу.'), () => toast(l)); return; }
+  if (a === 'invite') { const l = inviteLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Ссылка скопирована — отправьте её друзьям.'), () => toast(l)); return; }
   if (a === 'move') return act({ t: 'move' });
+  if (a === 'shift') return act({ t: 'transform' });
   if (a === 'endMove') return act({ t: 'endMove' });
   if (a === 'end') {
     if (actionState(viewer()).attack.ok && !confirmEnd) { confirmEnd = true; toast('Враг в досягаемости, а у вас есть атака. Нажмите «Закончить ход» ещё раз, если уверены.'); setTimeout(() => confirmEnd = false, 4000); return; }
@@ -1384,20 +1608,38 @@ function doOption(a) {
 
 // ---------- карты ----------
 function whoHtml(cd) {
-  const hero = HEROF[cd.hero], side = SIDE[cd.hero];
-  if (cd.who === 'any') return `${pt(hero, '')}${pt(side[0], '')}<span>Любой боец</span>`;
-  if (cd.who === 'hero') return `${pt(hero, '')}<span>Только ${FNAME[hero]}</span>`;
+  const h = cd.hero, side = SIDE[h];
+  if (h === 'jekyll') {
+    if (cd.who === 'jekyll') return `${pt('jekyll', '')}<span>Только Джекил</span>`;
+    if (cd.who === 'hyde') return `${pt('hyde', '')}<span>Только Хайд</span>`;
+    return `${pt('jekyll', '')}${pt('hyde', '')}<span>Джекил или Хайд</span>`;
+  }
+  if (!side.length) return `${pt(h, '')}<span>${FNAME[h]}</span>`;
+  if (cd.who === 'any') return `${pt(h, '')}${pt(side[0], '')}<span>Любой боец</span>`;
+  if (cd.who === 'hero') return `${pt(h, '')}<span>Только ${FNAME[h]}</span>`;
   return side.length > 1 ? `${side.map(x => pt(x, '')).join('')}<span>Только невесты</span>` : `${pt(side[0], '')}<span>Только ${FNAME[side[0]]}</span>`;
 }
-const ART = { cane: ['holmes', 0], baritsu: ['holmes', 1], shot: ['holmes', 2], cool: ['holmes', 3], retreat: ['holmes', 4], logic: ['holmes', 5], violin: ['holmes', 6], informants: ['holmes', 7], ambush: ['holmes', 8], fangs: ['dracula', 0], claws: ['dracula', 1], fogstrike: ['dracula', 2], might: ['dracula', 3], stone: ['dracula', 4], mistform: ['dracula', 5], servant: ['dracula', 6], gaze: ['dracula', 7], bats: ['dracula', 8] };
+const ART = { cane: ['holmes', 0], baritsu: ['holmes', 1], shot: ['holmes', 2], cool: ['holmes', 3], retreat: ['holmes', 4], logic: ['holmes', 5], violin: ['holmes', 6], informants: ['holmes', 7], ambush: ['holmes', 8],
+  fangs: ['dracula', 0], claws: ['dracula', 1], fogstrike: ['dracula', 2], might: ['dracula', 3], stone: ['dracula', 4], mistform: ['dracula', 5], servant: ['dracula', 6], gaze: ['dracula', 7], bats: ['dracula', 8],
+  void: ['griffin', 0], poker: ['griffin', 1], ihand: ['griffin', 2], breath: ['griffin', 3], slip: ['griffin', 4], haunt: ['griffin', 5], strip: ['griffin', 6], money: ['griffin', 7], terror: ['griffin', 8],
+  hcane: ['jekyll', 0], trample: ['jekyll', 1], fury: ['jekyll', 2], facade: ['jekyll', 3], method: ['jekyll', 4], will: ['jekyll', 5], elixir: ['jekyll', 6], salt: ['jekyll', 7], door: ['jekyll', 8] };
 // точка фокуса внутри ячейки листа 3×3 (0..1): лицо, глаза или главный предмет
 const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logic: .41, violin: .52, informants: .55, ambush: .38,
-  fangs: .42, claws: .5, fogstrike: .34, might: .46, stone: .36, mistform: .45, servant: .3, gaze: .39, bats: .32 };
+  fangs: .42, claws: .5, fogstrike: .34, might: .46, stone: .36, mistform: .45, servant: .3, gaze: .39, bats: .32,
+  void: .38, poker: .45, ihand: .34, breath: .4, slip: .42, haunt: .45, strip: .5, money: .45, terror: .42,
+  hcane: .35, trample: .55, fury: .42, facade: .3, method: .45, will: .55, elixir: .5, salt: .55, door: .45 };
 function artStyle(k) {
   const a = ART[k];
   if (!a) return 'background:url(img/dracula.webp) 50% 18%/cover';
   const fy = Math.min(.72, Math.max(.28, FOCUS[k] ?? .5));
   return `--img:url(img/cards-${a[0]}.webp);--col:${a[1] % 3};--row:${Math.floor(a[1] / 3)};--fy:${fy}`;
+}
+// в особняке «туман» карт Дракулы и Холмса — это и туман, и сумрак
+function cardText(cd) {
+  let t = cd.text || '';
+  if (S && S.board === 'manor') t = t.replace('в тумане', 'в тумане или сумраке').replace('не в тумане', 'не в тумане и не в сумраке').replace('свободный туман', 'свободный туман или сумрак');
+  if (cd === E.CARDS.trample) t = `Против помощника: +${E.RULES.trampleBonus} к атаке.`;
+  return t;
 }
 function cardBack(label, extra) {
   return `<div class="card mini back ${extra || ''}"><svg viewBox="0 0 100 100"><use href="#i-emblem"/></svg>${label ? `<span>${esc(label)}</span>` : ''}</div>`;
@@ -1405,7 +1647,8 @@ function cardBack(label, extra) {
 function cardHtml(c, extra) {
   const cd = E.CARDS[c.k];
   const val = cd.type === 'trick' ? `<span class="c-val" title="Цена"><small>цена</small>${lamp(true)}1</span>` : `<span class="c-val" title="Сила">${cd.val}</span>`;
-  const txt = cd.text ? (/^После боя/.test(cd.text) ? '<b>После боя:</b>' + esc(cd.text.replace(/^После боя:?/, '')) : esc(cd.text)) : (cd.type === 'atk' ? 'Обычный удар без особых свойств.' : cd.type === 'def' ? 'Обычная защита без особых свойств.' : '');
+  const tx = cardText(cd);
+  const txt = tx ? (/^После боя/.test(tx) ? '<b>После боя:</b>' + esc(tx.replace(/^После боя:?/, '')) : esc(tx)) : (cd.type === 'atk' ? 'Обычный удар без особых свойств.' : cd.type === 'def' ? 'Обычная защита без особых свойств.' : '');
   const isMini = (extra || '').includes('mini');
   return `<div class="card c-${cd.hero} t-${cd.type} ${extra || ''}" ${isMini ? '' : `tabindex="0" role="button" aria-label="${esc(TYPE[cd.type] + ' ' + cd.name + (cd.type !== 'trick' ? ', сила ' + cd.val : ''))}" data-c="${esc(c.id)}"`}>
     <div class="c-top"><span class="c-kind">${ic(TICON[cd.type])}${TYPE[cd.type]}</span>${val}</div>
@@ -1433,10 +1676,11 @@ function playableCards(v) {
 
 function renderHand(v) {
   const P = S.players[v];
-  const seat = mode !== 'net' || (net.seats && net.seats[v] === cid);
-  $('hand-title').textContent = mode === 'hot' ? `Карты: ${E.HEROES[P.hero].name}` : 'Ваши карты';
+  const seat = mode === 'net' ? !!(net.seats && net.seats[v] === cid) : humans.includes(v);
+  $('hand-title').textContent = mode === 'hot' ? `Карты: ${hname(v)}` : 'Ваши карты';
   $('deckinfo').textContent = `В колоде ${P.deck.length} · в сбросе ${P.discard.length}`;
-  if (!seat) { $('hand').innerHTML = '<span class="note">Вы наблюдаете за партией.</span>'; $('hand-hint').textContent = ''; return; }
+  if (!seat || passFor) { $('hand').innerHTML = `<span class="note">${passFor ? 'Карты скрыты до нажатия «Я готов».' : 'Вы наблюдаете за партией.'}</span>`; $('hand-hint').textContent = ''; return; }
+  if (P.out) { $('hand').innerHTML = '<span class="note">Ваш герой выбыл. Партия продолжается.</span>'; $('hand-hint').textContent = ''; return; }
   const play = playableCards(v);
   const active = canAct(v) && (S.phase === 'defend' || S.phase === 'main');
   $('hand-hint').textContent = active ? (play.size ? '· карты в золотом сиянии можно сыграть сейчас' : '· сейчас нечего сыграть') : '';
@@ -1484,7 +1728,9 @@ $('hand').addEventListener('mousemove', e => {
   if (S.phase === 'defend') why = cd.type === 'atk' || cd.type === 'trick' ? 'Это не карта защиты.' : 'Этой картой не может защищаться атакованный боец.';
   else {
     const st = actionState(viewer());
-    why = cd.type === 'def' ? 'Карта защиты — сыграете, когда вас атакуют.' : cd.type === 'trick' ? (ui.act === 'attack' ? 'Сейчас выбираем карту атаки.' : st.trick.why) : (ui.act === 'trick' ? 'Сейчас выбираем приём.' : st.attack.why);
+    const h = E.heroOf(S, viewer());
+    if (h.form && (cd.who === 'jekyll' || cd.who === 'hyde') && cd.who !== h.form) why = cd.who === 'hyde' ? 'Это карта Хайда — сначала смените облик.' : 'Это карта Джекила — сначала смените облик.';
+    else why = cd.type === 'def' ? 'Карта защиты — сыграете, когда вас атакуют.' : cd.type === 'trick' ? (ui.act === 'attack' ? 'Сейчас выбираем карту атаки.' : st.trick.why) : (ui.act === 'trick' ? 'Сейчас выбираем приём.' : st.attack.why);
   }
   tip.innerHTML = `<b>Сейчас нельзя</b>${esc(why)}`; tip.classList.remove('hide');
   tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + 'px'; tip.style.top = Math.max(8, e.clientY - 90) + 'px';
@@ -1498,9 +1744,9 @@ function maybeReveal() {
   const lc = S.lastCombat;
   if (!lc || lc.id === seenFight) return;
   seenFight = lc.id;
-  $('rv-title').textContent = `${FNAME[lc.att]} атакует: ${FNAME[lc.target]}`;
+  $('rv-title').textContent = `${fname(lc.att)} атакует: ${fname(lc.target)}`;
   $('rv-cards').innerHTML = flipCard(cardHtml(lc.atk, 'mini'), .15) + `<span class="score">${lc.av} : ${lc.dv}</span>` + flipCard(lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты'), .45);
-  $('rv-res').textContent = lc.dmg ? `${FNAME[lc.target]} получает ${lc.dmg} урона` : 'Удар отражён!';
+  $('rv-res').textContent = (lc.dmg ? `${fname(lc.target)} получает ${lc.dmg} урона` : 'Удар отражён!') + (lc.defInv ? ' · бил наугад по невидимке' : '');
   $('rv-res').style.color = lc.dmg ? 'var(--bad)' : 'var(--ok)';
   $('reveal').classList.remove('hide');
   clearTimeout(revealT); revealT = setTimeout(() => $('reveal').classList.add('hide'), 3600);
@@ -1512,12 +1758,20 @@ function maybeBanner() {
   const prev = lastActor; lastActor = key;
   if (!prev || !a) return;
   let t = null;
-  if (mode === 'hot') t = S.phase === 'defend' ? `Защищается: ${E.HEROES[S.players[a].hero].name}` : `Ход: ${E.HEROES[S.players[a].hero].name}`;
-  else if (a === me) t = S.phase === 'defend' ? 'Вас атакуют!' : 'Ваш ход';
+  if (mode === 'hot' && humans.includes(a)) t = S.phase === 'defend' ? `Защищается: ${hname(a)}` : `Ход: ${hname(a)}`;
+  else if (canAct(a) && a === viewer()) t = S.phase === 'defend' ? 'Вас атакуют!' : 'Ваш ход';
   if (!t) return;
   const b = $('banner'); b.style.setProperty('--bc', PCOL[S.players[a].hero]);
   b.innerHTML = `<div>${esc(t)}</div>`; b.classList.remove('hide');
   clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.add('hide'), 1500);
+}
+function maybeOut() {
+  if (outShown || S.winner) return;
+  const mine = mode === 'net' ? [me] : humans;
+  const gone = mine.filter(p => S.players[p] && S.players[p].out);
+  if (!gone.length) return;
+  outShown = true;
+  toast(gone.length === mine.length ? `${hname(gone[0])} выбывает. Партия продолжается без вас — досмотрите, кто победит.` : `${hname(gone[0])} выбывает из партии.`);
 }
 
 let toastT;
@@ -1526,8 +1780,8 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remo
 resume();
 const hot = window.claude?.hot;
 if (hot) {
-  hot.snapshot(() => ({ mode, me, S, code: net.code }));
-  hot.ready(d => { if (d && d.S && (d.mode === 'bot' || d.mode === 'hot') && !S) { mode = d.mode; me = d.me; S = d.S; openGame(); } });
+  hot.snapshot(() => ({ mode, me, humans, S, code: net.code }));
+  hot.ready(d => { if (d && d.S && d.S.order && (d.mode === 'bot' || d.mode === 'hot') && !S) { mode = d.mode; me = d.me; humans = d.humans || ['A']; S = d.S; openGame(); } });
 }
 }
 </script>
