@@ -56,8 +56,10 @@
     bridges: [['P6', 'BL'], ['BL', 'GS'], ['C3', 'BR'], ['BR', 'D1']],
     fogPath: ['park', 'market', 'church', 'docks', 'slums', 'cemetery'], fogStart: ['church'],
     // углы: 0 парк, 1 доки, 2 приход, 3 кладбище. Партия на двоих — ровно расстановка 1.0.
-    starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0']],
-    seatSlots: { 2: [0, 1], 3: [0, 2, 3], 4: [0, 2, 1, 3] },
+    // 0–3 — старты 1.0; 4–8 — для 3–4 игроков: герои на равных расстояниях друг от друга
+    starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0'],
+      ['G3', 'G2', 'G1', 'GS2'], ['D1', 'D2', 'D0', 'BR'], ['P3', 'P5', 'P0', 'P1'], ['M3', 'M0', 'M2', 'C0'], ['G0', 'G1', 'G2', 'GS']],
+    seatSlots: { 2: [0, 1], 3: [0, 5, 4], 4: [7, 8, 6, 5] },
   });
 
   // «Особняк»: картинка img/board-manor.webp (1536×1024). Дом — сверху (в нём сумрак), сад — снизу (там туман).
@@ -103,8 +105,10 @@
     ],
     fogPath: ['hall', 'yard', 'conserv', 'bedroom', 'study', 'gallery', 'kitchen', 'library', 'maze'], fogStart: ['gallery'],
     // углы: 0 кухня, 1 каретный сарай, 2 кабинет, 3 лабиринт
-    starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4']],
-    seatSlots: { 2: [1, 2], 3: [0, 2, 1], 4: [0, 2, 1, 3] },
+    // 0–3 — старты дуэли и запасные; 4–7 — кухня, кабинет, оранжерея, лабиринт: попарно в 6 шагах (для 3–4 игроков)
+    starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4'],
+      ['K1', 'K0', 'K2', 'W0'], ['S2', 'S1', 'S0', 'B1'], ['C1', 'C0', 'IV', 'Y5'], ['MZ2', 'MZ1', 'MZ4', 'F0']],
+    seatSlots: { 2: [1, 2], 3: [4, 6, 7], 4: [6, 4, 7, 5] },
   });
 
   const BOARDS = { london: LONDON, manor: MANOR };
@@ -192,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: true, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2 };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: true, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 2 };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -271,7 +275,10 @@
     return false;
   }
   // Гриффин невидим?
-  function invisible(s, f) { return !!f && f.id === 'griffin' && f.alive && !s.players[f.owner].seen && !revealFog(s, f.node); }
+  function invisible(s, f) {
+    if (!f || f.id !== 'griffin' || !f.alive || s.players[f.owner].seen || revealFog(s, f.node)) return false;
+    return true;
+  }
   // линия видимости для стрельбы: в доме — только в пределах одной комнаты, на улице — свободно
   function los(s, a, b) {
     const B = bd(s);
@@ -287,8 +294,12 @@
     log(s, form === 'hyde' ? `Джекил превращается в Хайда${why ? ' (' + why + ')' : ''}.` : `Хайд снова становится Джекилом${why ? ' (' + why + ')' : ''}.`);
   }
 
+  // Кодекс дуэлянта (каждый сам за себя): героя, которого атаковал соперник, до его следующего хода не трогают другие
+  const claimOn = s => RULES.duelCode && seatsOf(s).length > 2 && s.mode !== 'teams';
+  const claimedBy = (s, d, p) => !!(claimOn(s) && d.hero && s.claim && s.claim[d.owner] && s.claim[d.owner] !== p && !s.players[s.claim[d.owner]].out);
   function startTurn(s, first) {
     const P = s.players[s.turn];
+    if (s.claim) for (const o in s.claim) if (s.claim[o] === s.turn) delete s.claim[o];
     if (!first) s.energy = ENERGY;
     s.movesThisTurn = 0;
     s.played = 0;
@@ -445,7 +456,7 @@
     // main
     if (s.energy >= COST.move) out.push({ t: 'move' });
     if (s.energy >= COST.attack) {
-      for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) if (inRange(s, a, d))
+      for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) if (inRange(s, a, d) && !claimedBy(s, d, p))
         for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a)) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
     }
     if (s.energy >= COST.trick) {
@@ -499,6 +510,7 @@
         P.hand.splice(P.hand.indexOf(c), 1);
         s.energy -= COST.attack;
         s.combat = { att: att.id, def: def.id, card: c, clues, attPlayer: p, defPlayer: def.owner };
+        if (claimOn(s) && def.hero) { s.claim = s.claim || {}; s.claim[def.owner] = p; }
         if (invisible(s, att)) s.combat.attInv = true;
         if (invisible(s, def)) s.combat.defInv = true;
         if (s.buff && s.buff.p === p) { s.combat.buff = s.buff.atk; s.buff = null; }
@@ -576,7 +588,7 @@
     if (cb.defInv) cb.reveal.defInv = true;
     log(s, `Вскрытие: «${ac.name}» (${av}) против ${dcd ? '«' + dcd.name + '» (' + dv + ')' : 'пустой защиты' + (dv ? ' (' + dv + ')' : '')}.`);
     let dmg = Math.max(0, av - dv);
-    if (def.form === 'hyde') dmg = Math.max(0, dmg - RULES.hydeArmor); // толстая шкура Хайда
+    if (def.form === 'hyde') dmg = Math.max(0, dmg - RULES.hydeArmor - (dist(att.node, def.node, s) > 1 ? RULES.hydeShot : 0)); // толстая шкура Хайда
     if (dc && dc.k === 'mistform') dmg = 0;
     cb.reveal.dmg = dmg;
     damage(s, def, dmg);
@@ -643,18 +655,21 @@
   }
 
   // ---------- Бот ----------
+  const BOTW = { leader: 0, jitter: 1, crowd: 3, crowdR: 4 };
   function bot(s, p, R) {
     R = R || Math.random;
     const P = s.players[p];
     const B = bd(s), ADJ = B.adj;
     const foes = foesOf(s, p);
     const mh = heroOf(s, p);
+    const ffa = seatsOf(s).length > 2 && s.mode !== 'teams';
     // главная цель: ближайший (и послабее) вражеский герой
     let eh = null, ebest = 1e9;
     for (const q of seatsOf(s)) {
       if (!isFoe(s, p, q) || s.players[q].out) continue;
       const h = heroOf(s, q); if (!h || !h.alive) continue;
-      const sc = dist(mh.node, h.node, s) + h.hp * 0.15;
+      // на двоих добиваем слабого; в схватке «каждый сам за себя» бьём лидера, чтобы он не ушёл в отрыв
+      const sc = dist(mh.node, h.node, s) + (ffa ? -h.hp * BOTW.leader + R() * BOTW.jitter : h.hp * 0.15);
       if (sc < ebest) { ebest = sc; eh = h; }
     }
     const L = legal(s, p);
@@ -674,6 +689,7 @@
     }
     if (!eh) return s.phase === 'move' ? { t: 'endMove' } : { t: 'end' };
     if (s.phase === 'move') {
+      const foeHeroes = seatsOf(s).filter(q => isFoe(s, p, q) && !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive);
       for (const fid of s.move.allowed) {
         if (s.move.moved.includes(fid) || !s.fighters[fid].alive) continue;
         const f = s.fighters[fid];
@@ -684,6 +700,8 @@
           if (inFog(s, n) && P.hero === 'dracula') sc += 0.8;
           if (inFog(s, n) && f.ranged) sc += 0.3;
           if (f.id === 'griffin' && revealFog(s, n)) sc -= 0.8;
+          // втроём-вчетвером не лезем туда, где достанут сразу несколько врагов
+          if (ffa && f.hero && BOTW.crowd) { let k = 0; for (const h of foeHeroes) if (dist(n, h.node, s) <= BOTW.crowdR) k++; if (k > 1) sc -= BOTW.crowd * (k - 1); }
           return sc + R() * 0.1;
         };
         const opts = reachable(s, fid, s.move.speed);
@@ -756,7 +774,7 @@
 
   const api = {
     BOARD, BOARDS, RULES, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
-    newGame, legal, apply, bot, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
+    newGame, legal, apply, bot, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;

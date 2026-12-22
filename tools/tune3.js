@@ -11,6 +11,7 @@ const P = {
   jHp: [13, 22, () => J.hp, x => J.hp = x], hydeAtk: [0, 2, () => R0.hydeAtk, x => R0.hydeAtk = x], trampleBonus: [0, 3, () => R0.trampleBonus, x => R0.trampleBonus = x],
   hcane: [4, 6, () => C.hcane.val, x => C.hcane.val = x], trample: [3, 5, () => C.trample.val, x => C.trample.val = x], fury: [2, 4, () => C.fury.val, x => C.fury.val = x],
   facade: [3, 5, () => C.facade.val, x => C.facade.val = x], method: [1, 3, () => C.method.val, x => C.method.val = x], door: [1, 3, () => C.door.val, x => C.door.val = x],
+  hydeShot: [0, 3, () => R0.hydeShot, x => R0.hydeShot = x], hydeSpeed: [2, 3, () => R0.hydeSpeed, x => R0.hydeSpeed = x], jekyllHand: [0, 2, () => R0.jekyllHand, x => R0.jekyllHand = x],
 };
 const H = ['holmes', 'dracula', 'griffin', 'jekyll'];
 const pairs = []; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (H[j] === 'griffin' || H[j] === 'jekyll') pairs.push([H[i], H[j]]);
