@@ -43,6 +43,33 @@ $pidFile = Join-Path $PSScriptRoot '.running.pids'
 # node может быть обёрткой (proto, nvm), настоящий сервер — её дочерний процесс: гасим всё дерево.
 function Stop-Tree([int]$id) { & taskkill.exe /T /F /PID $id 2>$null | Out-Null }
 $killedOld = $false
+
+# Бесплатный tuna держит ОДИН туннель на аккаунт. Туннели других игр (Каракули, старый Туман),
+# у которых сервер уже не работает, брошены: гасим их сами. Если игра за туннелем работает — спрашиваем.
+function Get-OtherTunnels {
+  Get-CimInstance Win32_Process -Filter "Name='tuna.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { -not $script:tunnel -or $_.ProcessId -ne $script:tunnel.Id } | ForEach-Object {
+    $cl = "$($_.CommandLine)"
+    $port = if ($cl -match '\bhttp\s+(\d+)') { [int]$Matches[1] } else { 0 }
+    $dir = if ($cl -match '--log=(\S+)') { Split-Path -Parent ($Matches[1].Trim('"')) } else { '' }
+    $name = if ($dir) { Split-Path -Leaf $dir } else { 'неизвестная программа' }
+    $alive = $port -and (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+    [pscustomobject]@{ Id = $_.ProcessId; Port = $port; Name = $name; Alive = [bool]$alive }
+  }
+}
+function Clear-OtherTunnels([switch]$AskLive) {
+  $stopped = $false
+  foreach ($t in Get-OtherTunnels) {
+    if (-not $t.Alive) {
+      Write-Host "Закрываю брошенный туннель: $($t.Name), порт $($t.Port) — сервер за ним уже не работает." -ForegroundColor Yellow
+      Stop-Tree $t.Id; $stopped = $true
+    } elseif ($AskLive) {
+      $ans = Read-Host "Туннель занят игрой «$($t.Name)» (порт $($t.Port)), она сейчас работает. Закрыть её туннель? [Д/н]"
+      if ($ans -match '^(|д|да|y|yes)$') { Stop-Tree $t.Id; $stopped = $true }
+    }
+  }
+  return $stopped
+}
 if (Test-Path $pidFile) {
   foreach ($old in Get-Content $pidFile) {
     $p = Get-Process -Id ([int]$old) -ErrorAction SilentlyContinue
@@ -90,6 +117,7 @@ if ($node.HasExited) {
 }
 Write-Host "Сервер запущен: http://localhost:$Port  (лог: london-fog.log)"
 
+if (Clear-OtherTunnels) { Start-Sleep -Seconds 2 }
 $tunaArgs = @('http', "$Port", "--log=$tunaLog", '--log-format=json', '--no-colors')
 if ($Subdomain) { $tunaArgs += "--subdomain=$Subdomain" }
 Write-Host "Открываю туннель: tuna $($tunaArgs[0..1] -join ' ')$(if ($Subdomain) { " --subdomain=$Subdomain" })"
@@ -115,7 +143,7 @@ try {
         $msg = try { ($line | ConvertFrom-Json).msg } catch { $line }
         # Сервер tuna отпускает закрытый туннель не сразу: после перезапуска пробуем ещё пару раз.
         if ($msg -match 'limit' -and $attempt -lt 4) {
-          if ($attempt -eq 1) { Write-Host 'tuna ещё держит прошлый туннель, ждём, пока отпустит...' -ForegroundColor Yellow }
+          if ($attempt -eq 1) { [void](Clear-OtherTunnels -AskLive); Write-Host 'tuna ещё держит прошлый туннель, ждём, пока отпустит...' -ForegroundColor Yellow }
           $attempt++
           if (-not $tunnel.HasExited) { Stop-Tree $tunnel.Id }
           Start-Sleep -Seconds 10
