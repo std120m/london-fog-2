@@ -3,6 +3,7 @@ const E = require('../public/engine.js');
 const board = process.argv[2] || 'manor', N = +process.argv[3] || 60;
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const B = E.BOARDS[board], H = E.HERO_IDS;
+if (process.env.FOG) B.fogStart = process.env.FOG.split(',');
 const pairs = []; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) pairs.push([H[i], H[j]]);
 const uniq = []; B.starts.forEach((s, i) => { if (!uniq.some(j => B.starts[j][0] === s[0])) uniq.push(i); });
 const only = process.env.SLOTS ? process.env.SLOTS.split(';').map(x => x.split(',').map(Number)) : null;
