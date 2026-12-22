@@ -139,7 +139,7 @@
     griffin: {
       name: 'Человек-невидимка', color: '#3f8f9b',
       ability: 'Невидимость. В начале своего хода Гриффин становится невидимым: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раскрывается до своего хода, если атаковал или получил урон. В тумане его видно, в сумраке — нет.',
-      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 15, speed: 2, ranged: false }],
+      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 14, speed: 2, ranged: false }],
     },
     jekyll: {
       name: 'Джекил и Хайд', color: '#7a8f2f',
@@ -179,7 +179,7 @@
     breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +2 к защите.' },
     slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 3, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
     haunt:     { hero: 'griffin', n: 1, name: 'Наваждение в Айпинге', type: 'trick', val: 0, who: 'hero', target: true, text: 'Летит мебель: 1 урон бойцу в 2 шагах от Гриффина, его хозяин сбрасывает случайную карту.' },
-    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход. Гриффин восстанавливает 1 здоровья и исчезает с поля. В начале вашего хода поставьте его на любую свободную клетку.' },
+    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход и если у Гриффина меньше половины здоровья. Он восстанавливает 1 здоровья и исчезает с поля; в начале вашего хода поставьте его на любую свободную клетку.' },
     money:     { hero: 'griffin', n: 2, name: 'Украденные деньги', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
     // Джекил и Хайд
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0 };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 0, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half' };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -306,7 +306,14 @@
     const far = free.filter(n => foes.every(f => dist(n, f.node, s) >= RULES.placeMin));
     return far.length ? far : free;
   }
-  const stripOk = s => (RULES.stripAfter === 'attack' ? !!s.attacked : s.energy < ENERGY);
+  // stripHurt: 0 — без условия; 'recent' — ранен после своего прошлого хода или меньше половины здоровья; 'half' — только меньше половины
+  function stripHurtOk(s) {
+    const h = heroOf(s, s.turn), P = s.players[s.turn];
+    if (!RULES.stripHurt || !h) return true;
+    const low = h.hp * 2 < h.max;
+    return RULES.stripHurt === 'half' ? low : low || !!P.hurt;
+  }
+  const stripOk = s => (RULES.stripAfter === 'attack' ? !!s.attacked : s.energy < ENERGY) && stripHurtOk(s);
   function startTurn(s, first) {
     const P = s.players[s.turn];
     if (s.claim) for (const o in s.claim) if (s.claim[o] === s.turn) delete s.claim[o];
@@ -389,7 +396,7 @@
     if (!f.alive || n <= 0) return;
     f.hp = Math.max(0, f.hp - n);
     log(s, `${f.name} получает ${n} урона${why ? ' (' + why + ')' : ''}. Здоровье: ${f.hp}.`);
-    if (f.id === 'griffin') s.players[f.owner].seen = true;
+    if (f.id === 'griffin') { s.players[f.owner].seen = true; if (s.turn !== f.owner) s.players[f.owner].hurt = true; }
     if (f.form === 'jekyll' && s.combat && s.combat.def === f.id) s.players[f.owner].rage = true;
     if (f.hp === 0) {
       f.alive = false;
@@ -658,6 +665,7 @@
   function endTurn(s) {
     const p = s.turn;
     const P = s.players[p];
+    P.hurt = false;
     const lim = handLimit(s, p);
     if (P.hand.length < lim) draw(s, p, lim - P.hand.length);
     else if (!s.played && s.round >= 12 && P.hand.length) { // затянувшаяся партия: рука полная и за ход не сыграно ни одной карты — старая уходит в сброс
