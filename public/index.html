@@ -1171,7 +1171,7 @@ async function api(path, body) {
   return d;
 }
 (async () => {
-  try { const d = await api('ping'); net.srv = !!(d && d.app === 'london-fog'); } catch (e) { net.srv = false; }
+  try { const d = await api('ping'); net.srv = !!(d && d.app === 'london-fog'); net.lan = d && d.lan; } catch (e) { net.srv = false; }
   if (!net.srv) { try { net.db = await window.claude?.use?.('db'); } catch (e) { net.db = null; } }
   $('net-note').textContent = net.srv ? 'Создайте комнату и отправьте друзьям ссылку-приглашение.' : net.db ? 'Друзьям нужно открыть эту же страницу и ввести код.' : 'Онлайн недоступен: запустите игру через start-public.cmd.';
   if (!net.srv && !net.db) return;
@@ -1273,7 +1273,8 @@ function onRoom(state, seats, created) {
   if (phaseChanged) resetUi();
   render(); schedule();
 }
-function inviteLink() { return location.origin + location.pathname + '?room=' + net.code; }
+// игра открыта как localhost — в приглашение ставим адрес компьютера в домашней сети, иначе с iPad не открыть
+function inviteLink() { return (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && net.lan ? net.lan.replace(/\/$/, '') + location.pathname : location.origin + location.pathname) + '?room=' + net.code; }
 
 async function netAct(p, a, asBot) {
   if (net.srv) {

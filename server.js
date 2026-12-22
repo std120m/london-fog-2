@@ -100,7 +100,12 @@ setInterval(sweep, 10 * 60 * 1000).unref();
 
 async function api(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean); // ['api', ...]
-  if (parts[1] === 'ping' && req.method === 'GET') return send(res, 200, { app: 'london-fog', rooms: rooms.size });
+  if (parts[1] === 'ping' && req.method === 'GET') {
+    // открывшему игру на самом компьютере (localhost) подсказываем адрес в домашней сети — для ссылки-приглашения
+    const local = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
+    const lan = local ? (process.env.LAN_URL || (lanAddrs()[0] ? `http://${lanAddrs()[0]}:${port}/` : null)) : null;
+    return send(res, 200, { app: 'london-fog', rooms: rooms.size, lan });
+  }
 
   if (parts[1] !== 'rooms') return fail(res, 404, 'Нет такого адреса');
 
@@ -214,6 +219,16 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// адреса компьютера в домашней сети: без виртуальных адаптеров (WSL, Hyper-V, VPN-туннели), сначала 192.168.*
+function lanAddrs() {
+  const out = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) {
+    if (/vEthernet|WSL|Hyper-V|VirtualBox|VMware|tun|tap|wintun|wireguard|singbox|clash|zerotier|tailscale|hamachi|loopback|docker/i.test(name)) continue;
+    for (const a of list || []) if (a.family === 'IPv4' && !a.internal && /^(192\.168|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address)) out.push(a.address);
+  }
+  return out.sort((a, b) => (b.startsWith('192.168') ? 1 : 0) - (a.startsWith('192.168') ? 1 : 0));
+}
+
 const port = process.env.PORT === undefined || process.env.PORT === '' ? DEFAULT_PORT : Number(process.env.PORT);
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
   console.error(`Некорректный PORT: ${process.env.PORT}`);
@@ -225,8 +240,7 @@ server.on('error', e => {
   process.exit(1);
 });
 server.listen(port, '0.0.0.0', () => {
-  const lan = [];
-  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) lan.push(a.address);
+  const lan = lanAddrs();
   console.log(`\n  🎩  Лондонский туман 2.0 — сервер запущен\n\n  Локально:    http://localhost:${port}`);
   for (const ip of lan) console.log(`  В сети:      http://${ip}:${port}`);
   console.log(`\n  Откройте адрес в браузере, выберите героев и «Создать комнату»,\n  затем отправьте друзьям ссылку-приглашение.\n  Остановить сервер: Ctrl+C\n`);
