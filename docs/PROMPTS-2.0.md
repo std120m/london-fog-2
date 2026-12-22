@@ -46,6 +46,14 @@ Bust portrait of Mr Edward Hyde, the brutish other self of Dr Jekyll from Robert
 A 3 by 3 grid of nine separate square vignette illustrations divided by thin black gaps, each a small dramatic scene with no visible attacker, in reading order: 1) a village constable's helmet flying off from an unseen punch, only the impact shockwave visible; 2) an iron fireplace poker swinging through the air by itself; 3) a man's coat collar seized and twisted by an invisible hand, the fabric bunched around empty air; 4) a dark room where a faint puff of breath mist hangs in the air while a searcher with a lantern passes by; 5) fresh footprints appearing in the snow as they slip past a startled policeman; 6) a village inn parlour with chairs, bottles and a table flying through the air; 7) an empty overcoat, hat, gloves and unwinding bandages collapsing to the floor; 8) gold coins and banknotes floating up out of an open shop till; 9) a sealed threatening letter pinned to a front door with a knife by candlelight. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit teal, Victorian England 1890s. No text, no letters, no numbers, no readable writing, no logos, no watermark.
 ```
 
+## 5а. Замена клетки «Невидимая рука» — `card-invisible-hand` (1:1, одна сцена)
+
+В листе №5 третья клетка вышла пальто без головы. Эта сцена встанет на её место.
+
+```
+A single square dramatic close-up illustration: a terrified Victorian village innkeeper in a waistcoat and rolled shirt sleeves is lifted onto his tiptoes by an invisible hand gripping his shirt collar; the cloth is bunched and twisted into a tight knot in mid-air in front of his throat, with the clear dents of four fingers and a thumb pressed into the fabric, but no hand, arm or body is visible, only empty air. His eyes are wide with fear, his hands clawing at the empty space in front of him, a candlelit inn parlour behind him. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit teal, Victorian England 1890s. No text, no letters, no numbers, no logos, no watermark, no visible hand, no gloves, no coat, not resembling any real actor.
+```
+
 ## 6. Сцены для карт Джекила и Хайда — `cards-jekyll` (1:1, сетка 3×3)
 
 Порядок: Тяжёлая трость, Растоптать, Звериная ярость, Респектабельный фасад, Научный метод, Завещание, Эликсир, Белая соль, Дверь в переулке.
