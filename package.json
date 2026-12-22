@@ -1,0 +1,15 @@
+{
+  "name": "london-fog-2",
+  "version": "2.0.0-dev",
+  "private": true,
+  "description": "Лондонский туман — дуэльная настольная игра в браузере: Холмс с Ватсоном против Дракулы и трёх невест.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "sim": "node tools/sim.js 2000"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

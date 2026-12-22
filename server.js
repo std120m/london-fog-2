@@ -1,0 +1,194 @@
+'use strict';
+
+// «Лондонский туман» — HTTP + SSE сервер без внешних зависимостей (Node.js >= 18).
+// Раздаёт игру из public/ и держит комнаты для игры по сети.
+// Сервер сам применяет каждый ход через тот же движок правил (public/engine.js),
+// поэтому состояние партии у обоих игроков всегда одно и то же и подделать ход нельзя.
+//
+// Запуск:  node server.js            (0.0.0.0, PORT || 3200)
+//
+// API:
+//   GET  /api/ping                          -> { app: 'london-fog' }
+//   POST /api/rooms        { cid, seat }    -> { code, seat }        seat: 'A' (Холмс) | 'B' (Дракула)
+//   POST /api/rooms/:code/join { cid }      -> { code, seat }
+//   GET  /api/rooms/:code/events?cid=…      -> SSE, каждое событие: { state, seats }
+//   POST /api/rooms/:code/action { cid, action } -> { ok: true, seq }
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const E = require('./public/engine.js');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DEFAULT_PORT = 3200;
+const BODY_LIMIT = 16 * 1024;
+const ROOM_TTL = 12 * 60 * 60 * 1000; // комната живёт 12 часов без ходов
+const MAX_ROOMS = 500;
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
+};
+
+/** @type {Map<string, {code:string, state:any, seats:{A:string|null,B:string|null}, created:number, touched:number, clients:Set<http.ServerResponse>}>} */
+const rooms = new Map();
+
+function newCode() {
+  for (;;) {
+    let s = '';
+    for (let i = 0; i < 5; i++) s += CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)];
+    if (!rooms.has(s)) return s;
+  }
+}
+const validCode = c => typeof c === 'string' && /^[A-Z0-9]{5}$/.test(c);
+const validCid = c => typeof c === 'string' && /^[a-z0-9]{4,40}$/i.test(c);
+
+function send(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) });
+  res.end(body);
+}
+const fail = (res, status, msg) => send(res, status, { error: msg });
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > BODY_LIMIT) { reject(Object.assign(new Error('Слишком большой запрос'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(Object.assign(new Error('Некорректный JSON'), { status: 400 })); } });
+    req.on('error', reject);
+  });
+}
+
+function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats }); }
+function broadcast(room) {
+  const data = `data: ${payload(room)}\n\n`;
+  for (const res of room.clients) res.write(data);
+}
+
+function sweep() {
+  const now = Date.now();
+  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL && room.clients.size === 0) rooms.delete(code);
+}
+setInterval(sweep, 10 * 60 * 1000).unref();
+
+async function api(req, res, url) {
+  const parts = url.pathname.split('/').filter(Boolean); // ['api', ...]
+  if (parts[1] === 'ping' && req.method === 'GET') return send(res, 200, { app: 'london-fog', rooms: rooms.size });
+
+  if (parts[1] !== 'rooms') return fail(res, 404, 'Нет такого адреса');
+
+  // создать комнату
+  if (parts.length === 2 && req.method === 'POST') {
+    const b = await readJson(req);
+    if (!validCid(b.cid)) return fail(res, 400, 'Нет идентификатора игрока');
+    const seat = b.seat === 'B' ? 'B' : 'A';
+    sweep();
+    if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Сервер переполнен, попробуйте позже');
+    const code = newCode();
+    const now = Date.now();
+    const room = { code, state: E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0 }), seats: { A: null, B: null }, created: now, touched: now, clients: new Set() };
+    room.seats[seat] = b.cid;
+    rooms.set(code, room);
+    console.log(`  [${code}] комната создана`);
+    return send(res, 200, { code, seat });
+  }
+
+  const code = String(parts[2] || '').toUpperCase();
+  if (!validCode(code)) return fail(res, 400, 'Код — 5 букв и цифр');
+  const room = rooms.get(code);
+  if (!room) return fail(res, 404, `Комната ${code} не найдена`);
+
+  // войти в комнату
+  if (parts[3] === 'join' && req.method === 'POST') {
+    const b = await readJson(req);
+    if (!validCid(b.cid)) return fail(res, 400, 'Нет идентификатора игрока');
+    let seat = room.seats.A === b.cid ? 'A' : room.seats.B === b.cid ? 'B' : null;
+    if (!seat) {
+      seat = !room.seats.A ? 'A' : !room.seats.B ? 'B' : null;
+      if (!seat) return fail(res, 409, 'В комнате уже два игрока');
+      room.seats[seat] = b.cid;
+      room.touched = Date.now();
+      console.log(`  [${code}] второй игрок вошёл`);
+      broadcast(room);
+    }
+    return send(res, 200, { code, seat });
+  }
+
+  // поток состояния
+  if (parts[3] === 'events' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+    res.write(`retry: 2000\n\ndata: ${payload(room)}\n\n`);
+    room.clients.add(res);
+    const ping = setInterval(() => res.write(': ping\n\n'), 20000);
+    req.on('close', () => { clearInterval(ping); room.clients.delete(res); });
+    return;
+  }
+
+  // сделать ход
+  if (parts[3] === 'action' && req.method === 'POST') {
+    const b = await readJson(req);
+    const seat = room.seats.A === b.cid ? 'A' : room.seats.B === b.cid ? 'B' : null;
+    if (!seat) return fail(res, 403, 'Вы не игрок этой комнаты');
+    if (!b.action || typeof b.action !== 'object' || typeof b.action.t !== 'string') return fail(res, 400, 'Нет действия');
+    const next = structuredClone(room.state);
+    try { E.apply(next, seat, b.action); }
+    catch (e) { return send(res, 409, { error: e.message || 'Ход невозможен', state: room.state, seats: room.seats }); }
+    room.state = next;
+    room.touched = Date.now();
+    broadcast(room);
+    if (next.winner) console.log(`  [${code}] партия окончена`);
+    return send(res, 200, { ok: true, seq: next.seq });
+  }
+
+  return fail(res, 404, 'Нет такого адреса');
+}
+
+function serveStatic(req, res, url) {
+  let p;
+  try { p = decodeURIComponent(url.pathname); } catch (e) { return fail(res, 400, 'Плохой адрес'); }
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.normalize(path.join(PUBLIC_DIR, p));
+  if (!file.startsWith(PUBLIC_DIR + path.sep)) return fail(res, 403, 'Нельзя');
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Не найдено'); }
+    const ext = path.extname(file).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': ext === '.webp' ? 'public, max-age=86400' : 'no-cache' });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  try {
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'Метод не поддерживается');
+    serveStatic(req, res, url);
+  } catch (e) {
+    if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Ошибка сервера');
+    if (!e.status) console.error(e);
+  }
+});
+
+const port = process.env.PORT === undefined || process.env.PORT === '' ? DEFAULT_PORT : Number(process.env.PORT);
+if (!Number.isInteger(port) || port < 0 || port > 65535) {
+  console.error(`Некорректный PORT: ${process.env.PORT}`);
+  process.exit(1);
+}
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE') console.error(`\n  Не удалось запустить сервер: порт ${port} уже занят.\n  Задайте другой: set PORT=3101 && node server.js\n`);
+  else console.error(e);
+  process.exit(1);
+});
+server.listen(port, '0.0.0.0', () => {
+  const lan = [];
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) lan.push(a.address);
+  console.log(`\n  🎩  Лондонский туман — сервер запущен\n\n  Локально:    http://localhost:${port}`);
+  for (const ip of lan) console.log(`  В сети:      http://${ip}:${port}`);
+  console.log(`\n  Откройте адрес в браузере, выберите «Онлайн с другом» → «Создать комнату»\n  и отправьте другу ссылку-приглашение.\n  Остановить сервер: Ctrl+C\n`);
+});
+
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { for (const r of rooms.values()) for (const c of r.clients) c.end(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 500).unref(); });
