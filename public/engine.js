@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own' };
+  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0 };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -299,6 +299,13 @@
   const claimOn = s => RULES.duelCode && seatsOf(s).length > 2 && s.mode !== 'teams';
   const claimedBy = (s, d, p) => !!(claimOn(s) && d.hero && s.claim && s.claim[d.owner] && s.claim[d.owner] !== p && !s.players[s.claim[d.owner]].out);
   // «Сбросить одежду» нельзя первым действием: только после атаки ('attack') или после любого действия ('action')
+  // куда может вернуться Гриффин: свободная клетка не ближе placeMin шагов к вражескому герою (если таких нет — любая свободная)
+  function placeNodes(s, p) {
+    const free = bd(s).nodes.map(n => n.id).filter(n => !occupied(s, n));
+    const foes = foesOf(s, p).filter(f => f.hero);
+    const far = free.filter(n => foes.every(f => dist(n, f.node, s) >= RULES.placeMin));
+    return far.length ? far : free;
+  }
   const stripOk = s => (RULES.stripAfter === 'attack' ? !!s.attacked : s.energy < ENERGY);
   function startTurn(s, first) {
     const P = s.players[s.turn];
@@ -457,7 +464,7 @@
     }
     if (s.phase === 'place') {
       const h = heroOf(s, p);
-      for (const n of bd(s).nodes) if (!occupied(s, n.id)) out.push({ t: 'place', f: h.id, to: n.id });
+      for (const n of placeNodes(s, p)) out.push({ t: 'place', f: h.id, to: n });
       return out;
     }
     if (s.phase === 'move') {
@@ -569,7 +576,7 @@
       }
       case 'place': {
         need(s.phase === 'place', '');
-        const h = heroOf(s, p); need(h && h.away && !occupied(s, a.to) && bd(s).nodes[a.to], 'Клетка занята');
+        const h = heroOf(s, p); need(h && h.away && placeNodes(s, p).includes(a.to), `Нельзя: занято или ближе ${RULES.placeMin} шагов к врагу`);
         h.node = a.to; h.away = false; s.phase = 'main'; s.placer = null;
         log(s, `${h.name} появляется снова.`);
         break;
@@ -809,7 +816,7 @@
 
   const api = {
     BOARD, BOARDS, RULES, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
-    newGame, legal, apply, bot, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
+    newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
