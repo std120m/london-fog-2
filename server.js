@@ -139,6 +139,12 @@ async function api(req, res, url) {
     const b = await readJson(req);
     if (!validCid(b.cid)) return fail(res, 400, 'Нет идентификатора игрока');
     let seat = seatOf(room, b.cid);
+    // другая вкладка того же браузера: вернуть его прежнее место, если за него сейчас никто не подключён
+    if (!seat && Array.isArray(b.alts)) for (const alt of b.alts.slice(0, 4)) {
+      const s2 = validCid(alt) && seatOf(room, alt);
+      if (s2 && ![...room.clients].some(r => r.cid === alt) && (b.resume || !room.state.order.some(p => !room.seats[p]))) return send(res, 200, { code, seat: s2, cid: alt });
+    }
+    if (!seat && b.resume) return fail(res, 409, 'Ваше место в этой комнате занято другой вкладкой');
     if (!seat) {
       seat = room.state.order.find(p => !room.seats[p]) || null;
       if (!seat) return fail(res, 409, 'В комнате нет свободных мест');
@@ -154,6 +160,7 @@ async function api(req, res, url) {
   if (parts[3] === 'events' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write(`retry: 2000\n\ndata: ${payload(room)}\n\n`);
+    res.cid = url.searchParams.get('cid');
     room.clients.add(res);
     const ping = setInterval(() => res.write(': ping\n\n'), 20000);
     req.on('close', () => { clearInterval(ping); room.clients.delete(res); });

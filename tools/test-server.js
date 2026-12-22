@@ -72,6 +72,24 @@ async function fullGame(cfg, label) {
   const [s4, e4] = await post('rooms/' + r.code + '/action', { cid: notTurn, action: { t: 'end' } });
   check(s4 === 409 && e4.state, 'ход не в свою очередь отклонён и возвращает состояние');
 
+  console.log('Вкладки одного браузера');
+  {
+    const [, c] = await post('rooms', { cid: 'tabA1', cfg: { board: 'london', heroes: ['holmes', 'dracula', 'jekyll'], bots: [] } });
+    const wA = watch(c.code, 'tabA1'); await wA.until(() => true);
+    // вторая вкладка того же браузера (знает tabA1) при входе по ссылке получает новое место, а не место A
+    const [s1, j1] = await post('rooms/' + c.code + '/join', { cid: 'tabB2', alts: ['tabA1'] });
+    check(s1 === 200 && j1.seat === 'B' && !j1.cid, 'вторая вкладка — новое место');
+    // тихий возврат в новой вкладке, пока A подключён, — отказ, место не отнимается
+    const [s2] = await post('rooms/' + c.code + '/join', { cid: 'tabC3', alts: ['tabA1'], resume: true });
+    check(s2 === 409, 'тихий возврат не отнимает место у открытой вкладки');
+    wA.close(); await new Promise(r => setTimeout(r, 300));
+    // вкладку A закрыли — новая вкладка тихо возвращает место A
+    const [s3, j3] = await post('rooms/' + c.code + '/join', { cid: 'tabD4', alts: ['tabA1'], resume: true });
+    check(s3 === 200 && j3.seat === 'A' && j3.cid === 'tabA1', 'после закрытия вкладки место возвращается');
+    // по ссылке при свободном месте C — новое место C
+    const [s4, j4] = await post('rooms/' + c.code + '/join', { cid: 'tabE5', alts: ['tabA1'] });
+    check(s4 === 200 && j4.seat === 'C', 'по ссылке при свободном месте — новое место');
+  }
   console.log('Полные партии через сервер');
   await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');
   await fullGame({ board: 'manor', heroes: ['griffin', 'jekyll'], bots: [] }, 'Особняк 2 человека');

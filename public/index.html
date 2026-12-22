@@ -883,6 +883,8 @@ let mode = null;      // 'bot' (один человек и боты) | 'hot' (н
 let me = 'A';
 let humans = ['A'];   // места людей за этим экраном
 let S = null;
+// ?test — доступ к состоянию для автотестов (ходы всё равно идут через act и правила)
+if (/[?&](test|autoplay)\b/.test(location.search)) window.__lt = { get S() { return S; }, get mode() { return mode; }, get me() { return mode === 'net' ? S && S.order.find(p => net.seats && net.seats[p] === cid) : me; } };
 let ui = { sel: null, card: null, clues: 0, act: null };
 let net = { db: null, srv: false, code: null, unsub: null, seats: null, busy: false, created: null };
 let botTimer = null;
@@ -892,7 +894,20 @@ let tilted = true;
 try { tilted = localStorage.getItem('lt-tilt') !== '0'; } catch (e) {}
 
 let cid = null;
-try { cid = localStorage.getItem('lt-cid'); if (!cid) { cid = Math.random().toString(36).slice(2, 12); localStorage.setItem('lt-cid', cid); } } catch (e) { cid = Math.random().toString(36).slice(2, 12); }
+// у каждой вкладки свой игрок: две вкладки одного браузера — два разных места в комнате.
+// Браузер помнит, какими игроками он был в каждой комнате (lt-held), чтобы вернуть место после закрытия вкладки.
+const newCid = () => Math.random().toString(36).slice(2, 12);
+try { cid = sessionStorage.getItem('lt-tab'); if (!cid) { cid = newCid(); sessionStorage.setItem('lt-tab', cid); } } catch (e) { cid = newCid(); }
+function heldCids(code) { try { return (JSON.parse(localStorage.getItem('lt-held') || '{}')[code] || []).filter(c => c !== cid); } catch (e) { return []; } }
+function holdCid(code, c) {
+  try {
+    const h = JSON.parse(localStorage.getItem('lt-held') || '{}');
+    h[code] = [c, ...(h[code] || []).filter(x => x !== c)].slice(0, 4);
+    const keys = Object.keys(h); if (keys.length > 20) delete h[keys[0]];
+    localStorage.setItem('lt-held', JSON.stringify(h));
+  } catch (e) {}
+}
+function adoptCid(c) { cid = c; try { sessionStorage.setItem('lt-tab', c); } catch (e) {} }
 
 // ---------- выбор партии ----------
 let setup = { board: 'london', n: 2, mode: 'ffa', heroes: ['holmes', 'dracula', 'griffin', 'jekyll'], ctl: ['me', 'bot', 'bot', 'bot'] };
@@ -1083,11 +1098,12 @@ function toMenu() {
   delete $('over').dataset.shown;
   clearTimeout(botTimer);
   if (net.unsub) { net.unsub(); net.unsub = null; }
+  const left = mode === 'net' ? { net: net.code } : mode ? 'local' : null;
   mode = null; S = null; net.code = null; passFor = null;
   for (const id of ['over', 'reveal', 'game', 'pass']) $(id).classList.add('hide');
   $('menu').classList.remove('hide');
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
-  save();
+  save(left);
 }
 
 function startLocal() {
@@ -1151,7 +1167,7 @@ function schedule() {
 async function api(path, body) {
   const r = await fetch('api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   let d = null; try { d = await r.json(); } catch (e) {}
-  if (!r.ok) throw Object.assign(new Error((d && d.error) || ('Ошибка ' + r.status)), { data: d });
+  if (!r.ok) throw Object.assign(new Error((d && d.error) || ('Ошибка ' + r.status)), { data: d, status: r.status });
   return d;
 }
 (async () => {
@@ -1174,14 +1190,14 @@ async function createRoom() {
   const cfg = roomCfg();
   if (cfg.bots.length === setup.n - 1) return toast('Все места, кроме вашего, заняты ботами. Отметьте «Человек» у мест для друзей.');
   if (net.srv) {
-    try { const d = await api('rooms', { cid, cfg }); me = d.seat; return listen(d.code); }
+    try { const d = await api('rooms', { cid, cfg }); me = d.seat; holdCid(d.code, cid); return listen(d.code); }
     catch (e) { return toast('Не удалось создать комнату: ' + e.message); }
   }
   if (!net.db) return toast('Онлайн недоступен: запустите игру через start-public.cmd.');
   const code = newCode();
   let st; try { st = newState(); } catch (e) { return toast(e.message); }
   const seats = {}; for (const p of st.order) seats[p] = cfg.bots.includes(p) ? 'bot' : null;
-  seats.A = cid; me = 'A';
+  seats.A = cid; me = 'A'; holdCid(code, cid);
   try { await net.db.doc('games/' + code).set({ state: st, seats, created: Date.now() }); }
   catch (e) { return toast(e.code === 'invalid_argument' ? 'Нет прав на запись. Владелец страницы должен дать вам доступ «Редактор» или «Участник».' : 'Не удалось создать комнату: ' + (e.message || e.code)); }
   listen(code);
@@ -1190,8 +1206,11 @@ async function createRoom() {
 async function joinRoom(code, quiet) {
   if (!/^[A-Z0-9]{5}$/.test(code)) return toast('Код — 5 букв и цифр.');
   if (net.srv) {
-    try { const d = await api('rooms/' + code + '/join', { cid }); me = d.seat; return listen(code); }
-    catch (e) { if (quiet) { try { localStorage.removeItem('lt-room'); } catch (x) {} return; } return toast(e.message); }
+    try {
+      const d = await api('rooms/' + code + '/join', { cid, alts: heldCids(code), resume: !!quiet });
+      if (d.cid && d.cid !== cid) adoptCid(d.cid);
+      me = d.seat; holdCid(code, cid); return listen(code);
+    } catch (e) { if (quiet) { if (e.status === 404) try { localStorage.removeItem('lt-room'); } catch (x) {} return; } return toast(e.message); }
   }
   if (!net.db) return toast('Онлайн недоступен: запустите игру через start-public.cmd.');
   let snap;
@@ -1201,13 +1220,17 @@ async function joinRoom(code, quiet) {
   const order = (d.state && d.state.order) || ['A', 'B'];
   const seats = Object.assign({}, ...order.map(p => ({ [p]: null })), d.seats);
   let mine = order.find(p => seats[p] === cid) || null;
+  // свои прежние места: при тихом возврате — сразу, при входе по коду — если свободных мест нет
+  const held = () => { const c = heldCids(code).find(c => order.some(p => seats[p] === c)); if (c) { adoptCid(c); return order.find(p => seats[p] === c); } return null; };
+  if (!mine && quiet) { mine = held(); if (!mine) return; }
+  if (!mine && !order.some(p => !seats[p])) mine = held();
   if (!mine) {
     mine = order.find(p => !seats[p]) || null;
     if (!mine) return toast('В комнате нет свободных мест.');
     seats[mine] = cid;
     try { await net.db.doc('games/' + code).update({ seats }); } catch (e) { return toast('Нет прав на запись в эту комнату.'); }
   }
-  me = mine;
+  me = mine; holdCid(code, cid);
   listen(code);
 }
 
@@ -1275,12 +1298,15 @@ async function netAct(p, a, asBot) {
   schedule();
 }
 
-function save() {
+// Хранилище общее для всех вкладок браузера: вкладка пишет только свою ячейку
+// (локальная партия или онлайн-комната) и стирает её, лишь когда сама из неё вышла.
+function save(left) {
   try {
     if (mode === 'bot' || mode === 'hot') localStorage.setItem('lt-local3', JSON.stringify({ mode, me, humans, S }));
-    else localStorage.removeItem('lt-local3');
+    else if (mode === 'net' && net.code) localStorage.setItem('lt-room', net.code);
+    if (left === 'local') localStorage.removeItem('lt-local3');
+    if (left && left.net && localStorage.getItem('lt-room') === left.net) localStorage.removeItem('lt-room');
     localStorage.removeItem('lt-local2');
-    if (mode === 'net') localStorage.setItem('lt-room', net.code); else localStorage.removeItem('lt-room');
   } catch (e) {}
 }
 function resume() {
