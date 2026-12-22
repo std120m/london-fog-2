@@ -9,7 +9,7 @@ const out = [];
 for (const board of ['london', 'manor']) for (const [a, b] of pairs) {
   let w = 0, t = 0;
   for (const seat of [[a, b], [b, a]]) for (let g = 0; g < N; g++) {
-    const seed = 90000 + g * 7919; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed);
+    const seed = 90000 + g * 7919; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed ^ 0x5bd1e995);
     let k = 0; while (!s.winner && k < 6000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); k++; }
     if (s.winner) { t++; if (s.players[s.winner].hero === a) w++; }
   }

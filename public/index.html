@@ -537,6 +537,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 @media(min-width:600px) and (max-width:980px) and (min-height:541px){#plates.many{grid-template-columns:1fr 1fr}}
 .puck.invis .top{opacity:.38;filter:blur(.04em)}
 .puck.invis .body i{opacity:.35}
+.puck.away{opacity:0;pointer-events:none;transition:opacity .5s}
 .puck.invis .top::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#bff4ff22 0 .3em,transparent .3em .7em);animation:shimmer 2.4s linear infinite}
 @keyframes shimmer{to{transform:rotate(360deg)}}
 .puck.morph .body{animation:morph .7s var(--ease-out)}
@@ -768,7 +769,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
         <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
-        <li><b>Человек-невидимка.</b> В начале своего хода Гриффин невидим: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раненый, он заметен до своего следующего хода; в тумане и сумраке его выдаёт силуэт.</li>
+        <li><b>Человек-невидимка.</b> В начале своего хода Гриффин невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, а в ближнем бою к его защите +2. Раненый, он заметен до своего следующего хода. Хайд чует его: +1 к атаке по невидимому. Карта «Сбросить одежду» (только после атаки): +1 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
         <li><b>Колода кончилась</b> — за каждую недобранную карту герой теряет 1 здоровья.</li>
         <li><b>Затянувшаяся партия.</b> С 12-го раунда: если рука полная, а за ход не сыграно ни одной карты, самая старая карта уходит в сброс и берётся новая.</li>
@@ -832,7 +833,7 @@ const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f', griffin: '#23707e', jekyll
 const HDESC = {
   holmes: '16 здоровья. Копит улики и усиливает ими любую карту. Ватсон (8 здоровья) стреляет издалека.',
   dracula: '13 здоровья. Лечится, нанося раны, сильнее в тумане. Три бесплотные невесты по 2 здоровья прикрывают господина.',
-  griffin: `${E.HEROES.griffin.fighters[0].hp} здоровья, один. Невидим в начале своего хода: по нему не стреляют и не бьют приёмами, а в ближнем бою он защищается лучше. Выдают его раны, туман и сумрак.`,
+  griffin: `${E.HEROES.griffin.fighters[0].hp} здоровья, один. Невидим в начале своего хода: по нему не стреляют и не бьют приёмами, в ближнем бою он защищается лучше. Ударив, может сбросить одежду — исчезнуть и появиться где угодно.`,
   jekyll: `${E.HEROES.jekyll.fighters[0].hp} здоровья, один. Раз за ход бесплатно меняет облик: Джекил осторожен и добирает 6 карт, Хайд быстр и бьёт на 2 сильнее.`,
 };
 const fname = id => (S && S.fighters[id] ? S.fighters[id].name : FNAME[id]);
@@ -844,7 +845,7 @@ function finfo(f) {
     holmes: 'Ближний бой. Дедукция: в начале хода +1 улика (до 3). Улику можно потратить в бою: +1 к карте.',
     watson: 'Стреляет на 2 клетки, но не по цели в тумане' + (B.walls ? ' и не сквозь стены.' : '.'),
     dracula: 'Ближний бой. Жажда крови: лечит 1, когда ранит врага. Из тумана бьёт сильнее картой «Удар из тумана».',
-    griffin: `Ближний бой. ${E.invisible(S, f) ? 'Сейчас невидим' : 'Сейчас на виду'}: невидимого нельзя атаковать издалека и выбирать целью приёмов, в ближнем бою к его защите +${r.invDef}.`,
+    griffin: `Ближний бой. ${E.invisible(S, f) ? 'Сейчас невидим' : 'Сейчас на виду'}: невидимого нельзя атаковать издалека и выбирать целью приёмов, в ближнем бою к его защите +${r.invDef}.${f.away ? ' Сейчас исчез и вернётся в начале своего хода.' : ''}`,
     jekyll: f.form === 'hyde' ? `Хайд: скорость ${r.hydeSpeed}, +${r.hydeAtk} к атакам, выстрелы издалека ранят его на ${r.hydeShot} меньше. Играет только карты Хайда и общие.` : 'Джекил: скорость 2, добирает руку до 6 карт, играет только карты Джекила и общие.',
   };
   return t[f.id] || 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
@@ -1377,7 +1378,7 @@ function renderPlates() {
     const fs = Object.values(S.fighters).filter(f => f.owner === p);
     const clues = h === 'holmes' ? `<span title="Улики">${[0, 1, 2].map(i => `<svg class="glass${i < P.clues ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-glass"/></svg>`).join('')}</span>` : '';
     let state = '';
-    if (h === 'griffin' && hf.alive) state = E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен, в тумане или в сумраке: его видно">на виду</span>';
+    if (h === 'griffin' && hf.alive) state = hf.away ? '<span class="chip state inv" title="Исчез с поля и вернётся в начале своего хода">исчез</span>' : E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен: его видно до его следующего хода">на виду</span>';
     if (hf.form && hf.alive) state = hf.form === 'hyde' ? '<span class="chip state hyde">Хайд</span>' : '<span class="chip state jek">Джекил</span>';
     const team = S.mode === 'teams' ? `<span class="tteam" style="--tcol:${TCOL[S.team[p]]}">команда ${S.team[p] === 'A' ? 1 : 2}</span>` : '';
     return `<div class="plate frame${S.turn === p && !S.winner ? ' active' : ''}${P.out ? ' out' : ''}" style="--pc:${PCOL[h]}">
@@ -1393,6 +1394,7 @@ function renderPlates() {
 function renderBoard(v) {
   const reach = new Set();
   const moving = canAct(v) && S.phase === 'move';
+  if (canAct(v) && S.phase === 'place') for (const a of E.legal(S, v)) if (a.t === 'place') reach.add(a.to);
   if (moving && ui.sel && S.move.allowed.includes(ui.sel) && !S.move.moved.includes(ui.sel))
     for (const n of E.reachable(S, ui.sel, S.move.speed)) if (n !== S.fighters[ui.sel].node) reach.add(n);
   const targets = new Set();
@@ -1438,6 +1440,7 @@ function renderTokens(v, targets, moving) {
       setTimeout(() => el.classList.remove('morph'), 750);
     }
     el.classList.toggle('invis', E.invisible(S, f));
+    el.classList.toggle('away', !!f.away);
     el.style.left = (n.x / B.w * 100) + '%';
     el.style.top = (n.y / B.h * 100) + '%';
     const b = el.querySelector('.hp b');
@@ -1470,6 +1473,7 @@ $('stage').addEventListener('click', e => {
   const v = viewer();
   if (!canAct(v)) return;
   const tok = e.target.closest('.puck'), nd = e.target.closest('.reach-hit');
+  if (S.phase === 'place') { if (nd) { const h = E.heroOf(S, v); act({ t: 'place', f: h.id, to: +nd.dataset.n }); } return; }
   if (S.phase === 'move') {
     if (tok) { const f = S.fighters[tok.dataset.f]; if (f.owner === v && S.move.allowed.includes(f.id) && !S.move.moved.includes(f.id)) { ui.sel = f.id; render(); } return; }
     if (nd && ui.sel) act({ t: 'step', f: ui.sel, to: +nd.dataset.n });
@@ -1537,6 +1541,8 @@ function renderSide(v) {
     opts += clueStep(P);
     opts += `<button class="main" data-a="defend" ${ok ? '' : 'disabled'}>${ic('i-shield')} ${ok ? 'Защищаться: ' + esc(E.CARDS[c.k].name) : 'Сначала выберите карту'}</button>`;
     opts += `<button class="danger" data-a="nodef">Не защищаться</button>`;
+  } else if (S.phase === 'place') {
+    setHint('Возвращение', 'Где появится Гриффин?', 'Нажмите на любую свободную клетку с золотым кольцом. Он вернётся невидимым.', 'go', 'move');
   } else if (S.phase === 'move') {
     const left = S.move.allowed.filter(id => !S.move.moved.includes(id) && S.fighters[id].alive);
     setHint('Перемещение', ui.sel ? `Куда пойдёт ${fname(ui.sel)}?` : 'Перемещение', ui.sel ? `Нажмите на клетку с золотым кольцом.${left.length > 1 ? ' Чтобы сначала двинуть другого бойца, нажмите на его фигурку.' : ''} Можно и остаться на месте.` : 'Все бойцы походили.', 'go', 'move');

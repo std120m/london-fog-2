@@ -13,7 +13,7 @@ for (const sl of only) {
   E.BOARDS[board].seatSlots[n] = sl;
   const w = {}; let tot = 0, g = 0;
   for (const c of combos) for (const pm of perms(c)) for (let k = 0; k < N; k++) {
-    const seed = 777 + (g++) * 7919; const s = E.newGame({ seed, board, heroes: pm, mode, first: process.env.FIRST === 'rand' ? null : 'A' }); const R = mulberry(seed);
+    const seed = 777 + (g++) * 7919; const s = E.newGame({ seed, board, heroes: pm, mode, first: process.env.FIRST === 'rand' ? null : 'A' }); const R = mulberry(seed ^ 0x5bd1e995);
     if (process.env.POST) new Function('s', 'E', process.env.POST)(s, E);
     let i = 0; while (!s.winner && i < 9000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); i++; }
     if (!s.winner) continue; tot++;

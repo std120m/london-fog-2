@@ -139,7 +139,7 @@
     griffin: {
       name: 'Человек-невидимка', color: '#3f8f9b',
       ability: 'Невидимость. В начале своего хода Гриффин становится невидимым: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раскрывается до своего хода, если атаковал или получил урон. В тумане его видно, в сумраке — нет.',
-      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 18, speed: 2, ranged: false }],
+      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 15, speed: 2, ranged: false }],
     },
     jekyll: {
       name: 'Джекил и Хайд', color: '#7a8f2f',
@@ -179,7 +179,7 @@
     breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +2 к защите.' },
     slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 3, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
     haunt:     { hero: 'griffin', n: 1, name: 'Наваждение в Айпинге', type: 'trick', val: 0, who: 'hero', target: true, text: 'Летит мебель: 1 урон бойцу в 2 шагах от Гриффина, его хозяин сбрасывает случайную карту.' },
-    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Гриффин снова невидим и перемещается до 3 клеток.' },
+    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход. Гриффин восстанавливает 1 здоровья и исчезает с поля. В начале вашего хода поставьте его на любую свободную клетку.' },
     money:     { hero: 'griffin', n: 2, name: 'Украденные деньги', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
     // Джекил и Хайд
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: true, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3 };
+  const RULES = { invDef: 2, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: -1, stripHeal: 1, stripAfter: 'attack', batsSee: true };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -256,16 +256,17 @@
   const isFoe = (s, p, q) => (s.team ? s.team[p] !== s.team[q] : p !== q);
   // «Соперник» для партии на двоих (старый интерфейс)
   const other = (p, s) => { if (s && s.order && s.order.length > 2) throw new Error('other() только для двоих'); return p === 'A' ? 'B' : 'A'; };
-  const fightersOf = (s, p) => Object.values(s.fighters).filter(f => f.owner === p && f.alive);
-  const foesOf = (s, p) => Object.values(s.fighters).filter(f => f.alive && isFoe(s, p, f.owner));
+  const fightersOf = (s, p) => Object.values(s.fighters).filter(f => f.owner === p && f.alive && !f.away);
+  const foesOf = (s, p) => Object.values(s.fighters).filter(f => f.alive && !f.away && isFoe(s, p, f.owner));
   const heroOf = (s, p) => Object.values(s.fighters).find(f => f.owner === p && f.hero);
-  const occupied = (s, n) => Object.values(s.fighters).some(f => f.alive && f.node === n);
+  const occupied = (s, n) => Object.values(s.fighters).some(f => f.alive && !f.away && f.node === n);
   const inFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z));
   const fogNodes = s => bd(s).nodes.filter(n => inFog(s, n.id)).map(n => n.id);
   // на улице туман, в доме сумрак
   const outdoorFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z) && bd(s).outdoor.has(z));
   // Гриффина выдаёт подвижная зона (туман или сумрак)
-  const revealFog = (s, n) => (RULES.fogReveal ? inFog(s, n) : outdoorFog(s, n));
+  // fogReveal: true — выдаёт любой туман и сумрак, 'outdoor' — только туман на улице, false — не выдаёт ничего
+  const revealFog = (s, n) => (RULES.fogReveal === 'outdoor' ? outdoorFog(s, n) : RULES.fogReveal ? inFog(s, n) : false);
   const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? 'туман' : 'сумрак');
   function canUse(c, f) {
     if (c.who === 'any') return true;
@@ -276,7 +277,7 @@
   }
   // Гриффин невидим?
   function invisible(s, f) {
-    if (!f || f.id !== 'griffin' || !f.alive || s.players[f.owner].seen || revealFog(s, f.node)) return false;
+    if (!f || f.id !== 'griffin' || !f.alive || f.away || s.players[f.owner].seen || revealFog(s, f.node)) return false;
     return true;
   }
   // линия видимости для стрельбы: в доме — только в пределах одной комнаты, на улице — свободно
@@ -297,6 +298,8 @@
   // Кодекс дуэлянта (каждый сам за себя): героя, которого атаковал соперник, до его следующего хода не трогают другие
   const claimOn = s => RULES.duelCode && seatsOf(s).length > 2 && s.mode !== 'teams';
   const claimedBy = (s, d, p) => !!(claimOn(s) && d.hero && s.claim && s.claim[d.owner] && s.claim[d.owner] !== p && !s.players[s.claim[d.owner]].out);
+  // «Сбросить одежду» нельзя первым действием: только после атаки ('attack') или после любого действия ('action')
+  const stripOk = s => (RULES.stripAfter === 'attack' ? !!s.attacked : s.energy < ENERGY);
   function startTurn(s, first) {
     const P = s.players[s.turn];
     if (s.claim) for (const o in s.claim) if (s.claim[o] === s.turn) delete s.claim[o];
@@ -305,7 +308,9 @@
     s.played = 0;
     s.buff = null;
     s.shifted = false;
+    s.attacked = false;
     const h = heroOf(s, s.turn);
+    if (h.away && h.alive) { s.phase = 'place'; log(s, `${h.name} где-то рядом… Куда он вернётся?`); }
     if (P.hero === 'holmes' && h.alive && P.clues < MAX_CLUES) P.clues++;
     if (P.hero === 'griffin') P.seen = false;
     if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
@@ -324,7 +329,7 @@
       for (const n of fr) for (const m of B.adj[n]) {
         if (seen.has(m)) continue;
         if (!f.hero && B.secret.has(n + '-' + m)) continue; // потайной ход — только для героев
-        const occ = Object.values(s.fighters).find(x => x.alive && x.node === m);
+        const occ = Object.values(s.fighters).find(x => x.alive && !x.away && x.node === m);
         if (occ && isFoe(s, f.owner, occ.owner) && !/^bride/.test(occ.id)) continue; // через врагов нельзя, но невесты бесплотны
         seen.add(m); nx.push(m);
         if (!occ) res.add(m);
@@ -335,7 +340,7 @@
   }
 
   function inRange(s, att, def) {
-    if (!att.alive || !def.alive || !isFoe(s, att.owner, def.owner)) return false;
+    if (!att.alive || !def.alive || att.away || def.away || !isFoe(s, att.owner, def.owner)) return false;
     if (bd(s).adj[att.node].includes(def.node)) return true;
     if (att.ranged && !inFog(s, def.node) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
     return false;
@@ -352,7 +357,7 @@
     if (cb.card.k === 'ihand' && cb.attInv) v += RULES.ihandBonus;
     if (cb.card.k === 'trample' && d && !d.hero) v += RULES.trampleBonus;
     if (cb.card.k === 'fury' && a.hp * 2 < a.max) v += 2;
-    if (a.form === 'hyde') v += RULES.hydeAtk;
+    if (a.form === 'hyde') v += RULES.hydeAtk - (cb.defInv ? RULES.hydeBlind : 0); // невидимку Хайд бьёт наугад
     return v;
   }
   function defValue(s, cb, defCard, clues) {
@@ -447,6 +452,11 @@
       for (const c of P.hand) { const cd = card(c); if ((cd.type === 'def' || cd.type === 'uni') && canUse(cd, d)) out.push({ t: 'defend', card: c.id, clues: 0 }); }
       return out;
     }
+    if (s.phase === 'place') {
+      const h = heroOf(s, p);
+      for (const n of bd(s).nodes) if (!occupied(s, n.id)) out.push({ t: 'place', f: h.id, to: n.id });
+      return out;
+    }
     if (s.phase === 'move') {
       for (const fid of s.move.allowed) if (!s.move.moved.includes(fid) && s.fighters[fid].alive)
         for (const n of reachable(s, fid, s.move.speed)) if (n !== s.fighters[fid].node) out.push({ t: 'step', f: fid, to: n });
@@ -463,6 +473,7 @@
       for (const c of P.hand) {
         const cd = card(c); if (cd.type !== 'trick') continue;
         const user = fightersOf(s, p).find(f => canUse(cd, f)); if (!user) continue;
+        if (c.k === 'strip' && !stripOk(s)) continue;
         if (cd.target) { for (const t of trickTargets(s, c.k, user)) out.push({ t: 'trick', card: c.id, target: t }); }
         else out.push({ t: 'trick', card: c.id });
       }
@@ -511,7 +522,9 @@
         s.energy -= COST.attack;
         s.combat = { att: att.id, def: def.id, card: c, clues, attPlayer: p, defPlayer: def.owner };
         if (claimOn(s) && def.hero) { s.claim = s.claim || {}; s.claim[def.owner] = p; }
+        s.attacked = true;
         if (invisible(s, att)) s.combat.attInv = true;
+        if (RULES.atkReveal && att.id === 'griffin') s.players[att.owner].seen = true; // атакой Гриффин выдаёт себя
         if (invisible(s, def)) s.combat.defInv = true;
         if (s.buff && s.buff.p === p) { s.combat.buff = s.buff.atk; s.buff = null; }
         s.phase = 'defend';
@@ -536,6 +549,7 @@
         const cd = card(c); need(cd.type === 'trick', '');
         const user = fightersOf(s, p).find(f => canUse(cd, f)); need(user, 'Некому сыграть эту карту');
         if (cd.target) need(trickTargets(s, c.k, user).includes(a.target), 'Неверная цель');
+        if (c.k === 'strip') need(stripOk(s), RULES.stripAfter === 'attack' ? 'Сначала атакуйте в этот ход' : 'Не первым действием хода');
         discardCard(s, p, c.id); s.energy -= COST.trick;
         log(s, `${HEROES[P.hero].name} играет «${cd.name}».`);
         trick(s, p, c.k, user, a);
@@ -548,6 +562,13 @@
         if (!RULES.freeShift) s.energy -= COST.transform;
         s.shifted = true;
         setForm(s, h, h.form === 'jekyll' ? 'hyde' : 'jekyll');
+        break;
+      }
+      case 'place': {
+        need(s.phase === 'place', '');
+        const h = heroOf(s, p); need(h && h.away && !occupied(s, a.to) && bd(s).nodes[a.to], 'Клетка занята');
+        h.node = a.to; h.away = false; s.phase = 'main';
+        log(s, `${h.name} появляется снова.`);
         break;
       }
       case 'end': { need(s.phase === 'main', ''); endTurn(s); break; }
@@ -565,10 +586,10 @@
     if (k === 'violin') { heal(s, user, 2); if (P.clues < MAX_CLUES) P.clues++; }
     if (k === 'informants') draw(s, p, 2);
     if (k === 'ambush') damage(s, s.fighters[a.target], 2, 'выстрел из засады');
-    if (k === 'bats') for (const d of foesOf(s, p)) if (adj[user.node].includes(d.node) && !invisible(s, d)) damage(s, d, 1, 'летучие мыши');
+    if (k === 'bats') for (const d of foesOf(s, p)) if (adj[user.node].includes(d.node) && (RULES.batsSee || !invisible(s, d))) damage(s, d, 1, 'летучие мыши');
     if (k === 'nightcall') { draw(s, p, 1); if (!s.winner && !P.out) { s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 4 }; } }
     if (k === 'haunt') { const t = s.fighters[a.target]; damage(s, t, 1, 'летящая мебель'); if (!s.winner && !s.players[t.owner].out) discardRandom(s, t.owner, 'Наваждение'); }
-    if (k === 'strip') { P.seen = false; s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
+    if (k === 'strip') { heal(s, user, RULES.stripHeal); user.away = true; log(s, `${user.name} сбрасывает одежду и исчезает с поля.`); }
     if (k === 'money') draw(s, p, 2);
     if (k === 'terror') s.buff = { p, atk: 2 };
     if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
@@ -667,7 +688,7 @@
     let eh = null, ebest = 1e9;
     for (const q of seatsOf(s)) {
       if (!isFoe(s, p, q) || s.players[q].out) continue;
-      const h = heroOf(s, q); if (!h || !h.alive) continue;
+      const h = heroOf(s, q); if (!h || !h.alive || h.away) continue;
       // на двоих добиваем слабого; в схватке «каждый сам за себя» бьём лидера, чтобы он не ушёл в отрыв
       const sc = dist(mh.node, h.node, s) + (ffa ? -h.hp * BOTW.leader + R() * BOTW.jitter : h.hp * 0.15);
       if (sc < ebest) { ebest = sc; eh = h; }
@@ -687,9 +708,20 @@
       if (P.clues >= 2 || (P.clues && d.hp <= 5)) res.clues = d.hero ? P.clues : 1;
       return res;
     }
+    if (s.phase === 'place') {
+      // вернуться рядом с целью, но не туда, где достанут сразу несколько врагов
+      let best = L[0], bs = -1e9;
+      for (const a of L) {
+        let sc = R() * 0.1;
+        if (eh) sc -= Math.abs(dist(a.to, eh.node, s) - 1) * 2;
+        sc -= foes.filter(d => d.hero && dist(a.to, d.node, s) <= 2).length > 1 ? 3 : 0;
+        if (sc > bs) { bs = sc; best = a; }
+      }
+      return best;
+    }
     if (!eh) return s.phase === 'move' ? { t: 'endMove' } : { t: 'end' };
     if (s.phase === 'move') {
-      const foeHeroes = seatsOf(s).filter(q => isFoe(s, p, q) && !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive);
+      const foeHeroes = seatsOf(s).filter(q => isFoe(s, p, q) && !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive && !h.away);
       for (const fid of s.move.allowed) {
         if (s.move.moved.includes(fid) || !s.fighters[fid].alive) continue;
         const f = s.fighters[fid];
@@ -719,7 +751,7 @@
     if (pick('violin') && mh.max - mh.hp >= 2) return pick('violin');
     const amb = tricks.filter(a => P.hand.find(c => c.id === a.card).k === 'ambush');
     if (amb.length) return amb.find(a => a.target === eh.id) || amb[0];
-    if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && !invisible(s, d))) return pick('bats');
+    if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && (RULES.batsSee || !invisible(s, d)))) return pick('bats');
     // новые герои
     if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
     const hnt = tricks.filter(a => P.hand.find(c => c.id === a.card).k === 'haunt');
@@ -758,6 +790,7 @@
       if (P.clues && (P.clues >= 2 || s.fighters[res.target].hp <= 4)) res.clues = P.clues >= 3 ? 2 : 1;
       return res;
     }
+    if (pick('strip') && (mh.hp < mh.max || foes.some(d => d.hero && dist(mh.node, d.node, s) <= 2))) return pick('strip'); // ударил — и исчез
     if (pick('informants') && P.hand.length <= 4) return pick('informants');
     if (pick('money') && P.hand.length <= 4) return pick('money');
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
@@ -765,7 +798,6 @@
       const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d)));
       if (anyAway) {
         if (s.movesThisTurn === 0 && pick('nightcall') && dist(mh.node, eh.node, s) > 2) return pick('nightcall');
-        if (s.movesThisTurn === 0 && pick('strip') && dist(mh.node, eh.node, s) > 2) return pick('strip');
         return { t: 'move' };
       }
     }

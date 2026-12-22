@@ -16,7 +16,7 @@ for (const a of uniq) for (const b of uniq) {
   for (const [x, y] of pairs) {
     let w = 0, t = 0;
     for (const seat of [[x, y], [y, x]]) for (let g = 0; g < N; g++) {
-      const seed = 4000 + g * 7919; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed);
+      const seed = 4000 + g * 7919; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed ^ 0x5bd1e995);
       let k = 0; while (!s.winner && k < 6000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); k++; }
       if (s.winner) { t++; if (s.players[s.winner].hero === x) w++; }
     }

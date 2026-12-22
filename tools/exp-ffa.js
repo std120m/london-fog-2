@@ -8,7 +8,7 @@ const combos = []; (function rec(st, cur) { if (cur.length === n) return combos.
 const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p)));
 let g = 0, first = 0, tot = 0; const pos = {};
 for (const c of combos) for (const pm of perms(c)) for (let k = 0; k < N; k++) {
-  const seed = 5000 + (g++) * 7919; const s = E.newGame({ seed, board, heroes: pm, mode: 'ffa' }); const R = mulberry(seed);
+  const seed = 5000 + (g++) * 7919; const s = E.newGame({ seed, board, heroes: pm, mode: 'ffa' }); const R = mulberry(seed ^ 0x5bd1e995);
   const f0 = s.first; let i = 0; if (process.env.POST) new Function('s', 'E', process.env.POST)(s, E);
   while (!s.winner && i < 9000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); i++; }
   if (!s.winner) continue; tot++;

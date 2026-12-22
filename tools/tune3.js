@@ -11,8 +11,9 @@ const P = {
   jHp: [13, 22, () => J.hp, x => J.hp = x], hydeAtk: [0, 2, () => R0.hydeAtk, x => R0.hydeAtk = x], trampleBonus: [0, 3, () => R0.trampleBonus, x => R0.trampleBonus = x],
   hcane: [4, 6, () => C.hcane.val, x => C.hcane.val = x], trample: [3, 5, () => C.trample.val, x => C.trample.val = x], fury: [2, 4, () => C.fury.val, x => C.fury.val = x],
   facade: [3, 5, () => C.facade.val, x => C.facade.val = x], method: [1, 3, () => C.method.val, x => C.method.val = x], door: [1, 3, () => C.door.val, x => C.door.val = x],
-  hydeShot: [0, 3, () => R0.hydeShot, x => R0.hydeShot = x], hydeSpeed: [2, 3, () => R0.hydeSpeed, x => R0.hydeSpeed = x], jekyllHand: [0, 2, () => R0.jekyllHand, x => R0.jekyllHand = x],
+  hydeShot: [0, 3, () => R0.hydeShot, x => R0.hydeShot = x], hydeBlind: [0, 2, () => R0.hydeBlind, x => R0.hydeBlind = x], hydeSpeed: [2, 3, () => R0.hydeSpeed, x => R0.hydeSpeed = x], jekyllHand: [0, 2, () => R0.jekyllHand, x => R0.jekyllHand = x],
 };
+if (process.env.PRE) new Function('E', process.env.PRE)(E);
 const H = ['holmes', 'dracula', 'griffin', 'jekyll'];
 const pairs = []; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (H[j] === 'griffin' || H[j] === 'jekyll') pairs.push([H[i], H[j]]);
 function evalAll() {
@@ -20,7 +21,7 @@ function evalAll() {
   for (const board of ['london', 'manor']) for (const [a, b] of pairs) {
     let w = 0, t = 0;
     for (const seat of [[a, b], [b, a]]) for (let g = 0; g < N; g++) {
-      const seed = g * 7919 + SEED; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed);
+      const seed = g * 7919 + SEED; const s = E.newGame({ seed, board, heroes: seat }); const R = mulberry(seed ^ 0x5bd1e995);
       let k = 0; while (!s.winner && k < 6000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); k++; }
       if (s.winner) { t++; if (s.players[s.winner].hero === a) w++; }
     }
