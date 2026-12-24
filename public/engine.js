@@ -207,16 +207,16 @@
     hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 5, who: 'hyde', text: '' },
     trample:   { hero: 'jekyll', n: 3, name: 'Растоптать', type: 'atk', val: 4, who: 'hyde', text: 'Против помощника: +2 к атаке.' },
     fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 3, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
-    facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 5, who: 'jekyll', text: '' },
+    facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 4, who: 'jekyll', text: '' },
     method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 1, who: 'jekyll', text: 'В защите +2. После боя возьмите 1 карту.' },
     will:      { hero: 'jekyll', n: 1, name: 'Завещание', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил лечит 2. Возьмите 1 карту.' },
     elixir:    { hero: 'jekyll', n: 2, name: 'Эликсир', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил становится Хайдом и перемещается до 3 клеток.' },
     salt:      { hero: 'jekyll', n: 1, name: 'Белая соль', type: 'trick', val: 0, who: 'any', text: 'Смените облик бесплатно. Возьмите 1 карту.' },
     nightwalk: { hero: 'jekyll', n: 3, name: 'Ночная прогулка', type: 'atk', val: 5, who: 'hyde', text: 'Если рядом с целью нет её союзников: +2 к атаке.' },
     bloodnight:{ hero: 'jekyll', n: 1, name: 'Кровавая ночь', type: 'atk', val: 5, who: 'hyde', text: 'После боя Хайд получает 1 урон.' },
-    friend:    { hero: 'jekyll', n: 2, name: 'Верный друг', type: 'def', val: 3, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
+    friend:    { hero: 'jekyll', n: 2, name: 'Верный друг', type: 'def', val: 2, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
     lab:       { hero: 'jekyll', n: 2, name: 'Лаборатория', type: 'trick', val: 0, who: 'jekyll', text: 'Возьмите 2 карты.' },
-    letter:    { hero: 'jekyll', n: 2, name: 'Письмо доктору', type: 'trick', val: 0, who: 'any', text: 'Лечит 1 и бесплатно смените облик.' },
+    letter:    { hero: 'jekyll', n: 2, name: 'Письмо доктору', type: 'trick', val: 0, who: 'any', text: 'Лечит 1 и бесплатно смените облик (это ваша смена облика за ход).' },
     double:    { hero: 'jekyll', n: 2, name: 'Двойная жизнь', type: 'uni', val: 4, who: 'any', text: '' },
     door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 2, who: 'any', text: 'После боя отойдите до 2 клеток от атакующего.' },
   };
@@ -788,7 +788,7 @@
     if (k === 'coffin') heal(s, user, inFog(s, user.node) ? 3 : 1, 'сон в гробу');
     if (k === 'thrall' || k === 'lab') draw(s, p, 2);
     if (k === 'accomplice') { draw(s, p, 2); if (!s.winner && !P.out && P.hand.length) { const x = P.hand.shift(); P.discard.push(x); log(s, `В сброс уходит «${CARDS[x.k].name}».`); } }
-    if (k === 'letter') { heal(s, user, 1); setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); }
+    if (k === 'letter') { heal(s, user, 1); if (!s.shifted) { s.shifted = true; setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); } }
     if (k === 'terror') s.buff = { p, atk: 2 };
     if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
     if (k === 'elixir') { setForm(s, user, 'hyde', 'эликсир'); s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
@@ -984,11 +984,11 @@
       // в бой — Хайдом, если есть чем бить; издалека и без атак — Джекилом (добор и защита)
       if (mh.form === 'jekyll' && hydeAtk >= 1 && dh <= (s.energy >= 3 ? 5 : 1)) {
         if (pick('elixir') && dh > 1) return pick('elixir');
-        if (canShift) return { t: 'transform' };
+        if (pick('letter')) return pick('letter'); // смена облика даром и ещё лечение — выгоднее обычной смены
         if (pick('salt')) return pick('salt');
-        if (pick('letter')) return pick('letter');
+        if (canShift) return { t: 'transform' };
       }
-      if (mh.form === 'hyde' && canShift && (hydeAtk === 0 || dh > 5) && s.energy < 3 && jekCards >= 2) return { t: 'transform' };
+      if (mh.form === 'hyde' && canShift && (hydeAtk === 0 || dh > 5) && s.energy < 3 && jekCards >= 2) return pick('letter') || { t: 'transform' };
     }
     const atks = L.filter(a => a.t === 'attack');
     if (atks.length) {
