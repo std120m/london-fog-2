@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordonRound: 2, cordonDmg: 2, cordonLeave: 1 };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5 };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -421,6 +421,7 @@
 
   function damage(s, f, n, why) {
     if (!f.alive || n <= 0) return;
+    if (s.cordonAt == null && cordonOn(s) && f.owner !== s.turn && isFoe(s, s.turn, f.owner)) s.cordonAt = s.round + RULES.cordonDelay;
     f.hp = Math.max(0, f.hp - n);
     log(s, `${f.name} получает ${n} урона${why ? ' (' + why + ')' : ''}. Здоровье: ${f.hp}.`);
     if (why && !s.quietDmg) ev(s, 'dmg', `${f.name} получает ${n} урона: ${why}. Здоровье: ${f.hp}.`, [f.owner]);
@@ -456,17 +457,24 @@
       log(s, `Победа: ${s.winners.map(q => HEROES[s.players[q].hero].name).join(' и ')}!`);
     }
   }
-  // оцепление (3–4 игрока, каждый сам за себя): со круга RULES.cordonRound Скотленд-Ярд каждый круг закрывает ещё один район, от краёв к середине поля
-  function cordonList(s) {
-    const B = bd(s), zs = Object.keys(B.zones);
-    const c = B.nodes.reduce((a, n) => (B.D[n.id].reduce((x, y) => x + y, 0) < B.D[a.id].reduce((x, y) => x + y, 0) ? n : a));
-    const far = z => { const ns = B.nodes.filter(n => n.zones.includes(z)); return ns.reduce((a, n) => a + B.D[c.id][n.id], 0) / ns.length; };
-    return zs.sort((a, b) => far(b) - far(a));
+  // оцепление (3–4 игрока, каждый сам за себя): после первой крови Скотленд-Ярд каждый круг закрывает район —
+  // там, где прячется самый далёкий от схватки герой, — и сгоняет всех к месту боя; последний район не закрывают
+  const cordonOn = s => RULES.cordon && seatsOf(s).length > 2 && s.mode !== 'teams';
+  function cordonStep(s) {
+    const B = bd(s), closed = s.cordon || (s.cordon = []);
+    const open = Object.keys(B.zones).filter(z => !closed.includes(z));
+    if (open.length <= RULES.cordonLeave) return;
+    const hs = seatsOf(s).filter(q => !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive && !h.away);
+    if (hs.length < 2) return;
+    const iso = h => hs.reduce((a, o) => a + (o === h ? 0 : B.D[h.node][o.node]), 0);
+    const run = hs.reduce((a, h) => (iso(h) > iso(a) ? h : a));
+    const zd = (z, h) => Math.min(...B.nodes.filter(n => n.zones.includes(z)).map(n => B.D[n.id][h.node]));
+    const sc = z => zd(z, run) - RULES.cordonSpare * Math.min(...hs.filter(h => h !== run).map(h => zd(z, h)));
+    const z = open.sort((a, b) => sc(a) - sc(b))[0];
+    closed.push(z);
+    log(s, `Скотленд-Ярд оцепил район: ${B.zones[z].name}. Кто закончит там ход, потеряет ${RULES.cordonDmg} здоровья.`);
   }
-  function cordonedZones(s) {
-    if (!RULES.cordonRound || seatsOf(s).length < 3 || s.mode === 'teams' || s.round < RULES.cordonRound) return [];
-    const L = cordonList(s); return L.slice(0, Math.min(L.length - RULES.cordonLeave, s.round - RULES.cordonRound + 1));
-  }
+  function cordonedZones(s) { return cordonOn(s) ? s.cordon || [] : []; }
   function cordoned(s, node) { const cz = cordonedZones(s); return cz.length > 0 && bd(s).nodes[node].zones.every(z => cz.includes(z)); }
   function heal(s, f, n, why) {
     if (!f || !f.alive) return;
@@ -767,6 +775,7 @@
       s.fog = s.fog.map(z => B.fogPath[(B.fogPath.indexOf(z) + 1) % B.fogPath.length]);
       const w = fogWord(s.board, s.fog[0]);
       log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ползёт дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.`);
+      if (s.cordonAt != null && s.round >= s.cordonAt && cordonOn(s)) cordonStep(s);
     }
     s.phase = 'main';
     startTurn(s, false);
