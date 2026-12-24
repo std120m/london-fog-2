@@ -297,9 +297,9 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .puck .body i{position:absolute;inset:0;border-radius:50%;transform:translateZ(calc(var(--k) * .26em));background:var(--c)}
 .puck .top{position:absolute;inset:0;border-radius:50%;transform:translateZ(2.4em);overflow:hidden;box-shadow:0 0 0 .1em #0008}
 .puck .top svg{display:block;width:100%;height:100%}
-.puck .cell{position:absolute;inset:-16%;border-radius:50%;box-shadow:0 0 0 .14em #1a0f06,inset 0 0 0 .14em #1a0f06,0 0 .9em .1em #000a;opacity:.95;pointer-events:none}
+.puck .cell{position:absolute;inset:-14%;border-radius:50%;box-shadow:0 0 0 .14em #1a0f06,inset 0 0 0 .14em #1a0f06,0 0 .9em .1em #000a;opacity:.95;pointer-events:none}
 .puck .cell::after{content:"";position:absolute;inset:18%;border-radius:50%;background:#120c08}
-.puck .hp{position:absolute;left:50%;top:2%;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font:800 1.5em/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000;background:radial-gradient(circle at 35% 30%,#ff7a86,#9a1020 60%,#4a0810);box-shadow:0 0 0 .14em #f2c76b,0 0 0 .24em #3a1206,0 .3em .5em #000a;transform:translate(-50%,-50%) translateZ(calc(var(--lift) * 1.5 + 4.2em)) rotateX(calc(var(--tilt) * -1));transition:transform .35s var(--ease-bounce)}
+.puck .hp{position:absolute;left:50%;top:2%;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font:800 1.5em/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000;background:radial-gradient(circle at 35% 30%,#ff7a86,#9a1020 60%,#4a0810);box-shadow:0 0 0 .14em #f2c76b,0 0 0 .24em #3a1206,0 .3em .5em #000a;transform:translate(-50%,-50%) translateZ(calc(var(--lift) * 1.5 + 3.4em)) rotateX(calc(var(--tilt) * -1));transition:transform .35s var(--ease-bounce)}
 .puck .hp.pop b{display:block;animation:countPop .5s var(--ease-bounce) both}
 .puck.sel{--lift:1.4em}
 .puck.sel .body{animation:hover 1.3s ease-in-out infinite}
@@ -912,7 +912,7 @@ function finfo(f) {
   return t[f.id] || 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
 }
 // шайбы: диаметр в % ширины поля и цвета героя
-const PD = { hero: 7.4, watson: 6.2, bride: 5.6 };
+const PD = { hero: 6.8, watson: 5.8, bride: 5.2 };
 const TEAM = {
   holmes: { edge: '#9a6c10', shine: '#ffe58a', rim: '#e8b52c', bg: '#173a63', bg2: '#0b1c33', fil: '#e8c26a' },
   dracula: { edge: '#141013', shine: '#6d6470', rim: '#2a2328', bg: '#b3202c', bg2: '#5a0a12', fil: '#16090c' },
