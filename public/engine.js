@@ -155,46 +155,70 @@
   // who: any | hero | side | jekyll | hyde. type: atk | def | uni | trick
   const CARDS = {
     // Холмс
-    cane:      { hero: 'holmes', n: 3, name: 'Удар тростью', type: 'atk', val: 4, who: 'any', text: '' },
+    cane:      { hero: 'holmes', n: 3, name: 'Удар тростью', type: 'atk', val: 3, who: 'any', text: '' },
     baritsu:   { hero: 'holmes', n: 2, name: 'Барицу', type: 'atk', val: 4, who: 'hero', text: 'Если противник не защищался: +2 к атаке.' },
-    shot:      { hero: 'holmes', n: 2, name: 'Армейский револьвер', type: 'atk', val: 3, who: 'side', text: 'После боя возьмите 1 карту.' },
+    shot:      { hero: 'holmes', n: 2, name: 'Армейский револьвер', type: 'atk', val: 2, who: 'side', text: 'После боя возьмите 1 карту.' },
     cool:      { hero: 'holmes', n: 2, name: 'Хладнокровие', type: 'def', val: 4, who: 'any', text: '' },
     retreat:   { hero: 'holmes', n: 2, name: 'Уйти в тень', type: 'def', val: 2, who: 'any', text: 'После боя: +1 улика и возьмите 1 карту.' },
     logic:     { hero: 'holmes', n: 3, name: 'Логический вывод', type: 'uni', val: 2, who: 'any', text: 'После боя: +1 улика.' },
     violin:    { hero: 'holmes', n: 1, name: 'Скрипка на Бейкер-стрит', type: 'trick', val: 0, who: 'hero', text: 'Холмс лечит 2. +1 улика.' },
     informants:{ hero: 'holmes', n: 2, name: 'Нерегулярные части', type: 'trick', val: 0, who: 'any', text: 'Возьмите 2 карты.' },
+    boxing:    { hero: 'holmes', n: 3, name: 'Английский бокс', type: 'atk', val: 2, who: 'any', text: 'Если этот боец в этот ход не ходил: +2 к атаке.' },
+    disguise:  { hero: 'holmes', n: 2, name: 'Маскировка', type: 'def', val: 2, who: 'hero', text: 'После боя Холмс отходит до 2 клеток от атакующего.' },
+    toby:      { hero: 'holmes', n: 1, name: 'Ищейка Тоби', type: 'trick', val: 0, who: 'any', text: 'Гриффин становится видимым до конца круга. Если Гриффина нет — возьмите 1 карту.' },
+    drill:     { hero: 'holmes', n: 2, name: 'Военная выучка', type: 'def', val: 3, who: 'side', text: 'Если рядом с Ватсоном стоит Холмс: +2 к защите.' },
+    cipher:    { hero: 'holmes', n: 2, name: 'Пляшущие человечки', type: 'trick', val: 0, who: 'any', text: 'Возьмите 1 карту. +1 улика.' },
+    deduce:    { hero: 'holmes', n: 2, name: 'Метод', type: 'uni', val: 2, who: 'any', text: '' },
     ambush:    { hero: 'holmes', n: 1, name: 'Выстрел из засады', type: 'trick', val: 0, who: 'side', target: true, text: 'Ватсон наносит 2 урона бойцу в 2 шагах от себя, не в тумане.' },
     // Дракула
     fangs:     { hero: 'dracula', n: 3, name: 'Клыки', type: 'atk', val: 3, who: 'hero', text: 'Если нанесён урон, жажда крови лечит на 1 больше.' },
-    claws:     { hero: 'dracula', n: 2, name: 'Когти', type: 'atk', val: 3, who: 'any', text: '' },
+    claws:     { hero: 'dracula', n: 2, name: 'Когти', type: 'atk', val: 2, who: 'any', text: '' },
     fogstrike: { hero: 'dracula', n: 2, name: 'Удар из тумана', type: 'atk', val: 3, who: 'any', text: 'Если атакующий стоит в тумане: +2 к атаке.' },
     might:     { hero: 'dracula', n: 1, name: 'Нечеловеческая сила', type: 'atk', val: 4, who: 'hero', text: 'После боя Дракула получает 1 урон.' },
     stone:     { hero: 'dracula', n: 2, name: 'Каменная плоть', type: 'def', val: 3, who: 'any', text: '' },
     mistform:  { hero: 'dracula', n: 1, name: 'Обратиться туманом', type: 'def', val: 0, who: 'hero', text: 'Отменяет весь урон. После боя Дракула переносится в ближайший свободный туман.' },
     servant:   { hero: 'dracula', n: 2, name: 'Объятия невест', type: 'def', val: 2, who: 'any', text: '+2 к защите, если рядом с защитником стоит невеста.' },
-    gaze:      { hero: 'dracula', n: 3, name: 'Гипнотический взгляд', type: 'uni', val: 2, who: 'any', text: 'Если при атаке нанесён урон, противник сбрасывает случайную карту.' },
+    gaze:      { hero: 'dracula', n: 3, name: 'Гипнотический взгляд', type: 'uni', val: 3, who: 'any', text: 'Если при атаке нанесён урон, противник сбрасывает случайную карту.' },
     bats:      { hero: 'dracula', n: 1, name: 'Стая летучих мышей', type: 'trick', val: 0, who: 'hero', text: '1 урон каждому врагу рядом с Дракулой.' },
     nightcall: { hero: 'dracula', n: 1, name: 'Зов ночи', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 1 карту. Дракула перемещается до 4 клеток.' },
+    bridebite: { hero: 'dracula', n: 3, name: 'Укус невесты', type: 'atk', val: 2, who: 'any', text: 'Если атаковала невеста и ранила — Дракула лечит 1.' },
+    batform:   { hero: 'dracula', n: 2, name: 'Обличье летучей мыши', type: 'atk', val: 5, who: 'hero', text: 'Если в этот ход Дракула прошёл 2 клетки или больше: +2 к атаке.' },
+    tempest:   { hero: 'dracula', n: 2, name: 'Власть над стихией', type: 'def', val: 2, who: 'any', text: 'Если защитник стоит в тумане: +2 к защите.' },
+    coffin:    { hero: 'dracula', n: 1, name: 'Сон в гробу', type: 'trick', val: 0, who: 'hero', text: 'Дракула лечит 3, если стоит в тумане, иначе 1.' },
+    thrall:    { hero: 'dracula', n: 2, name: 'Верный слуга', type: 'trick', val: 0, who: 'any', text: 'Возьмите 2 карты.' },
+    darkwill:  { hero: 'dracula', n: 2, name: 'Тёмная воля', type: 'uni', val: 3, who: 'any', text: '' },
     // Человек-невидимка
     void:      { hero: 'griffin', n: 3, name: 'Удар из пустоты', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин невидим: +2 к атаке.' },
     poker:     { hero: 'griffin', n: 3, name: 'Кочерга', type: 'atk', val: 4, who: 'hero', text: '' },
-    ihand:     { hero: 'griffin', n: 3, name: 'Невидимая рука', type: 'uni', val: 2, who: 'hero', text: 'Если Гриффин невидим: +1 и в атаке, и в защите.' },
-    breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +3 к защите.' },
-    slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 3, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
+    ihand:     { hero: 'griffin', n: 3, name: 'Невидимая рука', type: 'uni', val: 1, who: 'hero', text: 'Если Гриффин невидим: +1 и в атаке, и в защите.' },
+    breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 1, who: 'hero', text: 'Если Гриффин невидим: +3 к защите.' },
+    slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 2, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
     haunt:     { hero: 'griffin', n: 1, name: 'Наваждение в Айпинге', type: 'trick', val: 0, who: 'hero', target: true, text: 'Летит мебель: 1 урон бойцу в 2 шагах от Гриффина, его хозяин сбрасывает случайную карту.' },
     strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход и если у Гриффина меньше половины здоровья. Он восстанавливает 2 здоровья и исчезает с поля; в начале вашего хода поставьте его на любую свободную клетку.' },
     money:     { hero: 'griffin', n: 2, name: 'Украденные деньги', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
+    rock:      { hero: 'griffin', n: 3, name: 'Брошенный камень', type: 'atk', val: 3, who: 'hero', text: 'Можно атаковать врага в 2 клетках, не в тумане.' },
+    madrage:   { hero: 'griffin', n: 2, name: 'Ярость безумца', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин виден: +2 к атаке.' },
+    bandage:   { hero: 'griffin', n: 2, name: 'Окровавленные бинты', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин виден: +2 к защите.' },
+    accomplice:{ hero: 'griffin', n: 2, name: 'Тайный сообщник', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты, затем самая старая карта руки уходит в сброс.' },
+    empty:     { hero: 'griffin', n: 1, name: 'Пустая улица', type: 'def', val: 2, who: 'hero', text: '' },
+    coldcalc:  { hero: 'griffin', n: 2, name: 'Холодный расчёт', type: 'uni', val: 2, who: 'hero', text: '' },
     // Джекил и Хайд
-    hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 4, who: 'hyde', text: '' },
+    hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 5, who: 'hyde', text: '' },
     trample:   { hero: 'jekyll', n: 3, name: 'Растоптать', type: 'atk', val: 4, who: 'hyde', text: 'Против помощника: +2 к атаке.' },
-    fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 4, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
+    fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 3, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
     facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 5, who: 'jekyll', text: '' },
-    method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 2, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
+    method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 1, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
     will:      { hero: 'jekyll', n: 1, name: 'Завещание', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил лечит 2. Возьмите 1 карту.' },
     elixir:    { hero: 'jekyll', n: 2, name: 'Эликсир', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил становится Хайдом и перемещается до 3 клеток.' },
     salt:      { hero: 'jekyll', n: 1, name: 'Белая соль', type: 'trick', val: 0, who: 'any', text: 'Смените облик бесплатно. Возьмите 1 карту.' },
-    door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 1, who: 'any', text: 'После боя отойдите до 2 клеток от атакующего.' },
+    nightwalk: { hero: 'jekyll', n: 3, name: 'Ночная прогулка', type: 'atk', val: 5, who: 'hyde', text: 'Если рядом с целью нет её союзников: +2 к атаке.' },
+    bloodnight:{ hero: 'jekyll', n: 1, name: 'Кровавая ночь', type: 'atk', val: 5, who: 'hyde', text: 'После боя Хайд получает 1 урон.' },
+    friend:    { hero: 'jekyll', n: 2, name: 'Верный друг', type: 'def', val: 3, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
+    lab:       { hero: 'jekyll', n: 2, name: 'Лаборатория', type: 'trick', val: 0, who: 'jekyll', text: 'Возьмите 2 карты.' },
+    letter:    { hero: 'jekyll', n: 2, name: 'Письмо доктору', type: 'trick', val: 0, who: 'any', text: 'Лечит 1 и бесплатно смените облик.' },
+    double:    { hero: 'jekyll', n: 2, name: 'Двойная жизнь', type: 'uni', val: 4, who: 'any', text: '' },
+    door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 2, who: 'any', text: 'После боя отойдите до 2 клеток от атакующего.' },
   };
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
@@ -358,6 +382,7 @@
     s.movesThisTurn = 0;
     s.played = 0;
     s.buff = null;
+    s.walk = {};
     s.shifted = false;
     s.attacked = false;
     const h = heroOf(s, s.turn);
@@ -399,6 +424,10 @@
     return [...res];
   }
 
+  // «Брошенный камень»: Гриффин бьёт врага в 2 клетках, если тот не в тумане и виден
+  function rockOk(s, att, def) {
+    return att.id === 'griffin' && att.alive && def.alive && !att.away && !def.away && isFoe(s, att.owner, def.owner) && !inFog(s, def.node) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def);
+  }
   function inRange(s, att, def) {
     if (!att.alive || !def.alive || att.away || def.away || !isFoe(s, att.owner, def.owner)) return false;
     if (bd(s).adj[att.node].includes(def.node)) return true;
@@ -409,7 +438,7 @@
   // ---------- Значения в бою ----------
   // Сила удара и защиты по слагаемым: [[число, откуда]] — для расклада в окне боя
   function atkParts(s, cb, defCard) {
-    const c = CARDS[cb.card.k], out = [[c.val, 'карта']];
+    const c = CARDS[cb.card.k], out = [[c.val + tuneOf(c, 'atk'), 'карта']];
     const a = s.fighters[cb.att], d = s.fighters[cb.def];
     if (cb.clues) out.push([cb.clues, 'улики']);
     if (cb.buff) out.push([cb.buff, 'Царство террора']);
@@ -419,13 +448,21 @@
     if (cb.card.k === 'ihand' && cb.attInv) out.push([RULES.ihandBonus, 'Гриффин невидим']);
     if (cb.card.k === 'trample' && d && !d.hero) out.push([RULES.trampleBonus, 'против помощника']);
     if (cb.card.k === 'fury' && a.hp * 2 < a.max) out.push([2, 'меньше половины здоровья']);
+    if (cb.card.k === 'boxing' && !(s.walk && s.walk[a.id])) out.push([2, 'боец не ходил']);
+    if (cb.card.k === 'batform' && ((s.walk && s.walk[a.id]) || 0) >= 2) out.push([2, 'налетел издалека']);
+    if (cb.card.k === 'madrage' && !cb.attInv) out.push([2, 'Гриффин виден']);
+    if (cb.card.k === 'nightwalk' && d && !allyNear(s, d)) out.push([2, 'цель одна']);
     if (a.form === 'hyde') { const h = RULES.hydeAtk - (cb.defInv ? RULES.hydeBlind : 0); if (h) out.push([h, 'сила Хайда']); }
     return out;
   }
+  // рядом с бойцом стоит его союзник (для «Ночной прогулки»)
+  const allyNear = (s, d) => Object.values(s.fighters).some(r => r.alive && !r.away && r.id !== d.id && !isFoe(s, d.owner, r.owner) && bd(s).adj[d.node].includes(r.node));
+  // подбор баланса (только для симуляций): RULES.tune[герой] = { atk, def } прибавляется к числу на карте
+  const tuneOf = (c, k) => (RULES.tune && RULES.tune[c.hero] && RULES.tune[c.hero][k]) || 0;
   function atkValue(s, cb, defCard) { return atkParts(s, cb, defCard).reduce((x, p) => x + p[0], 0); }
   function defParts(s, cb, defCard, clues) {
     const out = [];
-    if (defCard) out.push([CARDS[defCard.k].val, 'карта']);
+    if (defCard) out.push([CARDS[defCard.k].val + tuneOf(CARDS[defCard.k], 'def'), 'карта']);
     if (clues) out.push([clues, 'улики']);
     if (cb.defInv && RULES.invDef) out.push([RULES.invDef, 'невидимку трудно ударить']);
     if (!defCard) return out;
@@ -434,6 +471,9 @@
     if (defCard.k === 'fury' && d.hp * 2 < d.max) out.push([2, 'меньше половины здоровья']);
     if (defCard.k === 'breath' && cb.defInv) out.push([RULES.breathBonus, 'Гриффин невидим']);
     if (defCard.k === 'ihand' && cb.defInv) out.push([RULES.ihandBonus, 'Гриффин невидим']);
+    if (defCard.k === 'drill' && Object.values(s.fighters).some(r => r.alive && !r.away && r.id === 'holmes' && r.owner === d.owner && bd(s).adj[d.node].includes(r.node))) out.push([2, 'Холмс рядом']);
+    if (defCard.k === 'tempest' && inFog(s, d.node)) out.push([2, 'в тумане']);
+    if (defCard.k === 'bandage' && !cb.defInv) out.push([2, 'Гриффин виден']);
     return out;
   }
   function defValue(s, cb, defCard, clues) { return defParts(s, cb, defCard, clues).reduce((x, p) => x + p[0], 0); }
@@ -588,8 +628,12 @@
     // main
     if (s.energy >= COST.move) out.push({ t: 'move' });
     if (s.energy >= COST.attack && !calmNow(s)) {
-      for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) if (inRange(s, a, d) && !claimedBy(s, d, p))
-        for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a)) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
+      for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) {
+        if (claimedBy(s, d, p)) continue;
+        const near = inRange(s, a, d), far = !near && rockOk(s, a, d);
+        if (!near && !far) continue;
+        for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a) && (near || c.k === 'rock')) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
+      }
     }
     if (s.energy >= COST.trick) {
       for (const c of P.hand) {
@@ -628,7 +672,7 @@
       case 'step': {
         need(s.phase === 'move' && s.move.allowed.includes(a.f) && !s.move.moved.includes(a.f), 'Этот боец уже ходил');
         need(reachable(s, a.f, s.move.speed).includes(a.to), 'Туда не дойти');
-        const f = s.fighters[a.f]; f.node = a.to; s.move.moved.push(a.f); log(s, `${f.name} перемещается.`);
+        const f = s.fighters[a.f]; (s.walk || (s.walk = {}))[a.f] = (s.walk[a.f] || 0) + dist(f.node, a.to, s); f.node = a.to; s.move.moved.push(a.f); log(s, `${f.name} перемещается.`);
         if (s.move.moved.length >= s.move.allowed.filter(id => s.fighters[id].alive).length) s.phase = 'main';
         break;
       }
@@ -643,8 +687,8 @@
         need(s.phase === 'main' && s.energy >= COST.attack, 'Нужно 2 энергии');
         need(!calmNow(s), 'Сумерки: в первом круге не нападают');
         const att = s.fighters[a.f], def = s.fighters[a.target];
-        need(att && att.owner === p && def && inRange(s, att, def), 'Цель вне досягаемости');
         const c = P.hand.find(x => x.id === a.card); need(c, 'Нет карты');
+        need(att && att.owner === p && def && (inRange(s, att, def) || (c.k === 'rock' && rockOk(s, att, def))), 'Цель вне досягаемости');
         const cd = card(c); need((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, att), 'Эта карта не для атаки этим бойцом');
         if (cordonOn(s) && isFoe(s, p, def.owner)) (s.lastHit || (s.lastHit = {}))[p] = s.round;
         const clues = Math.max(0, Math.min(a.clues | 0, P.clues));
@@ -734,6 +778,16 @@
     if (k === 'haunt') { const t = s.fighters[a.target]; damage(s, t, 1, 'летящая мебель'); if (!s.winner && !s.players[t.owner].out) discardRandom(s, t.owner, 'Наваждение'); }
     if (k === 'strip') { heal(s, user, RULES.stripHeal); user.away = true; log(s, `${user.name} сбрасывает одежду и исчезает с поля.`); ev(s, 'vanish', `${user.name} исчез с поля и вернётся в начале своего хода.`, []); }
     if (k === 'money') draw(s, p, 2);
+    if (k === 'toby') {
+      const gs = foesOf(s, p).filter(f => f.id === 'griffin');
+      if (!gs.length) draw(s, p, 1);
+      for (const g of gs) { const G = s.players[g.owner]; G.seen = true; G.seenUntil = s.turn; G.seenPassed = false; log(s, 'Тоби берёт след: Гриффина видно до конца круга.'); }
+    }
+    if (k === 'cipher') { draw(s, p, 1); if (P.clues < MAX_CLUES) P.clues++; }
+    if (k === 'coffin') heal(s, user, inFog(s, user.node) ? 3 : 1, 'сон в гробу');
+    if (k === 'thrall' || k === 'lab') draw(s, p, 2);
+    if (k === 'accomplice') { draw(s, p, 2); if (!s.winner && !P.out && P.hand.length) { const x = P.hand.shift(); P.discard.push(x); log(s, `В сброс уходит «${CARDS[x.k].name}».`); } }
+    if (k === 'letter') { heal(s, user, 1); setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); }
     if (k === 'terror') s.buff = { p, atk: 2 };
     if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
     if (k === 'elixir') { setForm(s, user, 'hyde', 'эликсир'); s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
@@ -780,6 +834,10 @@
         if (c.k === 'method') draw(s, p, 1);
         if (c.k === 'slip' && f === def) retreat(s, def, 1, att.node);
         if (c.k === 'door' && f === def) retreat(s, def, 2, att.node);
+        if (c.k === 'disguise' && f === def) retreat(s, def, 2, att.node);
+        if (c.k === 'friend') draw(s, p, 1);
+        if (c.k === 'bloodnight' && f === att) damage(s, f, 1, 'цена ярости');
+        if (c.k === 'bridebite' && f === att && /^bride/.test(att.id) && dmg > 0) { const dr = s.fighters.dracula; if (dr && dr.alive) heal(s, dr, 1, 'укус невесты'); }
       };
       after(cb.card, ap, att);
       if (!s.winner) after(dc, dp, def);
@@ -913,6 +971,9 @@
     if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && (RULES.batsSee || !invisible(s, d)))) return pick('bats');
     // новые герои
     if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
+    if (pick('coffin') && mh.max - mh.hp >= (inFog(s, mh.node) ? 3 : 6)) return pick('coffin');
+    if (pick('toby') && foes.some(d => d.id === 'griffin' && invisible(s, d) && fightersOf(s, p).some(f => dist(f.node, d.node, s) <= 3)) && s.energy >= 3) return pick('toby');
+    if (pick('toby') && !foes.some(d => d.id === 'griffin') && P.hand.length <= 4) return pick('toby');
     const hnt = tricks.filter(a => P.hand.find(c => c.id === a.card).k === 'haunt');
     if (hnt.length) return hnt.find(a => a.target === eh.id) || hnt[0];
     if (mh.form) {
@@ -924,6 +985,7 @@
         if (pick('elixir') && dh > 1) return pick('elixir');
         if (canShift) return { t: 'transform' };
         if (pick('salt')) return pick('salt');
+        if (pick('letter')) return pick('letter');
       }
       if (mh.form === 'hyde' && canShift && (hydeAtk === 0 || dh > 5) && s.energy < 3 && jekCards >= 2) return { t: 'transform' };
     }
@@ -939,6 +1001,11 @@
         if (c.k === 'void' && invisible(s, s.fighters[a.f])) v += 2;
         if (c.k === 'trample' && !s.fighters[a.target].hero) v += 2;
         if (c.k === 'fury' && mh.hp * 2 < mh.max) v += 2;
+        if (c.k === 'boxing' && !(s.walk && s.walk[a.f])) v += 2;
+        if (c.k === 'batform' && ((s.walk && s.walk[a.f]) || 0) >= 2) v += 2;
+        if (c.k === 'madrage' && !invisible(s, s.fighters[a.f])) v += 2;
+        if (c.k === 'nightwalk' && !allyNear(s, s.fighters[a.target])) v += 2;
+        if (c.k === 'bloodnight') v -= 0.5;
         if (CARDS[c.k].type === 'uni') v -= 0.5;
         const t = s.fighters[a.target];
         v += t.hero ? 3 : (t.hp <= CARDS[c.k].val ? 1 : -1);
@@ -952,6 +1019,7 @@
     if (pick('strip') && (mh.hp < mh.max || foes.some(d => d.hero && dist(mh.node, d.node, s) <= 2))) return pick('strip'); // ударил — и исчез
     if (pick('informants') && P.hand.length <= 4) return pick('informants');
     if (pick('money') && P.hand.length <= 4) return pick('money');
+    for (const k of ['thrall', 'lab', 'accomplice', 'cipher']) if (pick(k) && P.hand.length <= 4) return pick(k);
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
       // двигаемся, только если кто-то из бойцов не на позиции
       const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d))) || (mh && mh.alive && cordonRisk(s, p, mh.node));

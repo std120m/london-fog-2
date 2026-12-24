@@ -821,7 +821,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт. Когда сходят все, раунд (круг) окончен.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
-        <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон стреляет на 2 клетки, но не по цели в тумане. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
+        <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон стреляет на 2 клетки, но не по цели в тумане; Гриффин картой «Брошенный камень» тоже бьёт на 2 клетки. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
         <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
@@ -829,7 +829,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
         <li><b>Сила в бою</b> = число на карте + бонусы: улики Холмса, свойства карты («из тумана +2», «если Гриффин невидим +2»), сила Хайда +2, защита невидимки +1. После каждого боя окно показывает расклад: что из чего сложилось.</li>
         <li><b>Улики (Холмс).</b> В начале своего хода Холмс получает 1 улику (не больше 3), ещё дают карты «Логический вывод», «Уйти в тень», «Скрипка». В бою улики можно потратить: каждая +1 к карте. Атаковать без карты атаки нельзя, а защищаться можно и одними уликами: тогда защита = число улик.</li>
-        <li><b>Колода кончилась.</b> В конце хода рука добирается до 5 карт (Джекил — до 6). Если колода пуста, каждая недобранная карта — 1 урон герою: сыграли за ход 3 карты — 3 урона. Сброс обратно не замешивается, поэтому к концу долгой партии карты стоит беречь.</li>
+        <li><b>Колода кончилась.</b> У каждого героя колода из 30 карт. В конце хода рука добирается до 5 карт (Джекил — до 6). Если колода пуста, каждая недобранная карта — 1 урон герою: сыграли за ход 3 карты — 3 урона. Сброс обратно не замешивается, поэтому к концу долгой партии карты стоит беречь.</li>
         <li><b>Затянувшаяся партия.</b> С 12-го раунда: если рука полная, а за ход не сыграно ни одной карты, самая старая карта уходит в сброс и берётся новая.</li>
       </ul>
     </details>
@@ -1921,6 +1921,17 @@ const ART = { cane: ['holmes', 0], baritsu: ['holmes', 1], shot: ['holmes', 2], 
   fangs: ['dracula', 0], claws: ['dracula', 1], fogstrike: ['dracula', 2], might: ['dracula', 3], stone: ['dracula', 4], mistform: ['dracula', 5], servant: ['dracula', 6], gaze: ['dracula', 7], bats: ['dracula', 8],
   void: ['griffin', 0], poker: ['griffin', 1], ihand: ['griffin', 2], breath: ['griffin', 3], slip: ['griffin', 4], haunt: ['griffin', 5], strip: ['griffin', 6], money: ['griffin', 7], terror: ['griffin', 8],
   hcane: ['jekyll', 0], trample: ['jekyll', 1], fury: ['jekyll', 2], facade: ['jekyll', 3], method: ['jekyll', 4], will: ['jekyll', 5], elixir: ['jekyll', 6], salt: ['jekyll', 7], door: ['jekyll', 8] };
+// новые карты колоды-30: свои листы cards-<герой>-2 (3×2, дополняются до 3×3); пока листа нет — картинка похожей старой карты
+const ART2 = { boxing: ['holmes-2', 0], disguise: ['holmes-2', 1], toby: ['holmes-2', 2], drill: ['holmes-2', 3], cipher: ['holmes-2', 4], deduce: ['holmes-2', 5],
+  bridebite: ['dracula-2', 0], batform: ['dracula-2', 1], tempest: ['dracula-2', 2], coffin: ['dracula-2', 3], thrall: ['dracula-2', 4], darkwill: ['dracula-2', 5],
+  rock: ['griffin-2', 0], madrage: ['griffin-2', 1], bandage: ['griffin-2', 2], accomplice: ['griffin-2', 3], empty: ['griffin-2', 4], coldcalc: ['griffin-2', 5],
+  nightwalk: ['jekyll-2', 0], bloodnight: ['jekyll-2', 1], friend: ['jekyll-2', 2], lab: ['jekyll-2', 3], letter: ['jekyll-2', 4], double: ['jekyll-2', 5] };
+const HAS2 = { holmes: true, dracula: true, griffin: true, jekyll: true }; // герой → есть ли уже лист cards-<герой>-2.webp
+const LIKE = { boxing: 'logic', disguise: 'retreat', toby: 'logic', drill: 'shot', cipher: 'logic', deduce: 'violin',
+  bridebite: 'servant', batform: 'bats', tempest: 'mistform', coffin: 'might', thrall: 'gaze', darkwill: 'gaze',
+  rock: 'void', madrage: 'ihand', bandage: 'strip', accomplice: 'money', empty: 'breath', coldcalc: 'terror',
+  nightwalk: 'fury', bloodnight: 'hcane', friend: 'facade', lab: 'method', letter: 'will', double: 'salt' };
+for (const [k, v] of Object.entries(ART2)) ART[k] = HAS2[v[0].replace('-2', '')] ? v : ART[LIKE[k]];
 // точка фокуса внутри ячейки листа 3×3 (0..1): лицо, глаза или главный предмет
 const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logic: .41, violin: .52, informants: .55, ambush: .38,
   fangs: .42, claws: .5, fogstrike: .34, might: .46, stone: .36, mistform: .45, servant: .3, gaze: .39, bats: .32,
@@ -1929,7 +1940,7 @@ const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logi
 function artStyle(k) {
   const a = ART[k];
   if (!a) return 'background:url(img/dracula.webp) 50% 18%/cover';
-  const fy = Math.min(.72, Math.max(.28, FOCUS[k] ?? .5));
+  const fy = Math.min(.72, Math.max(.28, FOCUS[k] ?? (ART[k] === ART2[k] ? .5 : FOCUS[LIKE[k]]) ?? .5));
   return `--img:url(img/cards-${a[0]}.webp);--col:${a[1] % 3};--row:${Math.floor(a[1] / 3)};--fy:${fy}`;
 }
 // в особняке «туман» карт Дракулы и Холмса — это и туман, и сумрак
@@ -2130,7 +2141,22 @@ function maybeOut() {
 let toastT;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 3800); }
 
-resume();
+// ?cards — все карты всех героев на одной странице (для просмотра колод)
+const GALLERY = /[?&]cards\b/.test(location.search);
+if (GALLERY) {
+  const NEWK = new Set(Object.keys(ART2));
+  const g = document.createElement('div'); g.id = 'gallery';
+  g.innerHTML = '<style>#gallery{position:fixed;inset:0;z-index:50;overflow:auto;padding:24px 28px 60px;background:#120c0e url(img/backdrop.webp) right bottom/cover}#gallery h2{font:700 28px/1.2 "Alegreya SC",serif;color:var(--brass-hi);margin:28px 0 6px}#gallery .gsub{color:var(--dim);margin:0 0 14px}#gallery .grow{display:flex;flex-wrap:wrap;gap:16px}#gallery .gc{position:relative;width:176px}#gallery .gc .card{width:176px}#gallery .gn{position:absolute;top:-8px;left:-8px;z-index:3;padding:2px 8px;border-radius:10px;font:700 12px/1.4 Alegreya,serif;background:#f2c94c;color:#1a1206}#gallery .gx{position:absolute;top:-8px;right:-8px;z-index:3;padding:2px 8px;border-radius:10px;font:700 13px/1.4 Alegreya,serif;background:#2a1d10;color:var(--brass-hi);border:1px solid var(--brass)}</style>'
+    + E.HERO_IDS.map(h => {
+      const ks = Object.keys(E.CARDS).filter(k => E.CARDS[k].hero === h);
+      const order = { atk: 0, uni: 1, def: 2, trick: 3 };
+      ks.sort((a, b) => order[E.CARDS[a].type] - order[E.CARDS[b].type] || (NEWK.has(a) - NEWK.has(b)));
+      const tot = ks.reduce((x, k) => x + E.CARDS[k].n, 0), nw = ks.filter(k => NEWK.has(k)).reduce((x, k) => x + E.CARDS[k].n, 0);
+      return `<h2>${esc(E.HEROES[h].name)}</h2><p class="gsub">${tot} карт: ${tot - nw} прежних и ${nw} новых (жёлтая метка). Число справа — сколько копий в колоде.</p><div class="grow">`
+        + ks.map(k => `<div class="gc">${NEWK.has(k) ? '<span class="gn">новая</span>' : ''}<span class="gx">×${E.CARDS[k].n}</span>${cardHtml({ id: 'g' + k, k }, '')}</div>`).join('') + '</div>';
+    }).join('');
+  document.body.appendChild(g);
+} else resume();
 const hot = window.claude?.hot;
 if (hot) {
   hot.snapshot(() => ({ mode, me, humans, S, code: net.code }));
