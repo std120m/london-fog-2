@@ -168,7 +168,7 @@
     toby:      { hero: 'holmes', n: 1, name: 'Ищейка Тоби', type: 'trick', val: 0, who: 'any', text: 'Гриффин становится видимым до конца круга. Если Гриффина нет — возьмите 1 карту.' },
     drill:     { hero: 'holmes', n: 2, name: 'Военная выучка', type: 'def', val: 3, who: 'side', text: 'Если рядом с Ватсоном стоит Холмс: +2 к защите.' },
     cipher:    { hero: 'holmes', n: 2, name: 'Пляшущие человечки', type: 'trick', val: 0, who: 'any', text: 'Возьмите 1 карту. +1 улика.' },
-    deduce:    { hero: 'holmes', n: 2, name: 'Метод', type: 'uni', val: 2, who: 'any', text: '' },
+    deduce:    { hero: 'holmes', n: 2, name: 'Дедукция', type: 'uni', val: 2, who: 'any', text: '' },
     ambush:    { hero: 'holmes', n: 1, name: 'Выстрел из засады', type: 'trick', val: 0, who: 'side', target: true, text: 'Ватсон наносит 2 урона бойцу в 2 шагах от себя, не в тумане.' },
     // Дракула
     fangs:     { hero: 'dracula', n: 3, name: 'Клыки', type: 'atk', val: 3, who: 'hero', text: 'Если нанесён урон, жажда крови лечит на 1 больше.' },
@@ -201,14 +201,14 @@
     madrage:   { hero: 'griffin', n: 2, name: 'Ярость безумца', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин виден: +2 к атаке.' },
     bandage:   { hero: 'griffin', n: 2, name: 'Окровавленные бинты', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин виден: +2 к защите.' },
     accomplice:{ hero: 'griffin', n: 2, name: 'Тайный сообщник', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты, затем самая старая карта руки уходит в сброс.' },
-    empty:     { hero: 'griffin', n: 1, name: 'Пустая улица', type: 'def', val: 2, who: 'hero', text: '' },
+    empty:     { hero: 'griffin', n: 1, name: 'Подножка', type: 'def', val: 2, who: 'hero', text: '' },
     coldcalc:  { hero: 'griffin', n: 2, name: 'Холодный расчёт', type: 'uni', val: 2, who: 'hero', text: '' },
     // Джекил и Хайд
     hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 5, who: 'hyde', text: '' },
     trample:   { hero: 'jekyll', n: 3, name: 'Растоптать', type: 'atk', val: 4, who: 'hyde', text: 'Против помощника: +2 к атаке.' },
     fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 3, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
     facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 5, who: 'jekyll', text: '' },
-    method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 1, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
+    method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 1, who: 'jekyll', text: 'В защите +2. После боя возьмите 1 карту.' },
     will:      { hero: 'jekyll', n: 1, name: 'Завещание', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил лечит 2. Возьмите 1 карту.' },
     elixir:    { hero: 'jekyll', n: 2, name: 'Эликсир', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил становится Хайдом и перемещается до 3 клеток.' },
     salt:      { hero: 'jekyll', n: 1, name: 'Белая соль', type: 'trick', val: 0, who: 'any', text: 'Смените облик бесплатно. Возьмите 1 карту.' },
@@ -473,6 +473,7 @@
     if (defCard.k === 'ihand' && cb.defInv) out.push([RULES.ihandBonus, 'Гриффин невидим']);
     if (defCard.k === 'drill' && Object.values(s.fighters).some(r => r.alive && !r.away && r.id === 'holmes' && r.owner === d.owner && bd(s).adj[d.node].includes(r.node))) out.push([2, 'Холмс рядом']);
     if (defCard.k === 'tempest' && inFog(s, d.node)) out.push([2, 'в тумане']);
+    if (defCard.k === 'method') out.push([2, 'осторожность доктора']);
     if (defCard.k === 'bandage' && !cb.defInv) out.push([2, 'Гриффин виден']);
     return out;
   }
