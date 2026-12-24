@@ -21,7 +21,7 @@
       links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
-      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots,
+      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots,
     };
   }
 
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5 };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, heroCorners: false };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -244,6 +244,10 @@
     if (RULES.slotByOrder && n > 2 && mode !== 'teams') {
       const fi = order.indexOf(s.first);
       order.forEach((p, i) => { const slot = B.starts[B.seatSlots[n][(i - fi + n) % n]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
+    }
+    // опыт: у каждого героя свой стартовый угол (heroSlots[n][герой])
+    if (RULES.heroCorners && B.heroSlots && B.heroSlots[n] && n > 2 && mode !== 'teams') {
+      order.forEach(p => { const slot = B.starts[B.heroSlots[n][s.players[p].hero]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
     }
     s.turn = s.first;
     s.energy = ENERGY;
@@ -835,7 +839,7 @@
           const dh = dist(n, eh.node, s);
           let sc = f.ranged ? -Math.abs(dh - 2) * 2 - (dh === 1 ? 2 : 0) : -dh * 2;
           if (!f.ranged) sc -= Math.min(...foes.map(t => dist(n, t.node, s))) * 0.5;
-          if (cordoned(s, n)) sc -= 6;
+          if (f.hero && cordoned(s, n)) sc -= 12;
           if (inFog(s, n) && P.hero === 'dracula') sc += 0.8;
           if (inFog(s, n) && f.ranged) sc += 0.3;
           if (f.id === 'griffin' && revealFog(s, n)) sc -= 0.8;
@@ -902,7 +906,7 @@
     if (pick('money') && P.hand.length <= 4) return pick('money');
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
       // двигаемся, только если кто-то из бойцов не на позиции
-      const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d)));
+      const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d))) || (mh && mh.alive && cordoned(s, mh.node));
       if (anyAway) {
         if (s.movesThisTurn === 0 && pick('nightcall') && dist(mh.node, eh.node, s) > 2) return pick('nightcall');
         return { t: 'move' };
