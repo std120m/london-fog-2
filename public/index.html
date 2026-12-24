@@ -892,6 +892,23 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 const E = window.Engine;
 let B = E.BOARDS.london;
 let ZLAB = {}; // где на поле таблички районов: [x, y, ширина]
+// где лента «оцеплено»: как можно ближе к центру района, но не на клетках и не на табличках
+const TAPE = {};
+function tapeAt(z) {
+  const key = B.id + ':' + z; if (key in TAPE) return TAPE[key];
+  const c = zoneCenter(z); if (!c) return TAPE[key] = null;
+  const w = 190; let best = c, bs = -1e9;
+  for (let dx = -90; dx <= 90; dx += 6) for (let dy = -70; dy <= 70; dy += 6) {
+    const x = c[0] + dx, y = c[1] + dy;
+    if (x - w / 2 < 20 || x + w / 2 > B.w - 20 || y < 30 || y > B.h - 30) continue;
+    let sc = 0;
+    for (const n of B.nodes) for (const px of [x - w / 2 + 12, x - w / 4, x, x + w / 4, x + w / 2 - 12]) sc += Math.min(0, Math.hypot(n.x - px, n.y - y) - NR - 26);
+    for (const [qx, qy, qw] of Object.values(ZLAB)) if (Math.abs(qx - x) < (qw + w) / 2 && Math.abs(qy - y) < 40) sc -= 400;
+    sc -= Math.hypot(dx, dy) * 0.6;
+    if (sc > bs) { bs = sc; best = [x, y]; }
+  }
+  return TAPE[key] = best;
+}
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPE = { atk: 'Атака', def: 'Защита', uni: 'Атака или защита', trick: 'Приём' };
@@ -1036,16 +1053,26 @@ function segDist(px, py, ax, ay, bx, by) {
 const isBridge = (a, b) => B.bridges.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 const linkOf = (a, b) => B.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
 const NR = 30;
+// куда от клетки лежит район: средний вектор к соседям только из этого района, иначе — к центру района
+function zoneCenter(z) { const ns = B.nodes.filter(n => n.zones.length === 1 && n.zones[0] === z); return ns.length ? [ns.reduce((a, n) => a + n.x, 0) / ns.length, ns.reduce((a, n) => a + n.y, 0) / ns.length] : null; }
+function zoneDir(n, z) {
+  let vx = 0, vy = 0;
+  for (const m of B.adj[n.id].map(i => B.nodes[i])) if (m.zones.length === 1 && m.zones[0] === z) { const d = Math.hypot(m.x - n.x, m.y - n.y) || 1; vx += (m.x - n.x) / d; vy += (m.y - n.y) / d; }
+  if (!vx && !vy) { const c = zoneCenter(z); if (c) { vx = c[0] - n.x; vy = c[1] - n.y; } }
+  return Math.atan2(vy, vx);
+}
+// клетка на стыке: каждый цвет — с той стороны, где лежит его район; границы — посередине между направлениями
 function sectors(n) {
-  const cols = n.zones.map(z => B.zones[z].color);
-  if (cols.length === 1) return `<circle cx="${n.x}" cy="${n.y}" r="${NR}" fill="${cols[0]}"/>`;
+  if (n.zones.length === 1) return `<circle cx="${n.x}" cy="${n.y}" r="${NR}" fill="${B.zones[n.zones[0]].color}"/>`;
+  const zs = n.zones.map(z => ({ c: B.zones[z].color, a: zoneDir(n, z) })).sort((p, q) => p.a - q.a);
+  const k = zs.length, P = a => `${(n.x + NR * Math.cos(a)).toFixed(1)} ${(n.y + NR * Math.sin(a)).toFixed(1)}`;
+  const bnd = zs.map((z, i) => { const nx = i + 1 < k ? zs[i + 1].a : zs[0].a + 2 * Math.PI; return (z.a + nx) / 2; });
   let h = '';
-  const step = 2 * Math.PI / cols.length, start = -Math.PI / 2;
-  cols.forEach((c, i) => {
-    const a0 = start + i * step, a1 = a0 + step;
-    h += `<path d="M${n.x} ${n.y} L${(n.x + NR * Math.cos(a0)).toFixed(1)} ${(n.y + NR * Math.sin(a0)).toFixed(1)} A${NR} ${NR} 0 0 1 ${(n.x + NR * Math.cos(a1)).toFixed(1)} ${(n.y + NR * Math.sin(a1)).toFixed(1)}Z" fill="${c}"/>`;
+  zs.forEach((z, i) => {
+    const a0 = i ? bnd[i - 1] : bnd[k - 1] - 2 * Math.PI, a1 = bnd[i];
+    h += `<path d="M${n.x} ${n.y} L${P(a0)} A${NR} ${NR} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}Z" fill="${z.c}"/>`;
   });
-  cols.forEach((c, i) => { const a0 = start + i * step; h += `<line x1="${n.x}" y1="${n.y}" x2="${(n.x + NR * Math.cos(a0)).toFixed(1)}" y2="${(n.y + NR * Math.sin(a0)).toFixed(1)}" stroke="#1a1206" stroke-width="3"/>`; });
+  bnd.forEach(a => { h += `<line x1="${n.x}" y1="${n.y}" x2="${(n.x + NR * Math.cos(a)).toFixed(1)}" y2="${(n.y + NR * Math.sin(a)).toFixed(1)}" stroke="#1a1206" stroke-width="3"/>`; });
   return h;
 }
 function buildStatic() {
@@ -1066,7 +1093,7 @@ function buildStatic() {
   const shown = B.edges.filter(([a, b]) => { const l = linkOf(a, b); return !l || l.kind !== 'secret'; });
   for (const [a, b] of shown) { const A = B.nodes[a], C = B.nodes[b]; h += `<line class="path-b" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
   for (const [a, b] of shown) { const A = B.nodes[a], C = B.nodes[b], l = linkOf(a, b); h += `<line class="path${isBridge(a, b) ? ' bridge' : ''}${l ? ' link' : ''}" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}"/>`; }
-  const placed = [];
+  const placed = []; ZLAB = {};
   for (const [z, zd] of Object.entries(B.zones)) {
     const ns = B.nodes.filter(n => n.zones.length === 1 && n.zones[0] === z);
     if (!ns.length) continue;
@@ -1639,10 +1666,9 @@ function renderBoard(v) {
     h += '<g class="cordon">';
     for (const n of B.nodes) if (E.cordoned(S, n.id)) h += `<circle cx="${n.x}" cy="${n.y}" r="${NR + 16}" fill="url(#cordh)"/><circle cx="${n.x}" cy="${n.y}" r="${NR + 16}" fill="none" stroke="url(#tape)" stroke-width="9"/>`;
     for (const z of cz) {
-      const L = ZLAB[z]; if (!L) continue;
-      const word = S.board === 'manor' && !['yard', 'maze', 'conserv'].includes(z) ? 'ЗАПЕРТО' : 'ОЦЕПЛЕНО', tw = Math.max(L[2] + 30, 190);
-      const ty = L[1] + 36 > B.h - 30 ? L[1] - 42 : L[1] + 36;
-      h += `<g transform="translate(${L[0].toFixed(0)} ${ty.toFixed(0)}) rotate(-4)" filter="url(#soft)"><rect x="${(-tw / 2).toFixed(0)}" y="-14" width="${tw.toFixed(0)}" height="28" fill="url(#tape)"/><rect x="-68" y="-12" width="136" height="24" fill="#f2c94c"/><text class="tape-t" y="6" text-anchor="middle">${word}</text></g>`;
+      const T = tapeAt(z); if (!T) continue;
+      const word = S.board === 'manor' && !['yard', 'maze', 'conserv'].includes(z) ? 'ЗАПЕРТО' : 'ОЦЕПЛЕНО', tw = 190;
+      h += `<g transform="translate(${T[0].toFixed(0)} ${T[1].toFixed(0)}) rotate(-4)" filter="url(#soft)"><rect x="${(-tw / 2).toFixed(0)}" y="-14" width="${tw}" height="28" fill="url(#tape)"/><rect x="-68" y="-12" width="136" height="24" fill="#f2c94c"/><text class="tape-t" y="6" text-anchor="middle">${word}</text></g>`;
     }
     h += '</g>';
   }
