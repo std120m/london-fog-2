@@ -1,7 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "fog2", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3200 },
-    { "name": "fog2-deck30", "runtimeExecutable": "node", "runtimeArgs": ["X:/projects/london-fog-2-deck30/server.js"], "port": 3300 }
+    { "name": "fog2", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3200 }
   ]
 }

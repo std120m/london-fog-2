@@ -1,6 +1,6 @@
 ﻿# Запуск «Лондонского тумана» на этом компьютере, без туннеля.
 # Подходит для игры против бота, вдвоём за одним экраном и для друзей в той же Wi-Fi-сети.
-param([int]$Port = 3300, [switch]$NoBrowser)
+param([int]$Port = 3200, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot

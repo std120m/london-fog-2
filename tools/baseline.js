@@ -1,5 +1,5 @@
-// Эталон регрессии: детерминированные партии Холмс–Дракула на Лондоне (как в 1.0).
-// node tools/baseline.js          — сравнить с tools/baseline-1.0.json
+// Эталон регрессии: детерминированные партии Холмс–Дракула на Лондоне. Ловит любое случайное изменение правил или бота.
+// node tools/baseline.js          — сравнить с tools/baseline.json
 // node tools/baseline.js --write  — записать эталон заново
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const E = require('../public/engine.js');
@@ -21,11 +21,11 @@ for (let g = 0; g < N; g++) {
   h.update(s.winner + '|' + s.round + '|' + steps + '\n');
 }
 const out = { games: N, holmes: wins.A, dracula: wins.B, avgRounds: +(rounds / N).toFixed(3), hash: h.digest('hex') };
-const file = path.join(__dirname, 'baseline-1.0.json');
+const file = path.join(__dirname, 'baseline.json');
 if (process.argv.includes('--write')) { fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n'); console.log('Эталон записан', out); }
 else {
   const ref = JSON.parse(fs.readFileSync(file, 'utf8'));
   const ok = ref.hash === out.hash;
-  console.log(ok ? 'СОВПАДАЕТ с 1.0' : 'НЕ СОВПАДАЕТ с 1.0', out);
+  console.log(ok ? 'СОВПАДАЕТ с эталоном' : 'НЕ СОВПАДАЕТ с эталоном', out);
   if (!ok) { console.log('эталон:', ref); process.exit(1); }
 }
