@@ -21,7 +21,7 @@
       links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
-      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots,
+      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots,
     };
   }
 
@@ -59,7 +59,7 @@
     // 0–3 — старты 1.0; 4–8 — для 3–4 игроков: герои на равных расстояниях друг от друга
     starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0'],
       ['G3', 'G2', 'G1', 'GS2'], ['D1', 'D2', 'D0', 'BR'], ['P3', 'P5', 'P0', 'P1'], ['M3', 'M0', 'M2', 'C0'], ['G0', 'G1', 'G2', 'GS']],
-    seatSlots: { 2: [0, 1], 3: [0, 5, 4], 4: [7, 8, 6, 5] },
+    seatSlots: { 2: [0, 1], 3: [5, 0, 2], 4: [4, 6, 7, 5] }, teamSlots: [7, 8, 6, 5],
   });
 
   // «Особняк»: картинка img/board-manor.webp (1536×1024). Дом — сверху (в нём сумрак), сад — снизу (там туман).
@@ -108,7 +108,7 @@
     // 0–3 — старты дуэли и запасные; 4–7 — кухня, кабинет, оранжерея, лабиринт: попарно в 6 шагах (для 3–4 игроков)
     starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4'],
       ['K1', 'K0', 'K2', 'W0'], ['S2', 'S1', 'S0', 'B1'], ['C1', 'C0', 'IV', 'Y5'], ['MZ2', 'MZ1', 'MZ4', 'F0']],
-    seatSlots: { 2: [6, 3], 3: [4, 6, 7], 4: [6, 4, 7, 5] },
+    seatSlots: { 2: [6, 3], 3: [7, 6, 4], 4: [2, 6, 7, 0] }, teamSlots: [6, 4, 7, 5],
   });
 
   const BOARDS = { london: LONDON, manor: MANOR };
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round' };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -233,13 +233,18 @@
       shuffle(s, deck);
       s.players[p] = { hero, deck, hand: deck.splice(0, HAND), discard: [], clues: 0, out: false };
       if (hero === 'griffin') s.players[p].seen = false;
-      const slot = B.starts[B.seatSlots[n][i]];
+      const slot = B.starts[(mode === 'teams' ? B.teamSlots : B.seatSlots[n])[i]];
       HEROES[hero].fighters.forEach((f, j) => {
         const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
         if (f.forms) F.form = 'jekyll';
       });
     });
     s.first = o.first || order[Math.floor(rnd(s) * n)];
+    // 3–4 игрока: углы раздаются по очереди хода — первым выходит тот, кому дальше всех идти до гущи событий
+    if (RULES.slotByOrder && n > 2 && mode !== 'teams') {
+      const fi = order.indexOf(s.first);
+      order.forEach((p, i) => { const slot = B.starts[B.seatSlots[n][(i - fi + n) % n]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
+    }
     s.turn = s.first;
     s.energy = ENERGY;
     s.phase = 'main';
@@ -306,6 +311,9 @@
   }
 
   // Кодекс дуэлянта (каждый сам за себя): героя, которого атаковал соперник, до его следующего хода не трогают другие
+  // сумерки: первые RULES.calm кругов партии на 3–4 игроков никто не нападает — все выслеживают друг друга
+  const calmNow = s => RULES.calm && seatsOf(s).length > 2 && s.round <= RULES.calm;
+  const HARM = new Set(['ambush', 'haunt', 'bats']);
   const claimOn = s => RULES.duelCode && seatsOf(s).length > 2 && s.mode !== 'teams';
   const claimedBy = (s, d, p) => !!(claimOn(s) && d.hero && s.claim && s.claim[d.owner] && s.claim[d.owner] !== p && !s.players[s.claim[d.owner]].out);
   // «Сбросить одежду» нельзя первым действием: только после атаки ('attack') или после любого действия ('action')
@@ -510,7 +518,7 @@
     }
     // main
     if (s.energy >= COST.move) out.push({ t: 'move' });
-    if (s.energy >= COST.attack) {
+    if (s.energy >= COST.attack && !calmNow(s)) {
       for (const a of fightersOf(s, p)) for (const d of foesOf(s, p)) if (inRange(s, a, d) && !claimedBy(s, d, p))
         for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a)) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
     }
@@ -519,6 +527,7 @@
         const cd = card(c); if (cd.type !== 'trick') continue;
         const user = fightersOf(s, p).find(f => canUse(cd, f)); if (!user) continue;
         if (c.k === 'strip' && !stripOk(s)) continue;
+        if (HARM.has(c.k) && calmNow(s)) continue;
         if (cd.target) { for (const t of trickTargets(s, c.k, user)) out.push({ t: 'trick', card: c.id, target: t }); }
         else out.push({ t: 'trick', card: c.id });
       }
@@ -563,6 +572,7 @@
       }
       case 'attack': {
         need(s.phase === 'main' && s.energy >= COST.attack, 'Нужно 2 энергии');
+        need(!calmNow(s), 'Сумерки: в первом круге не нападают');
         const att = s.fighters[a.f], def = s.fighters[a.target];
         need(att && att.owner === p && def && inRange(s, att, def), 'Цель вне досягаемости');
         const c = P.hand.find(x => x.id === a.card); need(c, 'Нет карты');
@@ -598,6 +608,7 @@
         need(s.phase === 'main' && s.energy >= COST.trick, 'Нет энергии');
         const c = P.hand.find(x => x.id === a.card); need(c, 'Нет карты');
         const cd = card(c); need(cd.type === 'trick', '');
+        need(!(HARM.has(c.k) && calmNow(s)), 'Сумерки: в первом круге не нападают');
         const user = fightersOf(s, p).find(f => canUse(cd, f)); need(user, 'Некому сыграть эту карту');
         if (cd.target) need(trickTargets(s, c.k, user).includes(a.target), 'Неверная цель');
         if (c.k === 'strip') need(stripOk(s), RULES.stripAfter === 'attack' ? 'Сначала атакуйте в этот ход' : 'Не первым действием хода');
