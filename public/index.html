@@ -809,6 +809,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
       <ul>
         <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение. Когда игроков больше двух, павший герой уходит с поля вместе с помощниками, а побеждает последний уцелевший (в режиме «2 на 2» — команда, у которой остался герой).</li>
         <li><b>Кто ходит первым.</b> Первый игрок выбирается жребием. В партии на 3–4 игроков каждый, кто ходит раньше, начинает дальше от гущи событий: кому дальше идти, тот раньше выходит. Так никто не оказывается под ударом лишь потому, что раньше всех добрался до соперников.</li>
+        <li><b>Втроём Джекил не играет.</b> В схватке на троих доктор Джекил с его Хайдом заметно сильнее остальных героев, поэтому в партии на троих играют Холмс, Дракула и Гриффин. На двоих и на четверых Джекил в игре.</li>
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
@@ -981,11 +982,15 @@ function renderSetup() {
   $('s-mode').classList.toggle('hide', setup.n !== 4);
   for (const b of document.querySelectorAll('#s-mode button')) b.setAttribute('aria-pressed', String(b.dataset.m === setup.mode));
   const teams = setup.n === 4 && setup.mode === 'teams';
+  // втроём Джекил не играет: если он среди первых трёх, меняем его с четвёртым героем
+  const ok = E.heroesFor(setup.n), bad = setup.heroes.slice(0, setup.n).findIndex(x => !ok.includes(x));
+  if (bad >= 0) { const k = setup.heroes.findIndex((x, j) => j >= setup.n && ok.includes(x)); if (k >= 0) [setup.heroes[bad], setup.heroes[k]] = [setup.heroes[k], setup.heroes[bad]]; }
   let h = '';
   for (let i = 0; i < setup.n; i++) {
     const p = E.SEATS[i], mine = setup.heroes[i];
     const chips = E.HERO_IDS.map(id => {
       const j = setup.heroes.indexOf(id), taken = j >= 0 && j < setup.n && j !== i;
+      if (!ok.includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled aria-label="${esc(E.HEROES[id].name)}" title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" aria-label="${esc(E.HEROES[id].name)}" title="${esc(taken ? 'Этот герой уже у игрока ' + (j + 1) + ' — выбор поменяет их местами' : E.HEROES[id].name)}">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
     }).join('');
     const ctl = i === 0 ? `<span class="you">Вы</span>` : `<button data-ctl="${i}" title="Кто играет за это место">${setup.ctl[i] === 'bot' ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
@@ -1006,7 +1011,7 @@ $('s-mode').addEventListener('click', e => { const b = e.target.closest('button'
 $('seats').addEventListener('click', e => {
   const c = e.target.closest('[data-ctl]');
   if (c) { const i = +c.dataset.ctl; setup.ctl[i] = setup.ctl[i] === 'bot' ? 'human' : 'bot'; saveSetup(); return renderSetup(); }
-  const b = e.target.closest('.hchip'); if (!b) return;
+  const b = e.target.closest('.hchip'); if (!b || b.disabled) return;
   const i = +b.dataset.seat, h = b.dataset.h, j = setup.heroes.indexOf(h);
   [setup.heroes[i], setup.heroes[j]] = [h, setup.heroes[i]]; // герой уже у другого места — меняем местами
   saveSetup(); renderSetup();
@@ -1412,6 +1417,7 @@ function renderLobby() {
     const tm = L.mode === 'teams' ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
     const body = edit ? `<div class="hchips">${E.HERO_IDS.map(id => {
       const taken = order.some(q => q !== p && L.picks[q] === id);
+      if (!E.heroesFor(order.length).includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-lseat="${p}" data-h="${id}" aria-pressed="${id === pick}" ${taken ? 'disabled title="Этого героя уже выбрали"' : `title="${esc(E.HEROES[id].name)}"`}>${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
     }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'герой выберется сам' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
     return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(HDESC[pick])}</span>` : ''}</div>`;
@@ -1429,6 +1435,7 @@ async function lobbyPick(seat, hero) {
   try {
     const snap = await net.db.doc('games/' + net.code).get(); const d = snap.data();
     if (!d.lobby) return;
+    if (hero && !E.heroesFor(E.SEATS.filter(p => p in d.seats).length).includes(hero)) return toast(E.HEROES[hero].name + ' не играет втроём');
     if (hero && Object.entries(d.lobby.picks).some(([p, x]) => p !== seat && x === hero)) return toast('Этого героя уже выбрали');
     d.lobby.picks[seat] = hero;
     await net.db.doc('games/' + net.code).update({ lobby: d.lobby });
@@ -1442,7 +1449,7 @@ async function lobbyStart() {
     const order = E.SEATS.filter(p => p in d.seats), picks = Object.assign({}, d.lobby.picks);
     if (order.some(p => !d.seats[p])) return toast('Ещё не все игроки в комнате');
     if (order.some(p => d.seats[p] !== 'bot' && !picks[p])) return toast('Ещё не все выбрали героя');
-    for (const p of order) if (!picks[p]) { const free = E.HERO_IDS.filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
+    for (const p of order) if (!picks[p]) { const free = E.heroesFor(order.length).filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
     const st = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: d.lobby.board, heroes: order.map(p => picks[p]), mode: d.lobby.mode });
     await net.db.doc('games/' + net.code).update({ state: st, lobby: null });
   } catch (e) { toast('Не удалось начать: ' + (e.message || e.code)); }

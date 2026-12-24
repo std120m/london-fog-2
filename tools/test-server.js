@@ -74,7 +74,7 @@ async function fullGame(cfg, label) {
 
   console.log('Вкладки одного браузера');
   {
-    const [, c] = await post('rooms', { cid: 'tabA1', cfg: { board: 'london', heroes: ['holmes', 'dracula', 'jekyll'], bots: [] } });
+    const [, c] = await post('rooms', { cid: 'tabA1', cfg: { board: 'london', heroes: ['holmes', 'dracula', 'griffin'], bots: [] } });
     const wA = watch(c.code, 'tabA1'); await wA.until(() => true);
     // вторая вкладка того же браузера (знает tabA1) при входе по ссылке получает новое место, а не место A
     const [s1, j1] = await post('rooms/' + c.code + '/join', { cid: 'tabB2', alts: ['tabA1'] });
@@ -103,21 +103,22 @@ async function fullGame(cfg, label) {
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'griffin' }))[0] === 409, 'занятого героя выбрать нельзя');
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes', seat: 'C' }))[0] === 403, 'игрок не выбирает за бота');
     check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 409, 'начать, пока не все выбрали, нельзя');
-    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'jekyll' }))[0] === 200, 'игрок выбрал свободного героя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'jekyll' }))[0] === 400, 'втроём Джекила выбрать нельзя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes' }))[0] === 200, 'игрок выбрал свободного героя');
     check((await post('rooms/' + c.code + '/start', { cid: 'lobB2' }))[0] === 403, 'начать может только создатель');
-    check((await post('rooms/' + c.code + '/pick', { cid: 'lobA1', hero: 'jekyll', seat: 'C' }))[0] === 409, 'создатель не даёт боту занятого героя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobA1', hero: 'holmes', seat: 'C' }))[0] === 409, 'создатель не даёт боту занятого героя');
     check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 200, 'создатель начал партию');
     const S = await w.until(S => !!S);
-    check(S.players.A.hero === 'griffin' && S.players.B.hero === 'jekyll' && S.players.C.hero === 'dracula' && S.board === 'manor', 'герои и поле как в лобби');
-    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes' }))[0] === 409, 'после начала героя не сменить');
+    check(S.players.A.hero === 'griffin' && S.players.B.hero === 'holmes' && S.players.C.hero === 'dracula' && S.board === 'manor', 'герои и поле как в лобби');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'griffin' }))[0] === 409, 'после начала героя не сменить');
     w.close();
   }
   console.log('Полные партии через сервер');
   await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');
   await fullGame({ board: 'manor', heroes: ['griffin', 'jekyll'], bots: [] }, 'Особняк 2 человека');
-  await fullGame({ board: 'london', heroes: ['jekyll', 'griffin', 'dracula'], bots: ['C'] }, 'Лондон 3: 2 человека + бот');
-  check((await post('rooms', { cid: 'solo1', cfg: { board: 'manor', heroes: ['dracula', 'holmes', 'jekyll'], bots: ['B', 'C'] } }))[0] === 400, 'онлайн без друзей отклонён');
-  await fullGame({ board: 'manor', heroes: ['dracula', 'holmes', 'jekyll'], bots: ['C'] }, 'Особняк 3: 2 человека + бот');
+  await fullGame({ board: 'london', heroes: ['holmes', 'griffin', 'dracula'], bots: ['C'] }, 'Лондон 3: 2 человека + бот');
+  check((await post('rooms', { cid: 'solo1', cfg: { board: 'manor', heroes: ['dracula', 'holmes', 'griffin'], bots: ['B', 'C'] } }))[0] === 400, 'онлайн без друзей отклонён');
+  await fullGame({ board: 'manor', heroes: ['dracula', 'holmes', 'griffin'], bots: ['C'] }, 'Особняк 3: 2 человека + бот');
   await fullGame({ board: 'manor', heroes: ['holmes', 'griffin', 'jekyll', 'dracula'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA: 3 человека + бот');
   await fullGame({ board: 'london', heroes: ['griffin', 'holmes', 'dracula', 'jekyll'], mode: 'teams', bots: ['B', 'D'] }, 'Лондон 2 на 2: 2 человека + 2 бота');
   await fullGame({ board: 'manor', heroes: ['jekyll', 'dracula', 'holmes', 'griffin'], mode: 'teams', bots: [] }, 'Особняк 2 на 2: 4 человека');

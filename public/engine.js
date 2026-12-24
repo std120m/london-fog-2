@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: false };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: false, ban3: ['jekyll'] };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -219,6 +219,7 @@
     if (n < 2 || n > 4) throw new Error('Нужно от 2 до 4 игроков');
     if (new Set(heroes).size !== n) throw new Error('Один герой не может играть за двоих');
     for (const h of heroes) if (!HEROES[h]) throw new Error('Нет героя ' + h);
+    if (n === 3) for (const h of heroes) if ((RULES.ban3 || []).includes(h)) throw new Error(`${HEROES[h].name} не играет втроём`);
     if (!BOARDS[o.board]) throw new Error('Нет поля ' + o.board);
     const mode = n === 2 ? 'duel' : (o.mode === 'teams' && n === 4 ? 'teams' : 'ffa');
     const order = SEATS.slice(0, n);
@@ -271,6 +272,8 @@
   }
   const card = c => CARDS[c.k];
   const seatsOf = s => s.order || ['A', 'B'];
+  // кто может играть в партии на n игроков: втроём Джекил не играет (в схватке на троих он заметно сильнее остальных)
+  const heroesFor = n => (n === 3 ? HERO_IDS.filter(h => !(RULES.ban3 || []).includes(h)) : HERO_IDS);
   const isFoe = (s, p, q) => (s.team ? s.team[p] !== s.team[q] : p !== q);
   // «Соперник» для партии на двоих (старый интерфейс)
   const other = (p, s) => { if (s && s.order && s.order.length > 2) throw new Error('other() только для двоих'); return p === 'A' ? 'B' : 'A'; };
@@ -929,7 +932,7 @@
   }
 
   const api = {
-    BOARD, BOARDS, RULES, cordoned, cordonedZones, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
+    BOARD, BOARDS, RULES, cordoned, cordonedZones, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
