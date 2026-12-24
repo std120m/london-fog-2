@@ -21,7 +21,7 @@
       links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
-      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots,
+      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots, heroInit: d.heroInit,
     };
   }
 
@@ -248,6 +248,8 @@
     // опыт: у каждого героя свой стартовый угол (heroSlots[n][герой])
     if (RULES.heroCorners && B.heroSlots && B.heroSlots[n] && n > 2 && mode !== 'teams') {
       order.forEach(p => { const slot = B.starts[B.heroSlots[n][s.players[p].hero]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
+      // и своя очередь хода: герои ходят в порядке heroInit[n]
+      if (B.heroInit && B.heroInit[n]) { const I = B.heroInit[n]; s.order = order.slice().sort((a, b) => I.indexOf(s.players[a].hero) - I.indexOf(s.players[b].hero)); s.first = s.order[0]; }
     }
     s.turn = s.first;
     s.energy = ENERGY;
