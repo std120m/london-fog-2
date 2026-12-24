@@ -139,7 +139,7 @@
     griffin: {
       name: 'Человек-невидимка', color: '#3f8f9b',
       ability: 'Невидимость. В начале своего хода Гриффин становится невидимым: его нельзя атаковать издалека и выбирать целью приёмов, а в ближнем бою к его защите +1. Раскрывается до своего хода, если атаковал или получил урон. В тумане его видно, в сумраке — нет.',
-      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 14, speed: 2, ranged: false }],
+      fighters: [{ id: 'griffin', name: 'Гриффин', hero: true, hp: 15, speed: 2, ranged: false }],
     },
     jekyll: {
       name: 'Джекил и Хайд', color: '#7a8f2f',
@@ -176,10 +176,10 @@
     void:      { hero: 'griffin', n: 3, name: 'Удар из пустоты', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин невидим: +2 к атаке.' },
     poker:     { hero: 'griffin', n: 3, name: 'Кочерга', type: 'atk', val: 4, who: 'hero', text: '' },
     ihand:     { hero: 'griffin', n: 3, name: 'Невидимая рука', type: 'uni', val: 2, who: 'hero', text: 'Если Гриффин невидим: +1 и в атаке, и в защите.' },
-    breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +2 к защите.' },
+    breath:    { hero: 'griffin', n: 2, name: 'Задержать дыхание', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин невидим: +3 к защите.' },
     slip:      { hero: 'griffin', n: 2, name: 'Скользнуть мимо', type: 'def', val: 3, who: 'hero', text: 'После боя Гриффин отходит на 1 клетку от атакующего.' },
     haunt:     { hero: 'griffin', n: 1, name: 'Наваждение в Айпинге', type: 'trick', val: 0, who: 'hero', target: true, text: 'Летит мебель: 1 урон бойцу в 2 шагах от Гриффина, его хозяин сбрасывает случайную карту.' },
-    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход и если у Гриффина меньше половины здоровья. Он восстанавливает 1 здоровья и исчезает с поля; в начале вашего хода поставьте его на любую свободную клетку.' },
+    strip:     { hero: 'griffin', n: 1, name: 'Сбросить одежду', type: 'trick', val: 0, who: 'hero', text: 'Только после атаки в этот ход и если у Гриффина меньше половины здоровья. Он восстанавливает 2 здоровья и исчезает с поля; в начале вашего хода поставьте его на любую свободную клетку.' },
     money:     { hero: 'griffin', n: 2, name: 'Украденные деньги', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
     // Джекил и Хайд
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 0, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: true };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round' };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -285,8 +285,8 @@
   // Гриффин невидим?
   function invisible(s, f) {
     const G = f && s.players[f.owner];
-    // в свой ход раненый другим Гриффин снова невидим; для соперников он на виду, пока ход не вернётся к ранившему
-    const seen = G && G.seen && !(RULES.seenLap && s.turn === f.owner && G.seenUntil && G.seenUntil !== f.owner);
+    // раненый Гриффин на виду, пока ход не вернётся к ранившему ('own' — кроме собственного хода)
+    const seen = G && G.seen && !(RULES.seenLap === 'own' && s.turn === f.owner && G.seenUntil && G.seenUntil !== f.owner);
     if (!f || f.id !== 'griffin' || !f.alive || f.away || seen || revealFog(s, f.node)) return false;
     return true;
   }
@@ -339,7 +339,12 @@
       s.phase = 'place'; s.placer = g.owner; log(s, `${g.name} где-то рядом… Куда он вернётся?`); break;
     }
     if (P.hero === 'holmes' && h.alive && P.clues < MAX_CLUES) P.clues++;
-    if (RULES.seenLap) { for (const q in s.players) if (s.players[q].seenUntil && (s.players[q].seenUntil === s.turn || s.players[s.players[q].seenUntil].out)) { s.players[q].seen = false; s.players[q].seenUntil = null; } }
+    if (RULES.seenLap) for (const q in s.players) {
+      const G = s.players[q]; if (!G.seenUntil) continue;
+      // 'own'/'round': до начала хода ранившего; 'lap': ещё и весь следующий ход ранившего
+      if (G.seenPassed || s.players[G.seenUntil].out || (G.seenUntil === s.turn && RULES.seenLap !== 'lap')) { G.seen = false; G.seenUntil = null; G.seenPassed = false; }
+      else if (G.seenUntil === s.turn) G.seenPassed = true;
+    }
     else if (P.hero === 'griffin') P.seen = false;
     if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
     P.rage = false;
@@ -415,7 +420,7 @@
       const G = s.players[f.owner];
       G.seen = true; if (s.turn !== f.owner) G.hurt = true;
       // раненый виден целый круг: пока ход не вернётся к тому, в чей ход его ранили
-      if (RULES.seenLap) G.seenUntil = s.turn;
+      if (RULES.seenLap) { G.seenUntil = s.turn; G.seenPassed = false; }
     }
     if (f.form === 'jekyll' && s.combat && s.combat.def === f.id) s.players[f.owner].rage = true;
     if (f.hp === 0) {
