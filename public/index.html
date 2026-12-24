@@ -283,6 +283,9 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .zlabel{font:800 25px "Alegreya SC",serif}
 .node-hit{fill:transparent}
 .reach-ring{fill:none;stroke:#ffe48a;stroke-width:7;stroke-dasharray:14 9;animation:spin 6s linear infinite,pulse 1.1s ease-in-out infinite}
+.reach-ring.risk{stroke:#ff6b5a}
+.cordon{pointer-events:none}
+.cordon .tape-t{font:800 17px "Alegreya SC",serif;letter-spacing:.14em;fill:#1a1206}
 .reach-hit{fill:#ffe48a;fill-opacity:.12;cursor:pointer}
 @keyframes spin{to{stroke-dashoffset:-230}}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
@@ -563,6 +566,8 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .card.c-griffin{--hc:#2b7c8a}.card.c-jekyll{--hc:#6c7a1c}
 .pmeta .chip.state{font:800 11.5px "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px}
 .chip.state.inv{background:#123c44;color:#bff4ff;box-shadow:inset 0 0 0 1px #6fd6e8}
+.chip.state.cord{background:#4a1612;color:#ffd2c8;box-shadow:inset 0 0 0 1px #e0705c}
+.chip.state.sus{background:#3a3410;color:#ffeea0;box-shadow:inset 0 0 0 1px #d8c050}
 .chip.state.seen{background:#3c2a12;color:#ffe2b0;box-shadow:inset 0 0 0 1px #c9a04f}
 .chip.state.hyde{background:#3d4410;color:#f0ff9c;box-shadow:inset 0 0 0 1px #c9d86a}
 .chip.state.jek{background:#2a2016;color:#f6dc8e;box-shadow:inset 0 0 0 1px #8a5f1c}
@@ -809,6 +814,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
       <ul>
         <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение. Когда игроков больше двух, павший герой уходит с поля вместе с помощниками, а побеждает последний уцелевший (в режиме «2 на 2» — команда, у которой остался герой).</li>
         <li><b>Кто ходит первым.</b> На двоих и втроём первый игрок выбирается жребием, а втроём каждый, кто ходит раньше, начинает дальше от гущи событий: кому дальше идти, тот раньше выходит. Вчетвером (каждый сам за себя) у каждого героя своё место: первым ходит Холмс — сыщик всегда начеку, за ним крадётся невидимка Гриффин, потом Дракула, и последним Джекил, пока доктор решается выпить эликсир. Каждый герой выходит из своего угла поля.</li>
+        <li><b>Оцепление (3–4 игрока, каждый сам за себя).</b> Пока все прячутся, полиция ждёт. Но со следующего круга после первого удара по чужому бойцу она в начале каждого круга оцепляет один район — там, где стоит подозреваемый: герой, дольше всех ни на кого не нападавший. Улицы Лондона и сад особняка оцепляют, комнаты особняка запирают. Герой, закончивший ход в оцеплении и ни на кого не напавший в этом круге, теряет 2 здоровья: в драку полиция не лезет, а слоняющихся без дела хватает. Последний район не закрывают никогда. Клетка на стыке с открытым районом свободна.</li>
         <li><b>Втроём Джекил не играет.</b> В схватке на троих доктор Джекил с его Хайдом заметно сильнее остальных героев, поэтому в партии на троих играют Холмс, Дракула и Гриффин. На двоих и на четверых Джекил в игре.</li>
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
@@ -884,6 +890,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 {
 const E = window.Engine;
 let B = E.BOARDS.london;
+let ZLAB = {}; // где на поле таблички районов: [x, y, ширина]
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPE = { atk: 'Атака', def: 'Защита', uni: 'Атака или защита', trick: 'Приём' };
@@ -1049,6 +1056,8 @@ function buildStatic() {
     <radialGradient id="enamel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
     <radialGradient id="fogg"><stop offset="0" stop-color="#eef2f5" stop-opacity=".7"/><stop offset=".55" stop-color="#e2e8ee" stop-opacity=".35"/><stop offset="1" stop-color="#e2e8ee" stop-opacity="0"/></radialGradient>
     <radialGradient id="duskg"><stop offset="0" stop-color="#06040c" stop-opacity=".78"/><stop offset=".55" stop-color="#0a0714" stop-opacity=".45"/><stop offset="1" stop-color="#0a0714" stop-opacity="0"/></radialGradient>
+    <pattern id="cordh" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#2a0a08" fill-opacity=".45"/><rect width="6" height="16" fill="#e0705c" fill-opacity=".35"/></pattern>
+    <pattern id="tape" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="#f2c94c"/><rect width="13" height="28" fill="#1a1206"/></pattern>
     <radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>
   <image href="${B.image}" width="${B.w}" height="${B.h}" preserveAspectRatio="none"/>
@@ -1074,7 +1083,7 @@ function buildStatic() {
       sc -= Math.hypot(dx, dy) * .1;
       if (sc > bs) { bs = sc; best = [x, y]; }
     }
-    placed.push([best[0], best[1], w]);
+    placed.push([best[0], best[1], w]); ZLAB[z] = [best[0], best[1], w];
     const X = (best[0] - w / 2).toFixed(0), Y = (best[1] - 22).toFixed(0);
     h += `<g filter="url(#soft)"><rect x="${X}" y="${Y}" width="${w.toFixed(0)}" height="38" rx="4" fill="#160f12" stroke="url(#brassl)" stroke-width="4"/><rect x="${+X + 5}" y="${+Y + 5}" width="${(w - 10).toFixed(0)}" height="28" rx="2" fill="none" stroke="${zd.color}" stroke-width="1.5" stroke-opacity=".8"/></g>
       <text x="${best[0].toFixed(0)}" y="${(best[1] + 5).toFixed(0)}" text-anchor="middle" class="zlabel" fill="${zd.color}">${zd.name}</text>`;
@@ -1594,6 +1603,9 @@ function renderPlates() {
     let state = '';
     if (h === 'griffin' && hf.alive) state = hf.away ? '<span class="chip state inv" title="Исчез с поля и вернётся в начале своего хода">исчез</span>' : E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен: его видно, пока ход не вернётся к ранившему — до этого по нему стреляют, бьют приёмами, а бонусы невидимости не действуют">на виду</span>';
     if (hf.form && hf.alive) state = hf.form === 'hyde' ? '<span class="chip state hyde">Хайд</span>' : '<span class="chip state jek">Джекил</span>';
+    if (hf.alive && !hf.away && E.cordoned(S, hf.node)) state += `<span class="chip state cord" title="${esc(E.cordonIdle(S, p) ? 'Стоит в оцеплении: если до конца хода ни на кого не нападёт, потеряет ' + E.RULES.cordonDmg + ' здоровья' : 'Стоит в оцеплении, но в этом круге уже нападал — полиция его не трогает')}">оцепление</span>`;
+    const sus = E.cordonSuspect(S);
+    if (sus && sus.owner === p && !S.winner) state += '<span class="chip state sus" title="Полиция ищет того, кто дольше всех ни на кого не нападал: в начале круга оцепят район, где он стоит">подозреваемый</span>';
     const team = S.mode === 'teams' ? `<span class="tteam" style="--tcol:${TCOL[S.team[p]]}">команда ${S.team[p] === 'A' ? 1 : 2}</span>` : '';
     return `<div class="plate frame${S.turn === p && !S.winner ? ' active' : ''}${P.out ? ' out' : ''}" style="--pc:${PCOL[h]}">
       <div class="cameo">${pt(pid(hf), '')}</div>
@@ -1619,7 +1631,21 @@ function renderBoard(v) {
     for (const n of B.nodes.filter(n => n.zones.includes(z)))
       h += `<g style="animation-delay:-${(n.id % 5) * 1.3}s" class="fogc"><circle cx="${n.x}" cy="${n.y}" r="${dusk ? 90 : 110}" fill="url(#${g})"/><circle cx="${n.x + 60}" cy="${n.y - 30}" r="${dusk ? 64 : 80}" fill="url(#${g})"/><circle cx="${n.x - 56}" cy="${n.y + 26}" r="${dusk ? 56 : 70}" fill="url(#${g})"/></g>`;
   }
-  for (const id of reach) { const n = B.nodes[id]; h += `<circle class="reach-ring" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit" data-n="${id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
+  // оцепление: заштрихованные клетки с полосатым ограждением и лента на табличке района
+  const cz = E.cordonedZones(S);
+  if (cz.length) {
+    h += '<g class="cordon">';
+    for (const n of B.nodes) if (E.cordoned(S, n.id)) h += `<circle cx="${n.x}" cy="${n.y}" r="${NR + 16}" fill="url(#cordh)"/><circle cx="${n.x}" cy="${n.y}" r="${NR + 16}" fill="none" stroke="url(#tape)" stroke-width="9"/>`;
+    for (const z of cz) {
+      const L = ZLAB[z]; if (!L) continue;
+      const word = S.board === 'manor' && !['yard', 'maze', 'conserv'].includes(z) ? 'ЗАПЕРТО' : 'ОЦЕПЛЕНО', tw = Math.max(L[2] + 30, 190);
+      const ty = L[1] + 36 > B.h - 30 ? L[1] - 42 : L[1] + 36;
+      h += `<g transform="translate(${L[0].toFixed(0)} ${ty.toFixed(0)}) rotate(-4)" filter="url(#soft)"><rect x="${(-tw / 2).toFixed(0)}" y="-14" width="${tw.toFixed(0)}" height="28" fill="url(#tape)"/><rect x="-68" y="-12" width="136" height="24" fill="#f2c94c"/><text class="tape-t" y="6" text-anchor="middle">${word}</text></g>`;
+    }
+    h += '</g>';
+  }
+  const riskOf = id => ui.sel && S.fighters[ui.sel] && S.fighters[ui.sel].hero && E.cordonRisk(S, v, id);
+  for (const id of reach) { const n = B.nodes[id]; h += `<circle class="reach-ring${riskOf(id) ? ' risk' : ''}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit" data-n="${id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
   $('dyn').innerHTML = h;
   renderTokens(v, targets, moving);
 }
@@ -1715,7 +1741,7 @@ $('stage').addEventListener('mousemove', e => {
     const n = B.nodes[+nd.dataset.n];
     const ls = B.links.filter(l => l.a === n.id || l.b === n.id).map(l => `${l.name}${l.heroOnly ? ' (только для героев)' : ''}. `).join('');
     const w = fogw(n.id);
-    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
+    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${E.cordoned(S, n.id) ? `Оцеплено полицией: герой, закончивший здесь ход и ни на кого не напавший в этом круге, теряет ${E.RULES.cordonDmg} здоровья. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
   }
   const tip = $('tip');
   if (!html) { tip.classList.add('hide'); return; }
@@ -1791,7 +1817,8 @@ function renderSide(v) {
       setHint('Приём', 'Выберите карту приёма', 'Приёмы горят золотом в руке. Каждый стоит 1 фонарь.', 'go', 'trick');
       opts += `<button data-a="cancel">${ic('i-back')} Отменить</button>`;
     } else {
-      const next = st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? 'Подойдите к врагу: нажмите «Идти».' : 'Энергия кончилась — закончите ход.';
+      const mh = E.heroOf(S, v), risk = mh && mh.alive && !mh.away && E.cordonRisk(S, v, mh.node);
+      const next = risk ? `${mh.name} в оцеплении: если закончить ход, ни на кого не напав, — минус ${E.RULES.cordonDmg} здоровья. Атакуйте или уйдите.` : st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? 'Подойдите к врагу: нажмите «Идти».' : 'Энергия кончилась — закончите ход.';
       setHint(`Энергия: ${S.energy} из 3`, 'Что делаем?', next, 'go');
     }
     const idle = !ui.act && !ui.card;

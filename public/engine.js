@@ -434,7 +434,11 @@
   function damage(s, f, n, why) {
     if (!f.alive || n <= 0) return;
     if (cordonOn(s) && f.owner !== s.turn && isFoe(s, s.turn, f.owner)) {
-      if (s.cordonAt == null) s.cordonAt = s.round + RULES.cordonDelay;
+      if (s.cordonAt == null) {
+        s.cordonAt = s.round + RULES.cordonDelay;
+        const t = 'Пролилась первая кровь. Со следующего круга полиция начнёт оцеплять районы — там, где прячется тот, кто дольше всех ни на кого не нападал.';
+        log(s, t); ev(s, 'cordon', t, seatsOf(s).filter(q => !s.players[q].out));
+      }
       (s.lastHit || (s.lastHit = {}))[s.turn] = s.round;
     }
     f.hp = Math.max(0, f.hp - n);
@@ -475,6 +479,21 @@
   // оцепление (3–4 игрока, каждый сам за себя): после первой крови Скотленд-Ярд каждый круг закрывает район —
   // там, где прячется самый далёкий от схватки герой, — и сгоняет всех к месту боя; последний район не закрывают
   const cordonOn = s => RULES.cordon && seatsOf(s).length > 2 && s.mode !== 'teams';
+  // под улицей и садом — «оцепить», комнаты особняка полиция запирает
+  const OUTDOOR = { yard: 1, maze: 1, conserv: 1 };
+  const cordonVerb = (s, z) => (s.board !== 'manor' ? 'оцепила район' : OUTDOOR[z] ? 'оцепила' : 'заперла комнату');
+  // кого полиция ищет сейчас: герой, дольше всех ни на кого не нападавший (при равенстве — дальше всех от остальных)
+  function cordonSuspect(s) {
+    if (!cordonOn(s) || s.cordonAt == null) return null;
+    const B = bd(s), closed = s.cordon || [];
+    if (Object.keys(B.zones).filter(z => !closed.includes(z)).length <= RULES.cordonLeave) return null;
+    const hs = seatsOf(s).filter(q => !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive && !h.away);
+    if (hs.length < 2) return null;
+    const iso = h => hs.reduce((a, o) => a + (o === h ? 0 : B.D[h.node][o.node]), 0);
+    const last = h => (s.lastHit && s.lastHit[h.owner]) || 0;
+    const rs = RULES.cordonBy === 'idle' ? h => -last(h) * 100 + iso(h) : iso;
+    return hs.reduce((a, h) => (rs(h) > rs(a) ? h : a));
+  }
   function cordonStep(s) {
     const B = bd(s), closed = s.cordon || (s.cordon = []);
     const open = Object.keys(B.zones).filter(z => !closed.includes(z));
@@ -490,7 +509,9 @@
     const sc = z => zd(z, run) - RULES.cordonSpare * Math.min(...hs.filter(h => h !== run).map(h => zd(z, h)));
     const z = open.sort((a, b) => sc(a) - sc(b))[0];
     closed.push(z);
-    log(s, `Скотленд-Ярд оцепил район: ${B.zones[z].name}. Кто закончит там ход, потеряет ${RULES.cordonDmg} здоровья.`);
+    const txt = `Полиция ${cordonVerb(s, z)} «${B.zones[z].name}». Кто закончит там ход, ни на кого не напав в этом круге, потеряет ${RULES.cordonDmg} здоровья.`;
+    log(s, txt);
+    ev(s, 'cordon', txt, seatsOf(s).filter(q => !s.players[q].out), { zone: z, suspect: run.owner });
   }
   function cordonedZones(s) { return cordonOn(s) ? s.cordon || [] : []; }
   // оцепление грозит игроку p в этой клетке: урон есть и p давно ни на кого не нападал
@@ -935,7 +956,7 @@
   }
 
   const api = {
-    BOARD, BOARDS, RULES, cordoned, cordonedZones, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
+    BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
