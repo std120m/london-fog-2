@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 0, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half' };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 2, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 0, stripHeal: 1, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: true };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -284,7 +284,10 @@
   }
   // Гриффин невидим?
   function invisible(s, f) {
-    if (!f || f.id !== 'griffin' || !f.alive || f.away || s.players[f.owner].seen || revealFog(s, f.node)) return false;
+    const G = f && s.players[f.owner];
+    // в свой ход раненый другим Гриффин снова невидим; для соперников он на виду, пока ход не вернётся к ранившему
+    const seen = G && G.seen && !(RULES.seenLap && s.turn === f.owner && G.seenUntil && G.seenUntil !== f.owner);
+    if (!f || f.id !== 'griffin' || !f.alive || f.away || seen || revealFog(s, f.node)) return false;
     return true;
   }
   // линия видимости для стрельбы: в доме — только в пределах одной комнаты, на улице — свободно
@@ -336,7 +339,8 @@
       s.phase = 'place'; s.placer = g.owner; log(s, `${g.name} где-то рядом… Куда он вернётся?`); break;
     }
     if (P.hero === 'holmes' && h.alive && P.clues < MAX_CLUES) P.clues++;
-    if (P.hero === 'griffin') P.seen = false;
+    if (RULES.seenLap) { for (const q in s.players) if (s.players[q].seenUntil && (s.players[q].seenUntil === s.turn || s.players[s.players[q].seenUntil].out)) { s.players[q].seen = false; s.players[q].seenUntil = null; } }
+    else if (P.hero === 'griffin') P.seen = false;
     if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
     P.rage = false;
   }
@@ -407,7 +411,12 @@
     f.hp = Math.max(0, f.hp - n);
     log(s, `${f.name} получает ${n} урона${why ? ' (' + why + ')' : ''}. Здоровье: ${f.hp}.`);
     if (why && !s.quietDmg) ev(s, 'dmg', `${f.name} получает ${n} урона: ${why}. Здоровье: ${f.hp}.`, [f.owner]);
-    if (f.id === 'griffin') { s.players[f.owner].seen = true; if (s.turn !== f.owner) s.players[f.owner].hurt = true; }
+    if (f.id === 'griffin') {
+      const G = s.players[f.owner];
+      G.seen = true; if (s.turn !== f.owner) G.hurt = true;
+      // раненый виден целый круг: пока ход не вернётся к тому, в чей ход его ранили
+      if (RULES.seenLap) G.seenUntil = s.turn;
+    }
     if (f.form === 'jekyll' && s.combat && s.combat.def === f.id) s.players[f.owner].rage = true;
     if (f.hp === 0) {
       f.alive = false;
@@ -859,7 +868,7 @@
   const api = {
     BOARD, BOARDS, RULES, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
-    heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd,
+    heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
