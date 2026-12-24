@@ -59,7 +59,7 @@
     // 0–3 — старты 1.0; 4–8 — для 3–4 игроков: герои на равных расстояниях друг от друга
     starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0'],
       ['G3', 'G2', 'G1', 'GS2'], ['D1', 'D2', 'D0', 'BR'], ['P3', 'P5', 'P0', 'P1'], ['M3', 'M0', 'M2', 'C0'], ['G0', 'G1', 'G2', 'GS']],
-    seatSlots: { 2: [0, 1], 3: [8, 0, 2], 4: [0, 5, 2, 8] }, teamSlots: [7, 8, 6, 5],
+    seatSlots: { 2: [0, 1], 3: [5, 0, 2], 4: [4, 6, 7, 5] }, teamSlots: [7, 8, 6, 5],
   });
 
   // «Особняк»: картинка img/board-manor.webp (1536×1024). Дом — сверху (в нём сумрак), сад — снизу (там туман).
@@ -108,7 +108,7 @@
     // 0–3 — старты дуэли и запасные; 4–7 — кухня, кабинет, оранжерея, лабиринт: попарно в 6 шагах (для 3–4 игроков)
     starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4'],
       ['K1', 'K0', 'K2', 'W0'], ['S2', 'S1', 'S0', 'B1'], ['C1', 'C0', 'IV', 'Y5'], ['MZ2', 'MZ1', 'MZ4', 'F0']],
-    seatSlots: { 2: [6, 3], 3: [7, 6, 4], 4: [2, 6, 7, 4] }, teamSlots: [6, 4, 7, 5],
+    seatSlots: { 2: [6, 3], 3: [7, 6, 4], 4: [2, 6, 7, 0] }, teamSlots: [6, 4, 7, 5],
   });
 
   const BOARDS = { london: LONDON, manor: MANOR };
@@ -196,7 +196,7 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, heroCorners: false };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: false };
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -427,7 +427,10 @@
 
   function damage(s, f, n, why) {
     if (!f.alive || n <= 0) return;
-    if (s.cordonAt == null && cordonOn(s) && f.owner !== s.turn && isFoe(s, s.turn, f.owner)) s.cordonAt = s.round + RULES.cordonDelay;
+    if (cordonOn(s) && f.owner !== s.turn && isFoe(s, s.turn, f.owner)) {
+      if (s.cordonAt == null) s.cordonAt = s.round + RULES.cordonDelay;
+      (s.lastHit || (s.lastHit = {}))[s.turn] = s.round;
+    }
     f.hp = Math.max(0, f.hp - n);
     log(s, `${f.name} получает ${n} урона${why ? ' (' + why + ')' : ''}. Здоровье: ${f.hp}.`);
     if (why && !s.quietDmg) ev(s, 'dmg', `${f.name} получает ${n} урона: ${why}. Здоровье: ${f.hp}.`, [f.owner]);
@@ -473,7 +476,10 @@
     const hs = seatsOf(s).filter(q => !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive && !h.away);
     if (hs.length < 2) return;
     const iso = h => hs.reduce((a, o) => a + (o === h ? 0 : B.D[h.node][o.node]), 0);
-    const run = hs.reduce((a, h) => (iso(h) > iso(a) ? h : a));
+    // беглец — тот, кто дольше всех никого не атаковал (при равенстве — кто дальше от остальных)
+    const last = h => (s.lastHit && s.lastHit[h.owner]) || 0;
+    const rs = RULES.cordonBy === 'idle' ? h => -last(h) * 100 + iso(h) : iso;
+    const run = hs.reduce((a, h) => (rs(h) > rs(a) ? h : a));
     const zd = (z, h) => Math.min(...B.nodes.filter(n => n.zones.includes(z)).map(n => B.D[n.id][h.node]));
     const sc = z => zd(z, run) - RULES.cordonSpare * Math.min(...hs.filter(h => h !== run).map(h => zd(z, h)));
     const z = open.sort((a, b) => sc(a) - sc(b))[0];
@@ -481,6 +487,9 @@
     log(s, `Скотленд-Ярд оцепил район: ${B.zones[z].name}. Кто закончит там ход, потеряет ${RULES.cordonDmg} здоровья.`);
   }
   function cordonedZones(s) { return cordonOn(s) ? s.cordon || [] : []; }
+  // оцепление грозит игроку p в этой клетке: урон есть и p давно ни на кого не нападал
+  const cordonIdle = (s, p) => !RULES.cordonIdle || ((s.lastHit && s.lastHit[p]) || 0) <= s.round - RULES.cordonIdle;
+  const cordonRisk = (s, p, node) => RULES.cordonDmg > 0 && cordonIdle(s, p) && cordoned(s, node);
   function cordoned(s, node) { const cz = cordonedZones(s); return cz.length > 0 && bd(s).nodes[node].zones.every(z => cz.includes(z)); }
   function heal(s, f, n, why) {
     if (!f || !f.alive) return;
@@ -603,6 +612,7 @@
         need(att && att.owner === p && def && inRange(s, att, def), 'Цель вне досягаемости');
         const c = P.hand.find(x => x.id === a.card); need(c, 'Нет карты');
         const cd = card(c); need((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, att), 'Эта карта не для атаки этим бойцом');
+        if (cordonOn(s) && isFoe(s, p, def.owner)) (s.lastHit || (s.lastHit = {}))[p] = s.round;
         const clues = Math.max(0, Math.min(a.clues | 0, P.clues));
         P.clues -= clues;
         P.hand.splice(P.hand.indexOf(c), 1);
@@ -753,7 +763,8 @@
     if (seatsOf(s).length > 2 && s.mode !== 'teams') {
       const h = heroOf(s, p);
       // оцепление: герой, закончивший ход в оцеплённом районе, получает урон
-      if (h && h.alive && !h.away && cordoned(s, h.node)) {
+      // полиция не лезет в драку: хватает только тех, кто давно ни на кого не нападал
+      if (h && h.alive && !h.away && cordonRisk(s, p, h.node)) {
         damage(s, h, RULES.cordonDmg, 'оцепление');
         if (s.winner) return;
       }
@@ -841,7 +852,7 @@
           const dh = dist(n, eh.node, s);
           let sc = f.ranged ? -Math.abs(dh - 2) * 2 - (dh === 1 ? 2 : 0) : -dh * 2;
           if (!f.ranged) sc -= Math.min(...foes.map(t => dist(n, t.node, s))) * 0.5;
-          if (f.hero && cordoned(s, n)) sc -= 12;
+          if (f.hero && cordonRisk(s, p, n)) sc -= 12;
           if (inFog(s, n) && P.hero === 'dracula') sc += 0.8;
           if (inFog(s, n) && f.ranged) sc += 0.3;
           if (f.id === 'griffin' && revealFog(s, n)) sc -= 0.8;
@@ -908,7 +919,7 @@
     if (pick('money') && P.hand.length <= 4) return pick('money');
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
       // двигаемся, только если кто-то из бойцов не на позиции
-      const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d))) || (mh && mh.alive && cordoned(s, mh.node));
+      const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d))) || (mh && mh.alive && cordonRisk(s, p, mh.node));
       if (anyAway) {
         if (s.movesThisTurn === 0 && pick('nightcall') && dist(mh.node, eh.node, s) > 2) return pick('nightcall');
         return { t: 'move' };
