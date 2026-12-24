@@ -11,7 +11,7 @@
 
 param(
   [string]$Subdomain = '',
-  [int]$Port = 3200
+  [int]$Port = 3300
 )
 
 $ErrorActionPreference = 'Stop'

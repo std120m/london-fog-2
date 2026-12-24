@@ -22,7 +22,7 @@ const os = require('node:os');
 const E = require('./public/engine.js');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DEFAULT_PORT = 3200; // 1.0 работает на 3100 — версии можно запускать одновременно
+const DEFAULT_PORT = 3300; // опыт «колода 30»; основная 2.0 на 3200, 1.0 на 3100 — можно запускать одновременно
 const BODY_LIMIT = 16 * 1024;
 const ROOM_TTL = 12 * 60 * 60 * 1000; // комната живёт 12 часов без ходов
 const MAX_ROOMS = 500;

@@ -1,8 +1,8 @@
 ﻿# Запуск «Лондонского тумана» для игры в домашней сети (компьютер + iPad/телефоны в том же Wi-Fi), без туннеля.
-#   start-lan.cmd              -> порт 3200
+#   start-lan.cmd              -> порт 3300
 #   start-lan.cmd -Port 3300
 #   start-lan.cmd -Check       -> только проверить сеть и брандмауэр, ничего не запускать и не менять
-param([int]$Port = 3200, [switch]$Check, [switch]$NoBrowser)
+param([int]$Port = 3300, [switch]$Check, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
