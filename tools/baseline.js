@@ -11,9 +11,14 @@ for (let g = 0; g < N; g++) {
   const s = E.newGame({ seed: 1000 + g * 7919, A: 'holmes', B: 'dracula' });
   const R = mulberry(77 + g);
   let steps = 0;
-  while (!s.winner && steps < 3000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); steps++; }
+  // после каждого действия сверяем само состояние игры (не текст журнала): кто ходит, фаза, энергия,
+  // здоровье и клетки бойцов, руки, колоды, сброс, улики, туман
+  const snap = () => JSON.stringify([s.turn, s.phase, s.energy, s.round, s.fog,
+    Object.values(s.fighters).map(f => [f.id, f.hp, f.node, f.alive]),
+    Object.entries(s.players).map(([k, P]) => [k, P.hand.map(c => c.k), P.deck.length, P.discard.length, P.clues])]);
+  while (!s.winner && steps < 3000) { const p = E.actor(s); E.apply(s, p, E.bot(s, p, R)); steps++; h.update(snap()); }
   wins[s.winner]++; rounds += s.round;
-  h.update(s.winner + '|' + s.round + '|' + steps + '|' + s.log.join('\n') + '\n');
+  h.update(s.winner + '|' + s.round + '|' + steps + '\n');
 }
 const out = { games: N, holmes: wins.A, dracula: wins.B, avgRounds: +(rounds / N).toFixed(3), hash: h.digest('hex') };
 const file = path.join(__dirname, 'baseline-1.0.json');
