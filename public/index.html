@@ -161,6 +161,13 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 #stage::after{content:"";position:absolute;inset:-1.2%;border:1.4em solid transparent;border-image:var(--frame) 32 / 1.4em stretch;pointer-events:none;transform:translateZ(1px)}
 #tokens{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;font-size:var(--fu,9px)}
 #cam{position:absolute;right:14px;bottom:12px;z-index:3;font-size:14px;min-height:40px;padding:8px 16px}
+#zoombar{position:absolute;right:14px;bottom:62px;z-index:3;display:flex;gap:6px}
+#zoombar button::before,#zoombar button::after{display:none}
+#zoombar button{min-height:40px;min-width:44px;padding:0;font:800 22px/1 "Alegreya Sans",sans-serif}
+#boardwrap.zoomed{display:block;overflow:auto;cursor:grab}
+#boardwrap.zoomed.drag{cursor:grabbing}
+#boardwrap.zoomed #stage{margin:24px auto 90px}
+.zdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:4px;vertical-align:.05em;box-shadow:0 0 0 1px #0008}
 #side{grid-area:side;min-height:0;overflow:auto;padding:12px;display:grid;gap:12px;align-content:start;background:var(--grain),linear-gradient(180deg,#24160f,#150d0a);border-left:2px solid #6b4710;box-shadow:inset 2px 0 0 #c9a04f33;scrollbar-color:#8a5f1c #1a110e}
 #hand-zone{grid-area:hand;position:relative;padding:10px 16px 8px;background:var(--grain),repeating-linear-gradient(90deg,#3a2216 0 3px,#341e13 3px 7px,#3d2418 7px 9px),linear-gradient(#3a2216,#231409);border-top:3px solid #b8862e;box-shadow:inset 0 3px 0 #6b4710,inset 0 10px 18px #000a}
 @media(max-width:980px){#game{grid-template-columns:1fr;grid-template-areas:"top" "board" "side" "hand";height:auto}#boardwrap{aspect-ratio:1.45}#side{border-left:0}#hand-zone{position:sticky;bottom:0;z-index:5}}
@@ -276,7 +283,9 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .puck .body i{position:absolute;inset:0;border-radius:50%;transform:translateZ(calc(var(--k) * .26em));background:var(--c)}
 .puck .top{position:absolute;inset:0;border-radius:50%;transform:translateZ(2.4em);overflow:hidden;box-shadow:0 0 0 .1em #0008}
 .puck .top svg{display:block;width:100%;height:100%}
-.puck .hp{position:absolute;left:84%;top:12%;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font:800 1.5em/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000;background:radial-gradient(circle at 35% 30%,#ff7a86,#9a1020 60%,#4a0810);box-shadow:0 0 0 .14em #f2c76b,0 0 0 .24em #3a1206,0 .3em .5em #000a;transform:translate(-50%,-50%) translateZ(calc(var(--lift) * 1.5 + 3.6em)) rotateX(calc(var(--tilt) * -1));transition:transform .35s var(--ease-bounce)}
+.puck .cell{position:absolute;inset:-16%;border-radius:50%;box-shadow:0 0 0 .14em #1a0f06,inset 0 0 0 .14em #1a0f06,0 0 .9em .1em #000a;opacity:.95;pointer-events:none}
+.puck .cell::after{content:"";position:absolute;inset:18%;border-radius:50%;background:#120c08}
+.puck .hp{position:absolute;left:50%;top:2%;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font:800 1.5em/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000;background:radial-gradient(circle at 35% 30%,#ff7a86,#9a1020 60%,#4a0810);box-shadow:0 0 0 .14em #f2c76b,0 0 0 .24em #3a1206,0 .3em .5em #000a;transform:translate(-50%,-50%) translateZ(calc(var(--lift) * 1.5 + 4.2em)) rotateX(calc(var(--tilt) * -1));transition:transform .35s var(--ease-bounce)}
 .puck .hp.pop b{display:block;animation:countPop .5s var(--ease-bounce) both}
 .puck.sel{--lift:1.4em}
 .puck.sel .body{animation:hover 1.3s ease-in-out infinite}
@@ -808,6 +817,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
       <svg id="board" viewBox="0 0 1536 1024" role="img" aria-label="Карта Лондона с клетками"></svg>
       <div id="tokens"></div>
     </div>
+    <div id="zoombar"><button id="zoom-out" aria-label="Уменьшить поле">−</button><button id="zoom-in" aria-label="Увеличить поле">+</button></div>
     <button id="cam"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eye"/></svg> <span id="cam-t">Вид сверху</span></button>
   </div>
   <aside id="side">
@@ -1064,13 +1074,51 @@ function applyTilt() {
   if ($('m-cam-t')) $('m-cam-t').textContent = $('cam-t').textContent;
   fit();
 }
+// Поле вписываем с учётом перспективы объёмного вида: ближний край увеличивается и опускается,
+// поэтому ширину подбираем двоичным поиском так, чтобы весь стол помещался в окне.
+let zoom = 1;
+try { zoom = Math.min(2.4, Math.max(1, +localStorage.getItem('lt-zoom') || 1)); } catch (e) {}
+function fitsAt(W, cw, ch) {
+  const H = W / 1.5, m = 1.06, t = (tilted ? TILT : 0) * Math.PI / 180, P = 1700;
+  const ox = cw / 2, oy = ch * .25, cy = ch / 2;
+  for (const y of [-H / 2 * m, H / 2 * m]) for (const x of [-W / 2 * m, W / 2 * m]) {
+    const z = y * Math.sin(t), k = P / (P - z);
+    const X = ox + x * k, Y = oy + (cy + y * Math.cos(t) - oy) * k;
+    if (X < 6 || X > cw - 6 || Y < 6 || Y > ch - 6) return false;
+  }
+  return true;
+}
 function fit() {
   const w = $('boardwrap'), st = $('stage');
-  const cw = w.clientWidth - 24, ch = w.clientHeight - 24;
-  const k = (tilted ? Math.cos(TILT * Math.PI / 180) : 1) / 1.5 + (tilted ? .045 : .03);
-  const W = Math.max(240, Math.min(cw * (tilted ? .92 : 1), ch / k));
+  const cw = w.clientWidth, ch = w.clientHeight;
+  let lo = 240, hi = Math.max(240, cw);
+  for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (fitsAt(mid, cw, ch)) lo = mid; else hi = mid; }
+  const W = lo * zoom;
+  w.classList.toggle('zoomed', zoom > 1.01);
   st.style.width = W + 'px';
   st.style.setProperty('--fu', (W / 100) + 'px');
+  $('zoom-out').disabled = zoom <= 1.01; $('zoom-in').disabled = zoom >= 2.39;
+}
+function setZoom(z) {
+  const w = $('boardwrap'), cx = (w.scrollLeft + w.clientWidth / 2) / Math.max(1, w.scrollWidth), cy = (w.scrollTop + w.clientHeight / 2) / Math.max(1, w.scrollHeight);
+  zoom = Math.min(2.4, Math.max(1, Math.round(z * 10) / 10));
+  try { localStorage.setItem('lt-zoom', zoom); } catch (e) {}
+  fit();
+  w.scrollLeft = cx * w.scrollWidth - w.clientWidth / 2; w.scrollTop = cy * w.scrollHeight - w.clientHeight / 2;
+}
+$('zoom-in').addEventListener('click', () => setZoom(zoom + .3));
+$('zoom-out').addEventListener('click', () => setZoom(zoom - .3));
+// увеличенное поле таскаем мышью за пустое место (на телефоне и iPad — обычной прокруткой пальцем)
+{
+  let drag = null;
+  $('boardwrap').addEventListener('pointerdown', e => {
+    if (zoom <= 1.01 || e.pointerType !== 'mouse' || e.target.closest('.puck,.node-hit,.reach-hit,button,[data-n]')) return;
+    drag = { x: e.clientX, y: e.clientY, l: $('boardwrap').scrollLeft, t: $('boardwrap').scrollTop };
+    $('boardwrap').classList.add('drag');
+  });
+  addEventListener('pointermove', e => { if (drag) { $('boardwrap').scrollLeft = drag.l - (e.clientX - drag.x); $('boardwrap').scrollTop = drag.t - (e.clientY - drag.y); } });
+  addEventListener('pointerup', () => { drag = null; $('boardwrap').classList.remove('drag'); });
+  $('boardwrap').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? .2 : -.2)); }, { passive: false });
 }
 const ro = new ResizeObserver(fit);
 ro.observe($('boardwrap'));
@@ -1434,7 +1482,7 @@ function renderPlates() {
       <div class="cameo">${pt(pid(hf), '')}</div>
       <div><div class="pname">${esc(E.HEROES[h].name)}${you ? `<small class="${(mode === 'net' ? p === me : humans.includes(p) && mode === 'bot') ? 'me' : ''}">${you}</small>` : ''}</div>
         <div class="pmeta">${team}<span class="chip" title="Карт в руке">${ic('i-cards')}${P.hand.length}</span><span class="chip" title="Карт в колоде">${ic('i-deck')}${P.deck.length}</span>${clues ? `<span class="chip clues">${clues}</span>` : ''}${state}</div></div>
-        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${E.inFog(S, f.node) && f.alive ? `<span class="fog">в ${fogw(f.node) === 'сумрак' ? 'сумраке' : 'тумане'}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
+        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog"><i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i>${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}${E.inFog(S, f.node) ? `, в ${fogw(f.node) === 'сумрак' ? 'сумраке' : 'тумане'}` : ''}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
@@ -1475,7 +1523,7 @@ function renderTokens(v, targets, moving) {
       el.id = 'st-' + f.id; el.className = 'puck'; el.dataset.f = f.id; el.dataset.node = f.node; el.dataset.por = pid(f);
       el.style.setProperty('--d', (f.hero ? PD.hero : f.id === 'watson' ? PD.watson : PD.bride) + '%');
       el.style.setProperty('--rim', TEAM[team].rim);
-      el.innerHTML = `<span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(team, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, team, pid(f))}</span></span><span class="hp"><b></b></span>`;
+      el.innerHTML = `<span class="cell"></span><span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(team, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, team, pid(f))}</span></span><span class="hp"><b></b></span>`;
       lay.appendChild(el);
     } else if (+el.dataset.node !== f.node) {
       el.dataset.node = f.node;
@@ -1492,6 +1540,11 @@ function renderTokens(v, targets, moving) {
     el.classList.toggle('away', !!f.away);
     el.style.left = (n.x / B.w * 100) + '%';
     el.style.top = (n.y / B.h * 100) + '%';
+    // цветное кольцо района под фишкой: видно, на какой клетке и в какой зоне стоит боец
+    const zc = n.zones.map(z => B.zones[z].color);
+    const ring = zc.length > 1 ? `conic-gradient(${zc.map((c, i) => `${c} ${i * 100 / zc.length}% ${(i + 1) * 100 / zc.length}%`).join(',')})` : zc[0];
+    if (el.dataset.ring !== ring) { el.dataset.ring = ring; el.querySelector('.cell').style.background = ring; }
+    el.title = `${f.name} — ${n.zones.map(z => B.zones[z].name).join(' + ')}`;
     const b = el.querySelector('.hp b');
     if (b.textContent !== String(f.hp)) { b.textContent = f.hp; if (prevHp) { const p = el.querySelector('.hp'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } }
     el.setAttribute('aria-label', `${f.name}, здоровье ${f.hp} из ${f.max}${E.invisible(S, f) ? ', невидим' : ''}`);
