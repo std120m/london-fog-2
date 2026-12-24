@@ -344,6 +344,23 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 #reveal .vsrow{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;perspective:1000px}
 #reveal .score{font:800 40px "Alegreya SC",serif;color:#fff3c4;text-shadow:0 3px 0 #000,0 0 20px #ffb84a;animation:pop .5s 1.1s both}
 @keyframes pop{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
+#reveal .flip{width:184px;height:300px}
+#reveal .flip .face .card{width:100%;min-height:0;height:100%}
+#reveal .calc{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font:600 15px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6;animation:pop .4s 1.2s both}
+#reveal .calc div{background:#0006;border:1px solid #6a5226;border-radius:10px;padding:6px 10px;max-width:260px}
+#reveal .calc b{color:#fff3c4}
+#reveal .cut{font:600 14px "Alegreya Sans",sans-serif;color:#ffcf8a}
+#events{position:fixed;inset:0;background:radial-gradient(ellipse,#0008,#000c);display:grid;place-items:center;z-index:29;padding:16px}
+#events .box{display:grid;gap:12px;justify-items:center;max-width:560px;padding:16px 20px;text-align:start}
+#events:not(.hide) .box{animation:modalIn .35s var(--ease-bounce) both}
+#ev-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:60vh;overflow:auto;width:100%}
+#ev-list li{background:#0005;border:1px solid #6a5226;border-radius:10px;padding:8px 12px;font:600 15.5px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6}
+#ev-list li.me{border-color:#e0574f;box-shadow:0 0 0 1px #e0574f55}
+#ev-list li b{color:#fff3c4}
+#ev-list li .sub{display:block;font-weight:500;font-size:14px;color:#d8c9a4;margin-top:3px}
+#fightbox .fight{align-items:stretch}
+#fightbox .fcalc{font:500 13.5px/1.4 "Alegreya Sans",sans-serif;color:#d8c9a4}#fightbox .fcalc b{color:#fff3c4}#fightbox .fcalc small,#reveal .calc small{opacity:.8}
+#fightbox .fight>.card{min-height:0}
 #reveal .res{font:800 22px "Alegreya SC",serif;animation:pop .4s 1.5s both}
 .flip{width:136px;height:214px;transform-style:preserve-3d;animation:flip .8s var(--d,0s) cubic-bezier(.3,.7,.3,1) both;position:relative}
 .flip .face{position:absolute;inset:0;backface-visibility:hidden}
@@ -810,6 +827,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 
 <div id="tip" class="hide parch"></div>
 <div id="banner" class="hide"></div>
+<div id="events" class="hide"><div class="box frame"><h3 class="big">Что произошло</h3><ul id="ev-list"></ul><button class="main" id="ev-ok">Понятно</button></div></div>
 <div id="reveal" class="hide"><div class="box frame"><h3 class="big" id="rv-title"></h3><div class="vsrow" id="rv-cards"></div><div class="res" id="rv-res"></div><button class="main" id="rv-ok">Дальше</button></div></div>
 <div id="over" class="hide"><div class="box frame"><div class="cameo" id="over-face"></div><h2 id="over-t"></h2><p id="over-p" class="note"></p><button class="main" id="over-menu">В меню</button></div></div>
 <div id="toast" class="hide parch" role="status"></div>
@@ -1075,7 +1093,8 @@ $('rules-ok').addEventListener('click', () => $('rules-pop').classList.add('hide
 $('rules-pop').addEventListener('click', e => { if (e.target.id === 'rules-pop') $('rules-pop').classList.add('hide'); });
 $('m-cam').addEventListener('click', () => { closeMenu(); $('cam').click(); });
 $('over-menu').addEventListener('click', toMenu);
-$('rv-ok').addEventListener('click', () => { $('reveal').classList.add('hide'); schedule(); });
+$('rv-ok').addEventListener('click', () => { clearTimeout(revealT); $('reveal').classList.add('hide'); maybeEvents(); schedule(); });
+$('ev-ok').addEventListener('click', () => { $('events').classList.add('hide'); maybeEvents(); schedule(); });
 $('reveal').addEventListener('click', e => { if (e.target.id === 'reveal') { $('reveal').classList.add('hide'); schedule(); } });
 $('pass-ok').addEventListener('click', () => { $('pass').classList.add('hide'); if (passFor) lastView = passFor; passFor = null; render(); });
 
@@ -1118,7 +1137,7 @@ function startLocal() {
 function openGame() {
   ui = { sel: null, card: null, clues: 0, act: null };
   useBoard(S.board);
-  seenFight = S.lastCombat ? S.lastCombat.id : null; lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set(); outShown = false; passFor = null;
+  seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = S.evN || 0; lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set(); outShown = false; passFor = null;
   lastView = humans[0] || me;
   $('tokens').innerHTML = '';
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
@@ -1153,6 +1172,7 @@ function schedule() {
   const p = E.actor(S);
   if (mode === 'net') { if (!net.srv && net.seats && net.seats[p] === 'bot' && net.seats.A === cid && seatsFull()) botTimer = setTimeout(() => { const a = E.bot(S, p); if (a) netAct(p, a, true); }, S.phase === 'defend' ? 900 : 800); return; }
   if (!isBot(p)) return;
+  if (!AUTO && (evShown() || (!$('reveal').classList.contains('hide') && $('rv-ok').textContent === 'Понятно'))) return; // ждём, пока игрок прочтёт
   const wait = AUTO ? 30 : !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : humans.some(h => !S.players[h].out) ? 800 : 350);
   botTimer = setTimeout(() => {
     const a = E.bot(S, p);
@@ -1269,7 +1289,7 @@ function onRoom(state, seats, created) {
   const first = !S;
   const phaseChanged = !S || S.phase !== fresh.phase || S.turn !== fresh.turn;
   S = fresh;
-  if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
+  if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = S.evN || 0; $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
   if (phaseChanged) resetUi();
   render(); schedule();
 }
@@ -1352,7 +1372,7 @@ function render() {
     if (!ui.sel || !left.includes(ui.sel)) ui.sel = left[0] || null;
   }
   renderTop(); renderPlates(); renderBoard(v); renderSide(v); renderHand(v);
-  maybeReveal(); maybeBanner(); maybeOut();
+  maybeReveal(); maybeEvents(); maybeBanner(); maybeOut();
   if (S.winner) {
     const W = S.winners || [S.winner];
     const P = S.players[W[0]];
@@ -1614,7 +1634,7 @@ function renderSide(v) {
   }
   $('opts').innerHTML = opts; $('acts').innerHTML = acts;
   const lc = S.lastCombat;
-  $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div><div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
+  $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div>${lc.aParts ? `<div class="fcalc">Атака: ${calcText(lc.aParts)}<br>Защита: ${calcText(lc.dParts)}${lc.cut ? '<br>' + esc(lc.cut) : ''}<br>Урон: <b>${lc.dmg}</b></div>` : ''}<div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
   $('log').innerHTML = S.log.map(t => `<div>${esc(t)}</div>`).join('');
   $('loglast').innerHTML = S.log.slice(-2).map(t => `<div>${esc(t)}</div>`).join('');
 }
@@ -1789,16 +1809,46 @@ $('hand').addEventListener('mouseleave', () => { $('tip').classList.add('hide');
 // ---------- эффекты ----------
 let revealT, bannerT;
 function flipCard(inner, d) { return `<div class="flip" style="--d:${d}s"><div class="face">${inner}</div><div class="face bk">${cardBack('')}</div></div>`; }
+// мои места: кого из бойцов «касается» событие (за этим экраном играют люди humans, онлайн — моё место)
+function mySeats() { return mode === 'net' ? (S && net.seats ? S.order.filter(p => net.seats[p] === cid) : []) : humans; }
+const calcText = parts => parts.length ? parts.map((p, i) => `${i ? '+ ' : ''}${p[0]} <small>${esc(p[1])}</small>`).join(' ') + ` = <b>${parts.reduce((x, p) => x + p[0], 0)}</b>` : '<b>0</b> (без защиты)';
 function maybeReveal() {
   const lc = S.lastCombat;
   if (!lc || lc.id === seenFight) return;
   seenFight = lc.id;
+  const mine = !AUTO && [S.fighters[lc.att], S.fighters[lc.target]].some(f => f && mySeats().includes(f.owner));
   $('rv-title').textContent = `${fname(lc.att)} атакует: ${fname(lc.target)}`;
-  $('rv-cards').innerHTML = flipCard(cardHtml(lc.atk, 'mini'), .15) + `<span class="score">${lc.av} : ${lc.dv}</span>` + flipCard(lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты'), .45);
-  $('rv-res').textContent = (lc.dmg ? `${fname(lc.target)} получает ${lc.dmg} урона` : 'Удар отражён!') + (lc.defInv ? ' · бил наугад по невидимке' : '');
+  $('rv-cards').innerHTML = flipCard(cardHtml(lc.atk), .15) + `<span class="score">${lc.av} : ${lc.dv}</span>` + flipCard(lc.def ? cardHtml(lc.def) : cardBack('Без защиты'), .45);
+  const calc = lc.aParts ? `<div class="calc"><div>Атака: ${calcText(lc.aParts)}</div><div>Защита: ${calcText(lc.dParts)}</div></div>` + (lc.cut ? `<div class="cut">${esc(lc.cut)}</div>` : '') : '';
+  $('rv-cards').insertAdjacentHTML('afterend', '');
+  document.querySelectorAll('#reveal .calc, #reveal .cut').forEach(e => e.remove());
+  $('rv-cards').insertAdjacentHTML('afterend', calc);
+  $('rv-res').textContent = (lc.dmg ? `${fname(lc.target)} получает ${lc.dmg} урона` : 'Удар отражён!') + (lc.dmg && lc.aParts ? ` (${lc.av} − ${lc.dv}${lc.cut ? ', с поправкой' : ''})` : '');
   $('rv-res').style.color = lc.dmg ? 'var(--bad)' : 'var(--ok)';
+  $('rv-ok').textContent = mine ? 'Понятно' : 'Дальше';
   $('reveal').classList.remove('hide');
-  clearTimeout(revealT); revealT = setTimeout(() => $('reveal').classList.add('hide'), 3600);
+  clearTimeout(revealT);
+  // бой касается меня — ждём подтверждения; чужой бой закрывается сам
+  if (!mine) revealT = setTimeout(() => { $('reveal').classList.add('hide'); maybeEvents(); schedule(); }, 4500);
+}
+// ---------- важные события: всплывашка с подтверждением ----------
+let seenEv = 0;
+function evShown() { return !$('events').classList.contains('hide'); }
+function maybeEvents() {
+  if (!S || AUTO || !S.events) return;
+  const fresh = S.events.filter(e => e.n > seenEv);
+  if (!fresh.length || !$('reveal').classList.contains('hide') || evShown() || passFor) return;
+  seenEv = S.evN;
+  const me = mySeats();
+  // показываем то, что касается меня, и чужие приёмы / выбывания — чтобы не лезть в журнал
+  const show = fresh.filter(e => e.who.some(p => me.includes(p)) || ((e.kind === 'trick' || e.kind === 'vanish' || e.kind === 'out' || e.kind === 'appear') && !me.includes(e.by)));
+  if (!show.length) return;
+  $('ev-list').innerHTML = show.map(e => {
+    const cd = e.card ? E.CARDS[e.card] : null;
+    const sub = [cd && cd.text, ...(e.res || [])].filter(Boolean).map(t => `<span class="sub">${esc(t)}</span>`).join('');
+    return `<li class="${e.who.some(p => me.includes(p)) && e.kind !== 'appear' ? 'me' : ''}"><b>${esc(e.text)}</b>${sub}</li>`;
+  }).join('');
+  $('events').classList.remove('hide');
 }
 function maybeBanner() {
   const a = S.winner ? null : E.actor(S);
