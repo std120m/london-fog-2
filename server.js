@@ -64,20 +64,20 @@ function readJson(req) {
   });
 }
 
-function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, created: room.created }); }
+function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, created: room.created, lobby: room.lobby || null }); }
 function broadcast(room) {
   const data = `data: ${payload(room)}\n\n`;
   for (const res of room.clients) res.write(data);
   botTurn(room);
 }
-const seatOf = (room, cid) => room.state.order.find(p => room.seats[p] === cid) || null;
-const full = room => room.state.order.every(p => room.seats[p]);
+const seatOf = (room, cid) => room.order.find(p => room.seats[p] === cid) || null;
+const full = room => room.order.every(p => room.seats[p]);
 
 // ходы ботов: сервер играет за места 'bot', когда все люди в сборе
 function botTurn(room) {
   clearTimeout(room.timer);
   const s = room.state;
-  if (s.winner || !full(room)) return;
+  if (!s || s.winner || !full(room)) return;
   const p = E.actor(s);
   if (room.seats[p] !== 'bot') return;
   room.timer = setTimeout(() => {
@@ -116,21 +116,37 @@ async function api(req, res, url) {
     const cfg = b.cfg && typeof b.cfg === 'object' ? b.cfg : {};
     sweep();
     if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Сервер переполнен, попробуйте позже');
-    let state;
-    try {
-      const heroes = Array.isArray(cfg.heroes) ? cfg.heroes.map(String).slice(0, 4) : ['holmes', 'dracula'];
-      state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: E.BOARDS[cfg.board] ? cfg.board : 'london', heroes, mode: cfg.mode === 'teams' ? 'teams' : 'ffa' });
-    } catch (e) { return fail(res, 400, e.message || 'Неверные настройки партии'); }
+    const board = E.BOARDS[cfg.board] ? cfg.board : 'london', gmode = cfg.mode === 'teams' ? 'teams' : 'ffa';
     const bots = Array.isArray(cfg.bots) ? cfg.bots : [];
+    let state = null, lobby = null, order;
+    if (cfg.lobby) {
+      // лобби: каждый выбирает героя сам; создатель задаёт поле, число мест, режим, своего героя и героев ботов
+      const n = Math.min(4, Math.max(2, cfg.n | 0 || 2));
+      if (gmode === 'teams' && n !== 4) return fail(res, 400, 'Режим «2 на 2» — только для четверых');
+      order = E.SEATS.slice(0, n);
+      const want = Array.isArray(cfg.heroes) ? cfg.heroes : [];
+      const picks = {};
+      for (const [i, p] of order.entries()) {
+        const h = (p === 'A' || bots.includes(p)) && E.HERO_IDS.includes(want[i]) ? want[i] : null;
+        picks[p] = h && !Object.values(picks).includes(h) ? h : null;
+      }
+      lobby = { board, mode: gmode, picks };
+    } else {
+      try {
+        const heroes = Array.isArray(cfg.heroes) ? cfg.heroes.map(String).slice(0, 4) : ['holmes', 'dracula'];
+        state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board, heroes, mode: gmode });
+      } catch (e) { return fail(res, 400, e.message || 'Неверные настройки партии'); }
+      order = state.order;
+    }
     const seats = {};
-    for (const p of state.order) seats[p] = p !== 'A' && bots.includes(p) ? 'bot' : null;
+    for (const p of order) seats[p] = p !== 'A' && bots.includes(p) ? 'bot' : null;
     seats.A = b.cid;
-    if (state.order.every(p => seats[p])) return fail(res, 400, 'Нужно хотя бы одно место для друга');
+    if (order.every(p => seats[p])) return fail(res, 400, 'Нужно хотя бы одно место для друга');
     const code = newCode();
     const now = Date.now();
-    const room = { code, state, seats, created: now, touched: now, clients: new Set(), timer: null };
+    const room = { code, state, lobby, order, seats, created: now, touched: now, clients: new Set(), timer: null };
     rooms.set(code, room);
-    console.log(`  [${code}] комната создана: ${state.board}, ${state.order.length} места`);
+    console.log(`  [${code}] комната создана: ${board}, ${order.length} места${lobby ? ', лобби' : ''}`);
     return send(res, 200, { code, seat: 'A' });
   }
 
@@ -147,11 +163,11 @@ async function api(req, res, url) {
     // другая вкладка того же браузера: вернуть его прежнее место, если за него сейчас никто не подключён
     if (!seat && Array.isArray(b.alts)) for (const alt of b.alts.slice(0, 4)) {
       const s2 = validCid(alt) && seatOf(room, alt);
-      if (s2 && ![...room.clients].some(r => r.cid === alt) && (b.resume || !room.state.order.some(p => !room.seats[p]))) return send(res, 200, { code, seat: s2, cid: alt });
+      if (s2 && ![...room.clients].some(r => r.cid === alt) && (b.resume || !room.order.some(p => !room.seats[p]))) return send(res, 200, { code, seat: s2, cid: alt });
     }
     if (!seat && b.resume) return fail(res, 409, 'Ваше место в этой комнате занято другой вкладкой');
     if (!seat) {
-      seat = room.state.order.find(p => !room.seats[p]) || null;
+      seat = room.order.find(p => !room.seats[p]) || null;
       if (!seat) return fail(res, 409, 'В комнате нет свободных мест');
       room.seats[seat] = b.cid;
       room.touched = Date.now();
@@ -172,11 +188,48 @@ async function api(req, res, url) {
     return;
   }
 
+  // лобби: выбрать героя (себе; создатель — ещё и ботам)
+  if (parts[3] === 'pick' && req.method === 'POST') {
+    const b = await readJson(req);
+    const me = seatOf(room, b.cid);
+    if (!me) return fail(res, 403, 'Вы не игрок этой комнаты');
+    if (!room.lobby) return fail(res, 409, 'Партия уже началась');
+    const seat = b.seat && b.seat !== me ? (me === 'A' && room.seats[b.seat] === 'bot' ? b.seat : null) : me;
+    if (!seat) return fail(res, 403, 'Выбирать героя можно только себе (создатель — ещё и ботам)');
+    const h = b.hero === null ? null : String(b.hero);
+    if (h !== null && !E.HERO_IDS.includes(h)) return fail(res, 400, 'Неизвестный герой');
+    if (h && Object.entries(room.lobby.picks).some(([p, x]) => p !== seat && x === h)) return fail(res, 409, 'Этого героя уже выбрали');
+    room.lobby.picks[seat] = h;
+    room.touched = Date.now();
+    broadcast(room);
+    return send(res, 200, { ok: true });
+  }
+
+  // лобби: создатель начинает партию, когда все на местах и выбрали героев (ботам — свободные герои)
+  if (parts[3] === 'start' && req.method === 'POST') {
+    const b = await readJson(req);
+    if (seatOf(room, b.cid) !== 'A') return fail(res, 403, 'Начать партию может только создатель комнаты');
+    if (!room.lobby) return fail(res, 409, 'Партия уже началась');
+    if (!full(room)) return fail(res, 409, 'Ещё не все игроки в комнате');
+    const picks = Object.assign({}, room.lobby.picks);
+    const wait = room.order.filter(p => room.seats[p] !== 'bot' && !picks[p]);
+    if (wait.length) return fail(res, 409, 'Ещё не все выбрали героя');
+    for (const p of room.order) if (!picks[p]) { const free = E.HERO_IDS.filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
+    try { room.state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: room.lobby.board, heroes: room.order.map(p => picks[p]), mode: room.lobby.mode }); }
+    catch (e) { return fail(res, 400, e.message || 'Не удалось начать партию'); }
+    room.lobby = null;
+    room.touched = Date.now();
+    console.log(`  [${code}] партия началась`);
+    broadcast(room);
+    return send(res, 200, { ok: true });
+  }
+
   // сделать ход
   if (parts[3] === 'action' && req.method === 'POST') {
     const b = await readJson(req);
     const seat = seatOf(room, b.cid);
     if (!seat) return fail(res, 403, 'Вы не игрок этой комнаты');
+    if (!room.state) return fail(res, 409, 'Партия ещё не началась');
     if (!full(room)) return fail(res, 409, 'Ждём остальных игроков');
     if (!b.action || typeof b.action !== 'object' || typeof b.action.t !== 'string') return fail(res, 400, 'Нет действия');
     const next = structuredClone(room.state);

@@ -17,12 +17,12 @@ function watch(code, cid) {
       let i; while ((i = buf.indexOf('\n\n')) >= 0) {
         const line = buf.slice(0, i).split('\n').find(l => l.startsWith('data: ')); buf = buf.slice(i + 2);
         if (!line) continue;
-        const d = JSON.parse(line.slice(6)); w.S = d.state; w.seats = d.seats;
+        const d = JSON.parse(line.slice(6)); w.S = d.state; w.seats = d.seats; w.lobby = d.lobby;
         w.waiters = w.waiters.filter(f => !f());
       }
     }
   }).catch(() => {});
-  w.until = (cond, ms = 20000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('таймаут')), ms); const f = () => { if (w.S && cond(w.S)) { clearTimeout(t); res(w.S); return true; } return false; }; if (!f()) w.waiters.push(f); });
+  w.until = (cond, ms = 20000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('таймаут')), ms); const f = () => { if ((w.S || w.lobby) && cond(w.S)) { clearTimeout(t); res(w.S); return true; } return false; }; if (!f()) w.waiters.push(f); });
   w.close = () => w.ctrl.abort();
   return w;
 }
@@ -89,6 +89,28 @@ async function fullGame(cfg, label) {
     // по ссылке при свободном месте C — новое место C
     const [s4, j4] = await post('rooms/' + c.code + '/join', { cid: 'tabE5', alts: ['tabA1'] });
     check(s4 === 200 && j4.seat === 'C', 'по ссылке при свободном месте — новое место');
+  }
+  console.log('Лобби: каждый выбирает героя');
+  {
+    const [s0, c] = await post('rooms', { cid: 'lobA1', cfg: { lobby: true, n: 3, board: 'manor', heroes: ['griffin', 'holmes', 'dracula'], bots: ['C'] } });
+    check(s0 === 200, 'лобби создано');
+    const w = watch(c.code, 'lobA1'); await w.until(() => true).catch(() => {});
+    await new Promise(r => setTimeout(r, 200));
+    check(w.S === null && w.seats && w.seats.C === 'bot', 'в лобби нет партии, место C — бот');
+    check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 409, 'начать без игрока нельзя');
+    await post('rooms/' + c.code + '/join', { cid: 'lobB2' });
+    check((await post('rooms/' + c.code + '/action', { cid: 'lobB2', action: { t: 'end' } }))[0] === 409, 'ходить в лобби нельзя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'griffin' }))[0] === 409, 'занятого героя выбрать нельзя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes', seat: 'C' }))[0] === 403, 'игрок не выбирает за бота');
+    check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 409, 'начать, пока не все выбрали, нельзя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'jekyll' }))[0] === 200, 'игрок выбрал свободного героя');
+    check((await post('rooms/' + c.code + '/start', { cid: 'lobB2' }))[0] === 403, 'начать может только создатель');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobA1', hero: 'jekyll', seat: 'C' }))[0] === 409, 'создатель не даёт боту занятого героя');
+    check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 200, 'создатель начал партию');
+    const S = await w.until(S => !!S);
+    check(S.players.A.hero === 'griffin' && S.players.B.hero === 'jekyll' && S.players.C.hero === 'dracula' && S.board === 'manor', 'герои и поле как в лобби');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes' }))[0] === 409, 'после начала героя не сменить');
+    w.close();
   }
   console.log('Полные партии через сервер');
   await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');

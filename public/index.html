@@ -71,7 +71,21 @@ button.icon{padding:8px;min-width:44px;background:radial-gradient(circle at 35% 
 input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-radius:7px;border:1px solid #b8862e;background:var(--noise),#120b08;color:var(--brass-hi);text-transform:uppercase;letter-spacing:.14em;width:8em;box-shadow:inset 0 2px 6px #000c}
 
 /* ---------- меню ---------- */
-#menu{min-height:100%;position:relative;display:grid;place-items:center;padding:28px 16px;isolation:isolate}
+#menu,#lobby{min-height:100%;position:relative;display:grid;place-items:center;padding:28px 16px;isolation:isolate}
+#lobby::before{content:"";position:fixed;inset:0;z-index:-2;background:url(img/backdrop.webp) 70% bottom/cover}
+#lobby::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 45% 35%,#0d0e1288,#0d0e12dd 75%)}
+#lobby.hide{display:none}
+.lobby{width:min(900px,100%);display:grid;gap:14px;padding:18px 20px;background:#160e0bdd}
+.lobby h2{margin:0;font:800 28px "Alegreya SC",serif;color:var(--brass-hi);text-align:center}
+.lobby .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lb-inv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.lb-inv .note{word-break:break-all}
+#lb-seats{display:grid;gap:10px}
+#lb-why{text-align:center;color:#ffcf8a;min-height:1.2em}
+.seat .who{font:700 15px "Alegreya Sans",sans-serif;color:var(--dim);min-width:110px;text-align:center}
+.seat .who.me{color:var(--brass-hi)}
+.seat .picked{display:flex;gap:10px;align-items:center;font:700 16px "Alegreya SC",serif}
+.seat .picked svg{width:44px;height:44px}
 #menu::before{content:"";position:fixed;inset:0;z-index:-2;background:url(img/backdrop.webp) 70% bottom/cover}
 #menu::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 45% 35%,#0d0e1288,#0d0e12dd 75%)}
 .menu-box{width:min(1100px,100%);display:grid;gap:22px}
@@ -812,6 +826,16 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
   </div>
 </section>
 
+<section id="lobby" class="hide">
+  <div class="lobby frame parch-dark">
+    <h2 id="lb-title">Комната</h2>
+    <p class="note" id="lb-sub"></p>
+    <div id="lb-seats"></div>
+    <div class="lb-inv"><button id="lb-copy">Скопировать приглашение</button><span class="note" id="lb-link"></span></div>
+    <p class="note" id="lb-why"></p>
+    <div class="row"><button class="main" id="lb-start">Начать партию</button><button id="lb-leave">Выйти</button></div>
+  </div>
+</section>
 <section id="game" class="hide">
   <div id="top">
     <h1 class="logo"><svg viewBox="20 22 186 150" aria-hidden="true"><use href="#sil-holmes"/></svg><span>Лондонский туман</span></h1>
@@ -973,7 +997,7 @@ function renderSetup() {
   $('local-p').textContent = ppl > 1 ? `${ppl} человека за одним устройством ходят по очереди${ppl < setup.n ? ', остальные места — боты' : ''}.` : setup.n > 2 ? 'Вы против ботов: каждый сам за себя или в команде.' : 'Быстрая партия на 15–20 минут, чтобы освоиться.';
   $('go-local').textContent = ppl > 1 ? 'Играть за одним экраном' : 'Играть';
   const friends = setup.n - 1 - setup.ctl.slice(1, setup.n).filter(c => c === 'bot').length;
-  $('net-p').textContent = friends ? `Создайте комнату и отправьте ссылку ${friends > 1 ? friends + ' друзьям' : 'другу'}. Места с ботом займут боты. Или введите код друга.` : 'Отметьте «Человек» у мест для друзей, создайте комнату и отправьте ссылку. Или введите код друга.';
+  $('net-p').textContent = friends ? `Создайте комнату и отправьте ссылку ${friends > 1 ? friends + ' друзьям' : 'другу'}. Друзья сами выберут героев в комнате, места с ботом займут боты. Или введите код друга.` : 'Отметьте «Человек» у мест для друзей, создайте комнату и отправьте ссылку. Или введите код друга.';
 }
 $('s-board').addEventListener('click', e => { const b = e.target.closest('.bcard'); if (!b) return; setup.board = b.dataset.b; saveSetup(); renderSetup(); });
 $('s-count').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setup.n = +b.dataset.n; saveSetup(); renderSetup(); });
@@ -1176,7 +1200,7 @@ function toMenu() {
   if (net.unsub) { net.unsub(); net.unsub = null; }
   const left = mode === 'net' ? { net: net.code } : mode ? 'local' : null;
   mode = null; S = null; net.code = null; passFor = null; clearTimeout(idleT); $('idle').classList.add('hide');
-  for (const id of ['over', 'reveal', 'game', 'pass']) $(id).classList.add('hide');
+  for (const id of ['over', 'reveal', 'game', 'pass', 'lobby', 'events']) $(id).classList.add('hide'); net.lobby = null;
   $('menu').classList.remove('hide');
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
   save(left);
@@ -1264,7 +1288,7 @@ function roomCfg() { return { board: setup.board, heroes: setup.heroes.slice(0, 
 const seatsFull = () => !!(S && net.seats && S.order.every(p => net.seats[p]));
 
 async function createRoom() {
-  const cfg = roomCfg();
+  const cfg = Object.assign(roomCfg(), { lobby: true, n: setup.n });
   if (cfg.bots.length === setup.n - 1) return toast('Все места, кроме вашего, заняты ботами. Отметьте «Человек» у мест для друзей.');
   if (net.srv) {
     try { const d = await api('rooms', { cid, cfg }); me = d.seat; holdCid(d.code, cid); return listen(d.code); }
@@ -1272,10 +1296,10 @@ async function createRoom() {
   }
   if (!net.db) return toast('Онлайн недоступен: запустите игру через start-public.cmd.');
   const code = newCode();
-  let st; try { st = newState(); } catch (e) { return toast(e.message); }
-  const seats = {}; for (const p of st.order) seats[p] = cfg.bots.includes(p) ? 'bot' : null;
+  const order = E.SEATS.slice(0, setup.n), seats = {}, picks = {};
+  for (const [i, p] of order.entries()) { seats[p] = cfg.bots.includes(p) ? 'bot' : null; picks[p] = p === 'A' || cfg.bots.includes(p) ? cfg.heroes[i] : null; }
   seats.A = cid; me = 'A'; holdCid(code, cid);
-  try { await net.db.doc('games/' + code).set({ state: st, seats, created: Date.now() }); }
+  try { await net.db.doc('games/' + code).set({ state: null, lobby: { board: cfg.board, mode: cfg.mode, picks }, seats, created: Date.now() }); }
   catch (e) { return toast(e.code === 'invalid_argument' ? 'Нет прав на запись. Владелец страницы должен дать вам доступ «Редактор» или «Участник».' : 'Не удалось создать комнату: ' + (e.message || e.code)); }
   listen(code);
 }
@@ -1294,7 +1318,7 @@ async function joinRoom(code, quiet) {
   try { snap = await net.db.doc('games/' + code).get(); } catch (e) { return toast('Не удалось открыть комнату.'); }
   if (!snap.exists) return toast('Комната ' + code + ' не найдена.');
   const d = snap.data();
-  const order = (d.state && d.state.order) || ['A', 'B'];
+  const order = (d.state && d.state.order) || (d.seats ? E.SEATS.filter(p => p in d.seats) : ['A', 'B']);
   const seats = Object.assign({}, ...order.map(p => ({ [p]: null })), d.seats);
   let mine = order.find(p => seats[p] === cid) || null;
   // свои прежние места: при тихом возврате — сразу, при входе по коду — если свободных мест нет
@@ -1319,11 +1343,11 @@ function listen(code) {
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
   fit();
   $('turn-t').textContent = 'Подключение к комнате…';
-  const t = setTimeout(() => { if (!S) toast('Комната пока не отвечает — проверьте соединение.'); }, 10000);
+  const t = setTimeout(() => { if (!S && !net.lobby) toast('Комната пока не отвечает — проверьте соединение.'); }, 10000);
   if (net.srv) {
     const es = new EventSource('api/rooms/' + code + '/events?cid=' + encodeURIComponent(cid));
     let lost = null;
-    es.onmessage = ev => { clearTimeout(t); clearTimeout(lost); lost = null; let d; try { d = JSON.parse(ev.data); } catch (e) { return; } onRoom(d.state, d.seats, d.created); };
+    es.onmessage = ev => { clearTimeout(t); clearTimeout(lost); lost = null; let d; try { d = JSON.parse(ev.data); } catch (e) { return; } onRoom(d.state, d.seats, d.created, d.lobby); };
     es.onerror = () => { if (!lost) lost = setTimeout(() => toast('Связь с сервером потеряна, переподключаюсь…'), 4000); };
     net.unsub = () => { clearTimeout(lost); es.close(); };
     save();
@@ -1333,15 +1357,19 @@ function listen(code) {
     if (!snap.exists) return;
     clearTimeout(t);
     const d = snap.data();
-    if (S && d.state.seq < S.seq && snap.metadata.fromCache) return;
-    onRoom(d.state, d.seats, d.created);
+    if (S && d.state && d.state.seq < S.seq && snap.metadata.fromCache) return;
+    onRoom(d.state, d.seats, d.created, d.lobby);
   }, e => { clearTimeout(t); toast('Связь с комнатой потеряна.'); });
   save();
 }
 
-function onRoom(state, seats, created) {
+function onRoom(state, seats, created, lobby) {
   net.seats = seats || {};
   if (created) net.created = created;
+  net.lobby = !state && lobby ? lobby : null;
+  if (net.lobby) { $('game').classList.add('hide'); $('lobby').classList.remove('hide'); return renderLobby(); }
+  if (!state) return;
+  if (!$('lobby').classList.contains('hide')) { $('lobby').classList.add('hide'); $('game').classList.remove('hide'); fit(); }
   const fresh = JSON.parse(JSON.stringify(state));
   const first = !S;
   const phaseChanged = !S || S.phase !== fresh.phase || S.turn !== fresh.turn;
@@ -1351,6 +1379,65 @@ function onRoom(state, seats, created) {
   render(); schedule();
 }
 // игра открыта как localhost — в приглашение ставим адрес компьютера в домашней сети, иначе с iPad не открыть
+// ---------- лобби онлайн-комнаты: каждый выбирает героя сам, создатель начинает партию ----------
+function lobbyOrder() { return E.SEATS.filter(p => p in net.seats); }
+function lobbyWhy() {
+  const L = net.lobby, order = lobbyOrder();
+  const empty = order.filter(p => !net.seats[p]).length;
+  if (empty) return empty > 1 ? `Ждём ещё ${empty} игроков: отправьте им приглашение.` : 'Ждём ещё одного игрока: отправьте ему приглашение.';
+  const wait = order.filter(p => net.seats[p] !== 'bot' && !L.picks[p]);
+  if (wait.length) return `${wait.map(p => SEATN[p]).join(', ')} ещё выбира${wait.length > 1 ? 'ют' : 'ет'} героя.`;
+  return '';
+}
+function renderLobby() {
+  const L = net.lobby, order = lobbyOrder(), mine = order.find(p => net.seats[p] === cid), host = mine === 'A';
+  $('lb-title').textContent = `Комната ${net.code}`;
+  $('lb-sub').textContent = `${L.board === 'manor' ? 'Особняк' : 'Туманный Лондон'} · ${order.length} игрока · ${L.mode === 'teams' ? '2 на 2' : 'каждый сам за себя'}. Выберите героя — каждый герой только у одного игрока.`;
+  $('lb-seats').innerHTML = order.map((p, i) => {
+    const bot = net.seats[p] === 'bot', me = p === mine, edit = me || (host && bot), pick = L.picks[p];
+    const who = me ? 'Вы' : bot ? 'Бот' : net.seats[p] ? 'Игрок' : 'ждём игрока…';
+    const tm = L.mode === 'teams' ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
+    const body = edit ? `<div class="hchips">${E.HERO_IDS.map(id => {
+      const taken = order.some(q => q !== p && L.picks[q] === id);
+      return `<button class="hchip" style="--hc:${PCOL[id]}" data-lseat="${p}" data-h="${id}" aria-pressed="${id === pick}" ${taken ? 'disabled title="Этого героя уже выбрали"' : `title="${esc(E.HEROES[id].name)}"`}>${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
+    }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'герой выберется сам' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
+    return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(HDESC[pick])}</span>` : ''}</div>`;
+  }).join('');
+  $('lb-link').textContent = inviteLink();
+  $('lb-copy').classList.toggle('hide', !net.srv);
+  const why = lobbyWhy();
+  $('lb-why').textContent = why || (host ? 'Все готовы — можно начинать.' : 'Все готовы. Ждём, когда создатель комнаты начнёт партию.');
+  $('lb-start').classList.toggle('hide', !host);
+  $('lb-start').disabled = !!why;
+}
+async function lobbyPick(seat, hero) {
+  const mine = lobbyOrder().find(p => net.seats[p] === cid);
+  if (net.srv) { try { await api('rooms/' + net.code + '/pick', { cid, hero, seat: seat === mine ? undefined : seat }); } catch (e) { toast(e.message); } return; }
+  try {
+    const snap = await net.db.doc('games/' + net.code).get(); const d = snap.data();
+    if (!d.lobby) return;
+    if (hero && Object.entries(d.lobby.picks).some(([p, x]) => p !== seat && x === hero)) return toast('Этого героя уже выбрали');
+    d.lobby.picks[seat] = hero;
+    await net.db.doc('games/' + net.code).update({ lobby: d.lobby });
+  } catch (e) { toast('Не удалось выбрать героя: ' + (e.message || e.code)); }
+}
+async function lobbyStart() {
+  if (net.srv) { try { await api('rooms/' + net.code + '/start', { cid }); } catch (e) { toast(e.message); } return; }
+  try {
+    const snap = await net.db.doc('games/' + net.code).get(); const d = snap.data();
+    if (!d.lobby) return;
+    const order = E.SEATS.filter(p => p in d.seats), picks = Object.assign({}, d.lobby.picks);
+    if (order.some(p => !d.seats[p])) return toast('Ещё не все игроки в комнате');
+    if (order.some(p => d.seats[p] !== 'bot' && !picks[p])) return toast('Ещё не все выбрали героя');
+    for (const p of order) if (!picks[p]) { const free = E.HERO_IDS.filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
+    const st = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: d.lobby.board, heroes: order.map(p => picks[p]), mode: d.lobby.mode });
+    await net.db.doc('games/' + net.code).update({ state: st, lobby: null });
+  } catch (e) { toast('Не удалось начать: ' + (e.message || e.code)); }
+}
+$('lb-seats').addEventListener('click', e => { const b = e.target.closest('.hchip'); if (!b || b.disabled) return; const L = net.lobby; if (!L) return; lobbyPick(b.dataset.lseat, L.picks[b.dataset.lseat] === b.dataset.h ? null : b.dataset.h); });
+$('lb-start').addEventListener('click', lobbyStart);
+$('lb-leave').addEventListener('click', toMenu);
+$('lb-copy').addEventListener('click', () => { const l = inviteLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Ссылка скопирована — отправьте её друзьям.'), () => toast(l)); });
 function inviteLink() { return (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && net.lan ? net.lan.replace(/\/$/, '') + location.pathname : location.origin + location.pathname) + '?room=' + net.code; }
 
 async function netAct(p, a, asBot) {
