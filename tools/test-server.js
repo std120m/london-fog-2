@@ -103,7 +103,7 @@ async function fullGame(cfg, label) {
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'griffin' }))[0] === 409, 'занятого героя выбрать нельзя');
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes', seat: 'C' }))[0] === 403, 'игрок не выбирает за бота');
     check((await post('rooms/' + c.code + '/start', { cid: 'lobA1' }))[0] === 409, 'начать, пока не все выбрали, нельзя');
-    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'jekyll' }))[0] === 400, 'втроём Джекила выбрать нельзя');
+    check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'jekyll' }))[0] === 200, 'втроём Джекила выбрать можно');
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'holmes' }))[0] === 200, 'игрок выбрал свободного героя');
     check((await post('rooms/' + c.code + '/start', { cid: 'lobB2' }))[0] === 403, 'начать может только создатель');
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobA1', hero: 'holmes', seat: 'C' }))[0] === 409, 'создатель не даёт боту занятого героя');
