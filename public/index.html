@@ -368,6 +368,12 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 #ev-list li b{color:#fff3c4}
 #ev-list li .sub{display:block;font-weight:500;font-size:14px;color:#d8c9a4;margin-top:3px}
 #fightbox .fight{align-items:stretch}
+#idle{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:27;display:grid;gap:2px;text-align:center;max-width:min(520px,92vw);padding:10px 18px;border-radius:12px;background:linear-gradient(#3a2416,#1d120b);border:2px solid #f2c76b;box-shadow:0 0 0 3px #0008,0 10px 30px #000c,0 0 24px #ffb84a66;font:600 15px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6;animation:idleIn .5s var(--ease-bounce) both,idlePulse 1.6s 0.5s ease-in-out infinite}
+#idle b{font:800 18px "Alegreya SC",serif;color:#fff3c4}
+@keyframes idleIn{from{opacity:0;transform:translate(-50%,-20px)}}
+@keyframes idlePulse{50%{box-shadow:0 0 0 3px #0008,0 10px 30px #000c,0 0 40px #ffcf5acc}}
+#opts .main.nudge,#acts .main.nudge{animation:idlePulse 1.2s ease-in-out infinite}
+#deckinfo.warn{color:#ff9a8a;font-weight:700}
 #fightbox .fcalc{font:500 13.5px/1.4 "Alegreya Sans",sans-serif;color:#d8c9a4}#fightbox .fcalc b{color:#fff3c4}#fightbox .fcalc small,#reveal .calc small{opacity:.8}
 #fightbox .fight>.card{min-height:0}
 #reveal .res{font:800 22px "Alegreya SC",serif;animation:pop .4s 1.5s both}
@@ -795,9 +801,11 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
         <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
-        <li><b>Человек-невидимка.</b> В начале своего хода Гриффин невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, а в ближнем бою к его защите +1. Раненый, он заметен до своего следующего хода. Карта «Сбросить одежду» (только после атаки и когда у Гриффина меньше половины здоровья): +1 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
+        <li><b>Человек-невидимка.</b> В начале своего хода Гриффин невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, а в ближнем бою к его защите +1. Раненый, он заметен до начала своего следующего хода: в это время, то есть в ходы соперников, по нему можно стрелять и бить приёмами, а защита без +1. В свой ход он снова невидим. Карта «Сбросить одежду» (только после атаки и когда у Гриффина меньше половины здоровья): +1 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
-        <li><b>Колода кончилась</b> — за каждую недобранную карту герой теряет 1 здоровья.</li>
+        <li><b>Сила в бою</b> = число на карте + бонусы: улики Холмса, свойства карты («из тумана +2», «если Гриффин невидим +2»), сила Хайда +2, защита невидимки +1. После каждого боя окно показывает расклад: что из чего сложилось.</li>
+        <li><b>Улики (Холмс).</b> В начале своего хода Холмс получает 1 улику (не больше 3), ещё дают карты «Логический вывод», «Уйти в тень», «Скрипка». В бою улики можно потратить: каждая +1 к карте. Атаковать без карты атаки нельзя, а защищаться можно и одними уликами: тогда защита = число улик.</li>
+        <li><b>Колода кончилась.</b> В конце хода рука добирается до 5 карт (Джекил — до 6). Если колода пуста, каждая недобранная карта — 1 урон герою: сыграли за ход 3 карты — 3 урона. Сброс обратно не замешивается, поэтому к концу долгой партии карты стоит беречь.</li>
         <li><b>Затянувшаяся партия.</b> С 12-го раунда: если рука полная, а за ход не сыграно ни одной карты, самая старая карта уходит в сброс и берётся новая.</li>
       </ul>
     </details>
@@ -837,6 +845,7 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 
 <div id="tip" class="hide parch"></div>
 <div id="banner" class="hide"></div>
+<div id="idle" class="hide" role="status"><b>Ваш ход ждёт</b><span id="idle-t"></span></div>
 <div id="events" class="hide"><div class="box frame"><h3 class="big">Что произошло</h3><ul id="ev-list"></ul><button class="main" id="ev-ok">Понятно</button></div></div>
 <div id="reveal" class="hide"><div class="box frame"><h3 class="big" id="rv-title"></h3><div class="vsrow" id="rv-cards"></div><div class="res" id="rv-res"></div><button class="main" id="rv-ok">Дальше</button></div></div>
 <div id="over" class="hide"><div class="box frame"><div class="cameo" id="over-face"></div><h2 id="over-t"></h2><p id="over-p" class="note"></p><button class="main" id="over-menu">В меню</button></div></div>
@@ -1166,7 +1175,7 @@ function toMenu() {
   clearTimeout(botTimer);
   if (net.unsub) { net.unsub(); net.unsub = null; }
   const left = mode === 'net' ? { net: net.code } : mode ? 'local' : null;
-  mode = null; S = null; net.code = null; passFor = null;
+  mode = null; S = null; net.code = null; passFor = null; clearTimeout(idleT); $('idle').classList.add('hide');
   for (const id of ['over', 'reveal', 'game', 'pass']) $(id).classList.add('hide');
   $('menu').classList.remove('hide');
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
@@ -1421,6 +1430,7 @@ function render() {
   }
   renderTop(); renderPlates(); renderBoard(v); renderSide(v); renderHand(v);
   maybeReveal(); maybeEvents(); maybeBanner(); maybeOut();
+  armIdle();
   if (S.winner) {
     const W = S.winners || [S.winner];
     const P = S.players[W[0]];
@@ -1637,12 +1647,12 @@ function renderSide(v) {
   } else if (S.phase === 'defend') {
     const cb = S.combat, def = S.fighters[cb.def];
     const usable = P.hand.filter(c => ['def', 'uni'].includes(E.CARDS[c.k].type) && E.canUse(E.CARDS[c.k], def));
-    setHint('Защита', `${fname(cb.att)} атакует: ${fname(cb.def)}!`, (cb.defInv ? `${fname(cb.def)} невидим: +${E.RULES.invDef} к защите. ` : '') + (usable.length ? 'Выберите подсвеченную карту в руке и нажмите «Защищаться». Урон = атака соперника − ваша защита.' : 'Подходящих карт защиты нет. Нажмите «Не защищаться».'), 'def');
+    setHint('Защита', `${fname(cb.att)} атакует: ${fname(cb.def)}!`, (cb.defInv ? `${fname(cb.def)} невидим: +${E.RULES.invDef} к защите. ` : '') + (usable.length ? 'Выберите подсвеченную карту в руке и нажмите «Защищаться». Урон = атака соперника − ваша защита.' : 'Подходящих карт защиты нет. Нажмите «Не защищаться».') + (S.players[v].clues ? ' Улики можно добавить к карте или защититься одними уликами: каждая +1.' : ''), 'def');
     const c = ui.card && handCard(v, ui.card);
     const ok = c && usable.some(x => x.id === c.id);
     opts += clueStep(P);
     opts += `<button class="main" data-a="defend" ${ok ? '' : 'disabled'}>${ic('i-shield')} ${ok ? 'Защищаться: ' + esc(E.CARDS[c.k].name) : 'Сначала выберите карту'}</button>`;
-    opts += `<button class="danger" data-a="nodef">Не защищаться</button>`;
+    opts += ui.clues ? `<button class="main" data-a="nodef">${ic('i-glass')} Защититься уликами (+${ui.clues})</button>` : `<button class="danger" data-a="nodef">Не защищаться</button>`;
   } else if (S.phase === 'place') {
     setHint('Возвращение', 'Где появится Гриффин?', 'Нажмите на любую свободную клетку с золотым кольцом. Он вернётся невидимым.', 'go', 'move');
   } else if (S.phase === 'move') {
@@ -1800,7 +1810,9 @@ function renderHand(v) {
   const P = S.players[v];
   const seat = mode === 'net' ? !!(net.seats && net.seats[v] === cid) : humans.includes(v);
   $('hand-title').textContent = mode === 'hot' ? `Карты: ${hname(v)}` : 'Ваши карты';
-  $('deckinfo').textContent = `В колоде ${P.deck.length} · в сбросе ${P.discard.length}`;
+  const lim = E.HEROES[P.hero] && heroForm(v) === 'jekyll' ? 6 : 5, need = Math.max(0, lim - P.hand.length);
+  $('deckinfo').textContent = `В колоде ${P.deck.length} · в сбросе ${P.discard.length}` + (P.deck.length < need ? ` · колода кончается: в конце хода −${need - P.deck.length} здоровья` : P.deck.length <= 3 ? ' · колода почти пуста' : '');
+  $('deckinfo').classList.toggle('warn', P.deck.length <= 3);
   if (!seat || passFor) { $('hand').innerHTML = `<span class="note">${passFor ? 'Карты скрыты до нажатия «Я готов».' : 'Вы наблюдаете за партией.'}</span>`; $('hand-hint').textContent = ''; return; }
   if (P.out) { $('hand').innerHTML = '<span class="note">Ваш герой выбыл. Партия продолжается.</span>'; $('hand-hint').textContent = ''; return; }
   const play = playableCards(v);
@@ -1863,6 +1875,27 @@ $('hand').addEventListener('mouseleave', () => { $('tip').classList.add('hide');
 let revealT, bannerT;
 function flipCard(inner, d) { return `<div class="flip" style="--d:${d}s"><div class="face">${inner}</div><div class="face bk">${cardBack('')}</div></div>`; }
 // мои места: кого из бойцов «касается» событие (за этим экраном играют люди humans, онлайн — моё место)
+function heroForm(p) { const h = Object.values(S.fighters).find(f => f.owner === p && f.hero); return h && h.form; }
+// ---------- напоминалка о бездействии ----------
+let idleT = null;
+function armIdle() {
+  clearTimeout(idleT);
+  $('idle').classList.add('hide');
+  document.querySelectorAll('.nudge').forEach(e => e.classList.remove('nudge'));
+  if (!S || S.winner || AUTO || mode === null) return;
+  const v = viewer();
+  if (!canAct(v) || evShown() || !$('reveal').classList.contains('hide')) return;
+  idleT = setTimeout(() => {
+    if (!S || !canAct(viewer())) return;
+    const tt = $('h-title').textContent.trim();
+    $('idle-t').textContent = `${tt}${/[.!?…]$/.test(tt) ? '' : '.'} ${$('h-text').textContent.trim()}`;
+    $('idle').classList.remove('hide');
+    const b = document.querySelector('#opts .main:not(:disabled)'); if (b) b.classList.add('nudge');
+    idleT = setTimeout(armIdle, 20000); // через 20 с напомним ещё раз
+  }, 30000);
+}
+addEventListener('pointerdown', () => { if (!$('idle').classList.contains('hide') || idleT) armIdle(); }, true);
+addEventListener('keydown', () => armIdle(), true);
 function mySeats() { return mode === 'net' ? (S && net.seats ? S.order.filter(p => net.seats[p] === cid) : []) : humans; }
 const calcText = parts => parts.length ? parts.map((p, i) => `${i ? '+ ' : ''}${p[0]} <small>${esc(p[1])}</small>`).join(' ') + ` = <b>${parts.reduce((x, p) => x + p[0], 0)}</b>` : '<b>0</b> (без защиты)';
 function maybeReveal() {
