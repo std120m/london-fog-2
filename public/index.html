@@ -970,6 +970,15 @@ let mode = null;      // 'bot' (один человек и боты) | 'hot' (н
 let me = 'A';
 let humans = ['A'];   // места людей за этим экраном
 let S = null;
+// журнал партии с людьми в браузере: сид и все ходы; по окончании уходит на сервер (games/), там его проигрывают заново
+let REC = null;
+function recPush(p, a, bot) { if (REC && !REC.sent && REC.actions.length < 20000) REC.actions.push([p, a, bot ? 1 : 0, Date.now() - REC.t0]); }
+function recSend() {
+  if (!REC || REC.sent || !REC.actions.some(x => !x[2])) return;
+  REC.sent = true;
+  const rec = { started: REC.started, setup: REC.setup, seats: REC.seats, actions: REC.actions };
+  try { fetch('api/gamelog', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rec }), keepalive: true }).catch(() => {}); } catch (e) {}
+}
 // ?test — доступ к состоянию для автотестов (ходы всё равно идут через act и правила)
 if (/[?&](test|autoplay)\b/.test(location.search)) window.__lt = { get S() { return S; }, get mode() { return mode; }, get me() { return mode === 'net' ? S && S.order.find(p => net.seats && net.seats[p] === cid) : me; } };
 let ui = { sel: null, card: null, clues: 0, act: null };
@@ -1041,7 +1050,8 @@ $('seats').addEventListener('click', e => {
   saveSetup(); renderSetup();
 });
 renderSetup();
-function newState() { return E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode }); }
+let newOpts = null;
+function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode }; return E.newGame(newOpts); }
 
 // ---------- статичная часть поля ----------
 function segDist(px, py, ax, ay, bx, by) {
@@ -1253,6 +1263,8 @@ function toMenu() {
   clearTimeout(botTimer);
   if (net.unsub) { net.unsub(); net.unsub = null; }
   const left = mode === 'net' ? { net: net.code } : mode ? 'local' : null;
+  if (left === 'local') recSend(); // брошенная партия тоже пригодится: видно, где игроки бросают
+  REC = null;
   mode = null; S = null; net.code = null; passFor = null; clearTimeout(idleT); $('idle').classList.add('hide');
   for (const id of ['over', 'reveal', 'game', 'pass', 'lobby', 'events']) $(id).classList.add('hide'); net.lobby = null;
   $('menu').classList.remove('hide');
@@ -1266,6 +1278,8 @@ function startLocal() {
   me = 'A';
   humans = S.order.filter((p, i) => i === 0 || setup.ctl[i] !== 'bot');
   mode = humans.length > 1 ? 'hot' : 'bot';
+  REC = AUTO ? null : { started: new Date().toISOString(), t0: Date.now(), setup: { seed: newOpts.seed, board: newOpts.board, mode: S.mode, heroes: Object.fromEntries(S.order.map(p => [p, S.players[p].hero])) },
+    seats: Object.fromEntries(S.order.map(p => [p, humans.includes(p) ? 'human' : 'bot'])), actions: [] };
   openGame();
 }
 
@@ -1298,9 +1312,10 @@ function act(a) {
   const p = viewer();
   if (mode === 'net') return netAct(p, a);
   try { E.apply(S, p, a); } catch (e) { return toast(e.message); }
+  recPush(p, a, false);
   afterAct();
 }
-function afterAct() { resetUi(); render(); schedule(); save(); }
+function afterAct() { resetUi(); render(); schedule(); save(); if (S && S.winner) recSend(); }
 function schedule() {
   clearTimeout(botTimer);
   if (!S || S.winner) return;
@@ -1310,9 +1325,10 @@ function schedule() {
   if (!AUTO && (evShown() || (!$('reveal').classList.contains('hide') && $('rv-ok').textContent === 'Понятно'))) return; // ждём, пока игрок прочтёт
   const wait = AUTO ? 30 : !$('reveal').classList.contains('hide') ? 3000 : (S.phase === 'defend' ? 900 : humans.some(h => !S.players[h].out) ? 800 : 350);
   botTimer = setTimeout(() => {
-    const a = E.bot(S, p);
+    let a = E.bot(S, p);
     if (!a) return;
-    try { E.apply(S, p, a); } catch (e) { console.error(e); E.apply(S, p, S.phase === 'defend' ? { t: 'defend', card: null } : S.phase === 'move' ? { t: 'endMove' } : { t: 'end' }); }
+    try { E.apply(S, p, a); } catch (e) { console.error(e); a = S.phase === 'defend' ? { t: 'defend', card: null } : S.phase === 'move' ? { t: 'endMove' } : { t: 'end' }; E.apply(S, p, a); }
+    recPush(p, a, true);
     afterAct();
   }, wait);
 }
@@ -1524,7 +1540,7 @@ async function netAct(p, a, asBot) {
 // (локальная партия или онлайн-комната) и стирает её, лишь когда сама из неё вышла.
 function save(left) {
   try {
-    if (mode === 'bot' || mode === 'hot') localStorage.setItem('lt-local3', JSON.stringify({ mode, me, humans, S }));
+    if (mode === 'bot' || mode === 'hot') localStorage.setItem('lt-local3', JSON.stringify({ mode, me, humans, S, REC }));
     else if (mode === 'net' && net.code) localStorage.setItem('lt-room', net.code);
     if (left === 'local') localStorage.removeItem('lt-local3');
     if (left && left.net && localStorage.getItem('lt-room') === left.net) localStorage.removeItem('lt-room');
@@ -1534,7 +1550,7 @@ function save(left) {
 function resume() {
   try {
     const j = JSON.parse(localStorage.getItem('lt-local3') || 'null');
-    if (j && j.S && !j.S.winner && j.S.order) { mode = j.mode; me = j.me; humans = j.humans || ['A']; S = j.S; openGame(); }
+    if (j && j.S && !j.S.winner && j.S.order) { mode = j.mode; me = j.me; humans = j.humans || ['A']; S = j.S; REC = j.REC || null; openGame(); }
   } catch (e) {}
 }
 
@@ -1945,7 +1961,7 @@ function artStyle(k) {
 // в особняке «туман» карт Дракулы и Холмса — это и туман, и сумрак
 function cardText(cd) {
   let t = cd.text || '';
-  if (S && S.board === 'manor') t = t.replace('в тумане', 'в тумане или сумраке').replace('не в тумане', 'не в тумане и не в сумраке').replace('свободный туман', 'свободный туман или сумрак');
+  if (S && S.board === 'manor') t = t.replace(/(не )?в тумане/, (m, ne) => ne ? 'не в тумане и не в сумраке' : 'в тумане или сумраке').replace('свободный туман', 'свободный туман или сумрак');
   if (cd === E.CARDS.trample) t = `Против помощника: +${E.RULES.trampleBonus} к атаке.`;
   return t;
 }

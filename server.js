@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const E = require('./public/engine.js');
+const G = require('./gamelog.js');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DEFAULT_PORT = 3200; // 1.0 работает на 3100 — версии можно запускать одновременно
@@ -55,10 +56,10 @@ function send(res, status, obj) {
 }
 const fail = (res, status, msg) => send(res, status, { error: msg });
 
-function readJson(req) {
+function readJson(req, limit = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > BODY_LIMIT) { reject(Object.assign(new Error('Слишком большой запрос'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > limit) { reject(Object.assign(new Error('Слишком большой запрос'), { status: 413 })); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(Object.assign(new Error('Некорректный JSON'), { status: 400 })); } });
     req.on('error', reject);
   });
@@ -83,18 +84,20 @@ function botTurn(room) {
   room.timer = setTimeout(() => {
     if (room.state !== s) return;
     const next = structuredClone(s);
-    const a = E.bot(next, p);
+    let a = E.bot(next, p);
     if (!a) return;
     try { E.apply(next, p, a); }
-    catch (e) { E.apply(next, p, next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }); }
+    catch (e) { a = next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }; E.apply(next, p, a); }
+    G.push(room.rec, p, a, true);
     room.state = next; room.touched = Date.now();
+    if (next.winner) G.save(room.rec, next);
     broadcast(room);
   }, BOT_DELAY >= 0 ? BOT_DELAY : s.phase === 'defend' ? 900 : 800);
 }
 
 function sweep() {
   const now = Date.now();
-  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL && room.clients.size === 0) { clearTimeout(room.timer); rooms.delete(code); }
+  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL && room.clients.size === 0) { clearTimeout(room.timer); G.save(room.rec, room.state); rooms.delete(code); }
 }
 setInterval(sweep, 10 * 60 * 1000).unref();
 
@@ -105,6 +108,12 @@ async function api(req, res, url) {
     const local = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
     const lan = local ? (process.env.LAN_URL || (lanAddrs()[0] ? `http://${lanAddrs()[0]}:${port}/` : null)) : null;
     return send(res, 200, { app: 'london-fog', rooms: rooms.size, lan });
+  }
+  // журнал партии, сыгранной в браузере (против бота или за одним экраном): сервер проигрывает его заново и сохраняет
+  if (parts[1] === 'gamelog' && req.method === 'POST') {
+    const b = await readJson(req, 2 * 1024 * 1024);
+    try { return send(res, 200, { ok: true, id: G.fromClient(b) }); }
+    catch (e) { return fail(res, 400, e.message || 'Журнал не принят'); }
   }
 
   if (parts[1] !== 'rooms') return fail(res, 404, 'Нет такого адреса');
@@ -118,7 +127,7 @@ async function api(req, res, url) {
     if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Сервер переполнен, попробуйте позже');
     const board = E.BOARDS[cfg.board] ? cfg.board : 'london', gmode = cfg.mode === 'teams' ? 'teams' : 'ffa';
     const bots = Array.isArray(cfg.bots) ? cfg.bots : [];
-    let state = null, lobby = null, order;
+    let state = null, lobby = null, order, gopts = null;
     if (cfg.lobby) {
       // лобби: каждый выбирает героя сам; создатель задаёт поле, число мест, режим, своего героя и героев ботов
       const n = Math.min(4, Math.max(2, cfg.n | 0 || 2));
@@ -134,7 +143,8 @@ async function api(req, res, url) {
     } else {
       try {
         const heroes = Array.isArray(cfg.heroes) ? cfg.heroes.map(String).slice(0, 4) : ['holmes', 'dracula'];
-        state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board, heroes, mode: gmode });
+        gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board, heroes, mode: gmode };
+        state = E.newGame(gopts);
       } catch (e) { return fail(res, 400, e.message || 'Неверные настройки партии'); }
       order = state.order;
     }
@@ -144,7 +154,7 @@ async function api(req, res, url) {
     if (order.every(p => seats[p])) return fail(res, 400, 'Нужно хотя бы одно место для друга');
     const code = newCode();
     const now = Date.now();
-    const room = { code, state, lobby, order, seats, created: now, touched: now, clients: new Set(), timer: null };
+    const room = { code, state, lobby, order, seats, created: now, touched: now, clients: new Set(), timer: null, rec: state ? G.start(state, gopts, seats, 'online') : null };
     rooms.set(code, room);
     console.log(`  [${code}] комната создана: ${board}, ${order.length} места${lobby ? ', лобби' : ''}`);
     return send(res, 200, { code, seat: 'A' });
@@ -216,7 +226,8 @@ async function api(req, res, url) {
     const wait = room.order.filter(p => room.seats[p] !== 'bot' && !picks[p]);
     if (wait.length) return fail(res, 409, 'Ещё не все выбрали героя');
     for (const p of room.order) if (!picks[p]) { const free = E.heroesFor(room.order.length).filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
-    try { room.state = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: room.lobby.board, heroes: room.order.map(p => picks[p]), mode: room.lobby.mode }); }
+    const gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board: room.lobby.board, heroes: room.order.map(p => picks[p]), mode: room.lobby.mode };
+    try { room.state = E.newGame(gopts); room.rec = G.start(room.state, gopts, room.seats, 'online'); }
     catch (e) { return fail(res, 400, e.message || 'Не удалось начать партию'); }
     room.lobby = null;
     room.touched = Date.now();
@@ -236,10 +247,11 @@ async function api(req, res, url) {
     const next = structuredClone(room.state);
     try { E.apply(next, seat, b.action); }
     catch (e) { return send(res, 409, { error: e.message || 'Ход невозможен', state: room.state, seats: room.seats }); }
+    G.push(room.rec, seat, b.action, false);
     room.state = next;
     room.touched = Date.now();
     broadcast(room);
-    if (next.winner) console.log(`  [${code}] партия окончена`);
+    if (next.winner) { console.log(`  [${code}] партия окончена`); G.save(room.rec, next); }
     return send(res, 200, { ok: true, seq: next.seq });
   }
 
