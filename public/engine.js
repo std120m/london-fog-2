@@ -261,6 +261,13 @@
     s.movesThisTurn = 0;
     s.played = 0;
     log(s, `Партия началась. Первым ходит ${HEROES[s.players[s.first].hero].name}.`);
+    if (n > 2) {
+      const nm = q => HEROES[s.players[q].hero].name;
+      const seq = s.order.slice(s.order.indexOf(s.first)).concat(s.order.slice(0, s.order.indexOf(s.first))).map(nm).join(' → ');
+      const tm = t => order.filter(q => s.team[q] === t).map(q => heroOf(s, q).name).join(' и ');
+      const why = mode === 'teams' ? `Команда 1: ${tm('A')}; команда 2: ${tm('B')}. Первого выбрал жребий, команды ходят по очереди.` : B.heroInit && B.heroInit[n] && RULES.heroCorners ? 'Вчетвером у каждого героя своё место в очереди и свой угол поля.' : 'Первого выбрал жребий; кто ходит раньше, начинает дальше от остальных.';
+      ev(s, 'start', `Порядок хода: ${seq}. ${why}`, order.slice());
+    }
     startTurn(s, true);
     return s;
   }
@@ -366,7 +373,7 @@
       else if (G.seenUntil === s.turn) G.seenPassed = true;
     }
     else if (P.hero === 'griffin') P.seen = false;
-    if (h.form === 'jekyll' && P.rage) setForm(s, h, 'hyde', 'рана будит зверя');
+    if (h.form === 'jekyll' && P.rage) { setForm(s, h, 'hyde', 'рана будит зверя'); ev(s, 'form', 'Рана будит зверя: раненый Джекил в начале хода сам становится Хайдом. Вернуть облик можно кнопкой «Стать Джекилом» (бесплатно, раз за ход).', [s.turn]); }
     P.rage = false;
   }
 
@@ -792,7 +799,7 @@
       // оцепление: герой, закончивший ход в оцеплённом районе, получает урон
       // полиция не лезет в драку: хватает только тех, кто давно ни на кого не нападал
       if (h && h.alive && !h.away && cordonRisk(s, p, h.node)) {
-        damage(s, h, RULES.cordonDmg, 'оцепление');
+        damage(s, h, RULES.cordonDmg, 'оцепление — закончил ход в закрытом районе, ни на кого не напав');
         if (s.winner) return;
       }
     }
@@ -802,6 +809,7 @@
     else if (!s.played && s.round >= 12 && P.hand.length) { // затянувшаяся партия: рука полная и за ход не сыграно ни одной карты — старая уходит в сброс
       const old = P.hand.shift(); P.discard.push(old);
       log(s, `${HEROES[P.hero].name}: за ход не сыграно ни одной карты, «${CARDS[old.k].name}» уходит в сброс.`);
+      ev(s, 'stale', `Затянувшаяся партия: за ход вы не сыграли ни одной карты, поэтому самая старая — «${CARDS[old.k].name}» — ушла в сброс, взята новая.`, [p]);
       draw(s, p, 1);
     }
     if (s.winner) return;

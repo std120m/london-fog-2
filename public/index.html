@@ -142,6 +142,7 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .hchip svg{width:44px;height:44px;filter:drop-shadow(0 2px 3px #000)}
 .hchip[aria-pressed=true]{box-shadow:0 0 0 2px var(--hc),0 0 18px color-mix(in srgb,var(--hc) 70%,transparent),0 6px 12px #0009;color:#fff}
 .hchip:disabled{filter:saturate(.2) brightness(.45);cursor:not-allowed}
+.hchip .hl small{display:block;margin-top:2px;font:italic 600 11px/1.1 Alegreya,serif;color:var(--bad);filter:brightness(1.6)}
 .seat .sdesc{grid-column:2/4;font-size:14px;color:var(--dim);margin-top:-2px}
 .ctl button{min-width:110px;font-size:15px}
 .ctl .you{font:800 16px "Alegreya SC",serif;color:var(--brass-hi);padding:0 14px;display:inline-block;min-width:110px;text-align:center}
@@ -813,10 +814,10 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
       <summary>Правила на одной странице</summary>
       <ul>
         <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение. Когда игроков больше двух, павший герой уходит с поля вместе с помощниками, а побеждает последний уцелевший (в режиме «2 на 2» — команда, у которой остался герой).</li>
-        <li><b>Кто ходит первым.</b> На двоих и втроём первый игрок выбирается жребием, а втроём каждый, кто ходит раньше, начинает дальше от гущи событий: кому дальше идти, тот раньше выходит. Вчетвером (каждый сам за себя) у каждого героя своё место: первым ходит Холмс — сыщик всегда начеку, за ним крадётся невидимка Гриффин, потом Дракула, и последним Джекил, пока доктор решается выпить эликсир. Каждый герой выходит из своего угла поля.</li>
+        <li><b>Кто ходит первым.</b> На двоих, втроём и в режиме «2 на 2» первый игрок выбирается жребием (в «2 на 2» команды ходят по очереди, напарники — через одного), а втроём каждый, кто ходит раньше, начинает дальше от гущи событий: кому дальше идти, тот раньше выходит. Вчетвером (каждый сам за себя) у каждого героя своё место: первым ходит Холмс — сыщик всегда начеку, за ним крадётся невидимка Гриффин, потом Дракула, и последним Джекил, пока доктор решается выпить эликсир. Каждый герой выходит из своего угла поля.</li>
         <li><b>Оцепление (3–4 игрока, каждый сам за себя).</b> Пока все прячутся, полиция ждёт. Но со следующего круга после первого удара по чужому бойцу она в начале каждого круга оцепляет один район — рядом с тем, кто прячется: героем, дольше всех ни на кого не нападавшим (у него на табличке метка «прячется»). Улицы Лондона и сад особняка оцепляют, комнаты особняка запирают. Герой, закончивший ход в оцеплении и ни на кого не напавший в этом круге, теряет 2 здоровья: в драку полиция не лезет, а слоняющихся без дела хватает. Последний район не закрывают никогда. Клетка на стыке с открытым районом свободна.</li>
         <li><b>Втроём Джекил не играет.</b> В схватке на троих доктор Джекил с его Хайдом заметно сильнее остальных героев, поэтому в партии на троих играют Холмс, Дракула и Гриффин. На двоих и на четверых Джекил в игре.</li>
-        <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт.</li>
+        <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт. Когда сходят все, раунд (круг) окончен.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
         <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон стреляет на 2 клетки, но не по цели в тумане. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
@@ -997,7 +998,7 @@ function renderSetup() {
     const p = E.SEATS[i], mine = setup.heroes[i];
     const chips = E.HERO_IDS.map(id => {
       const j = setup.heroes.indexOf(id), taken = j >= 0 && j < setup.n && j !== i;
-      if (!ok.includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled aria-label="${esc(E.HEROES[id].name)}" title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">втроём не играет</span></button>`;
+      if (!ok.includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled aria-label="${esc(E.HEROES[id].name)}" title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}<small>втроём не играет</small></span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" aria-label="${esc(E.HEROES[id].name)}" title="${esc(taken ? 'Этот герой уже у игрока ' + (j + 1) + ' — выбор поменяет их местами' : E.HEROES[id].name)}">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
     }).join('');
     const ctl = i === 0 ? `<span class="you">Вы</span>` : `<button data-ctl="${i}" title="Кто играет за это место">${setup.ctl[i] === 'bot' ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
@@ -1245,7 +1246,7 @@ function startLocal() {
 function openGame() {
   ui = { sel: null, card: null, clues: 0, act: null };
   useBoard(S.board);
-  seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = S.evN || 0; lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set(); outShown = false; passFor = null;
+  seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = evBase(S); lastActor = null; prevHp = null; plateHp = {}; prevEnergy = null; seenCards = new Set(); outShown = false; passFor = null;
   lastView = humans[0] || me;
   $('tokens').innerHTML = '';
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
@@ -1401,19 +1402,20 @@ function onRoom(state, seats, created, lobby) {
   const first = !S;
   const phaseChanged = !S || S.phase !== fresh.phase || S.turn !== fresh.turn;
   S = fresh;
-  if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = S.evN || 0; $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
+  if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = evBase(S); $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
   if (phaseChanged) resetUi();
   render(); schedule();
 }
 // игра открыта как localhost — в приглашение ставим адрес компьютера в домашней сети, иначе с iPad не открыть
 // ---------- лобби онлайн-комнаты: каждый выбирает героя сам, создатель начинает партию ----------
 function lobbyOrder() { return E.SEATS.filter(p => p in net.seats); }
-function lobbyWhy() {
+function lobbyWhy(mine) {
   const L = net.lobby, order = lobbyOrder();
   const empty = order.filter(p => !net.seats[p]).length;
   if (empty) return empty > 1 ? `Ждём ещё ${empty} игроков: отправьте им приглашение.` : 'Ждём ещё одного игрока: отправьте ему приглашение.';
   const wait = order.filter(p => net.seats[p] !== 'bot' && !L.picks[p]);
-  if (wait.length) return `${wait.map(p => SEATN[p]).join(', ')} ещё выбира${wait.length > 1 ? 'ют' : 'ет'} героя.`;
+  const others = wait.filter(p => p !== mine);
+  if (wait.length) return (wait.includes(mine) ? 'Выберите героя.' + (others.length ? ' ' : '') : '') + (others.length ? `${others.map(p => SEATN[p]).join(', ')} ещё выбира${others.length > 1 ? 'ют' : 'ет'} героя.` : '');
   return '';
 }
 function renderLobby() {
@@ -1422,19 +1424,19 @@ function renderLobby() {
   $('lb-sub').textContent = `${L.board === 'manor' ? 'Особняк' : 'Туманный Лондон'} · ${order.length} игрока · ${L.mode === 'teams' ? '2 на 2' : 'каждый сам за себя'}. Выберите героя — каждый герой только у одного игрока.`;
   $('lb-seats').innerHTML = order.map((p, i) => {
     const bot = net.seats[p] === 'bot', me = p === mine, edit = me || (host && bot), pick = L.picks[p];
-    const who = me ? 'Вы' : bot ? 'Бот' : net.seats[p] ? 'Игрок' : 'ждём игрока…';
+    const who = me ? (host ? 'Вы · создатель' : 'Вы') : bot ? (host ? 'Бот · героя выбираете вы' : 'Бот') : net.seats[p] ? (p === 'A' ? 'Создатель комнаты' : 'Игрок') : 'ждём игрока…';
     const tm = L.mode === 'teams' ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
     const body = edit ? `<div class="hchips">${E.HERO_IDS.map(id => {
       const taken = order.some(q => q !== p && L.picks[q] === id);
-      if (!E.heroesFor(order.length).includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">втроём не играет</span></button>`;
+      if (!E.heroesFor(order.length).includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}<small>втроём не играет</small></span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-lseat="${p}" data-h="${id}" aria-pressed="${id === pick}" ${taken ? 'disabled title="Этого героя уже выбрали"' : `title="${esc(E.HEROES[id].name)}"`}>${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
     }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'герой выберется сам' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
     return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(HDESC[pick])}</span>` : ''}</div>`;
   }).join('');
   $('lb-link').textContent = inviteLink();
   $('lb-copy').classList.toggle('hide', !net.srv);
-  const why = lobbyWhy();
-  $('lb-why').textContent = why || (host ? 'Все готовы — можно начинать.' : 'Все готовы. Ждём, когда создатель комнаты начнёт партию.');
+  const why = lobbyWhy(mine);
+  $('lb-why').textContent = why ? why + (host ? '' : ' Партию начнёт создатель комнаты, когда все будут готовы.') : (host ? 'Все готовы — можно начинать.' : 'Все готовы. Ждём, когда создатель комнаты начнёт партию.');
   $('lb-start').classList.toggle('hide', !host);
   $('lb-start').disabled = !!why;
 }
@@ -1860,7 +1862,9 @@ function sideClick(e) {
   if (a === 'endMove') return act({ t: 'endMove' });
   if (a === 'cancelMove') return act({ t: 'cancelMove' });
   if (a === 'end') {
-    if (actionState(viewer()).attack.ok && !confirmEnd) { confirmEnd = true; toast('Враг в досягаемости, а у вас есть атака. Нажмите «Закончить ход» ещё раз, если уверены.'); setTimeout(() => confirmEnd = false, 4000); return; }
+    const vv = viewer(), hh = E.heroOf(S, vv), ast = actionState(vv);
+    if (hh && hh.alive && !hh.away && E.cordonRisk(S, vv, hh.node) && (ast.move.ok || ast.attack.ok) && !confirmEnd) { confirmEnd = true; toast(`${hh.name} в оцеплении и потеряет ${E.RULES.cordonDmg} здоровья. ${ast.attack.ok ? 'Можно напасть или уйти.' : 'Ещё можно уйти.'} Нажмите «Закончить ход» ещё раз, если уверены.`); setTimeout(() => confirmEnd = false, 4000); return; }
+    if (ast.attack.ok && !confirmEnd) { confirmEnd = true; toast('Враг в досягаемости, а у вас есть атака. Нажмите «Закончить ход» ещё раз, если уверены.'); setTimeout(() => confirmEnd = false, 4000); return; }
     confirmEnd = false;
     return act({ t: 'end' });
   }
@@ -2054,6 +2058,8 @@ function maybeReveal() {
 }
 // ---------- важные события: всплывашка с подтверждением ----------
 let seenEv = 0;
+// при открытии игры старые события не показываем — кроме стартового «порядок хода», пока после него ничего не случилось
+const evBase = st => { const ev = st.events || []; const last = ev[ev.length - 1]; return last && last.kind === 'start' ? last.n - 1 : (st.evN || 0); };
 function evShown() { return !$('events').classList.contains('hide'); }
 function maybeEvents() {
   if (!S || AUTO || !S.events) return;
