@@ -830,6 +830,26 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     background:linear-gradient(#3a2418,#24160f);color:#f3e2c8}
   #hand .card .c-who svg{width:15px;height:15px}
 }
+
+/* альбомный экран: шапки над полем нет — поле от самого верха; ход, фонари и меню — узкой строкой над плашками справа */
+@media(min-width:981px) and (min-height:541px){
+  #game{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"board top" "board side" "hand ctl"}
+  #game::before{grid-row:1/4}
+  #game.hfold{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"board top" "board side" "board ctl" "hand ctl"}
+  #game.hfold::before{grid-row:1/5}
+  #top{flex-wrap:nowrap;gap:8px;padding:6px 10px 6px 12px;background:var(--grain),linear-gradient(180deg,#221a1d,#140f11);box-shadow:inset 1px 0 0 #f6dc8e44,inset 3px 0 0 #6b4710,inset 4px 0 0 #c9a04f66,0 1px 0 #c9a04f55}
+  #top::after,#top h1{display:none}
+  #turn{flex:1 1 auto;min-width:0;justify-content:center;gap:8px;min-height:34px;padding:2px 22px;font-size:15.5px;white-space:nowrap}
+  #turn-t{overflow:hidden;text-overflow:ellipsis}
+  #turn .lamp{width:13px;height:19px}
+  .topr{gap:8px;flex:none}
+  .mode-tag{font-size:0;gap:0}.mode-tag span{display:none}
+  .mode-tag svg{width:20px;height:20px}
+  #menu-btn{font-size:0;min-height:34px;width:38px;padding:0;display:grid;place-items:center}
+  #menu-btn::before,#menu-btn::after,#menu-btn .chev{display:none}
+  #menu-btn .ic{width:19px;height:19px;margin:0}
+  #menu-pop{right:0}
+}
 </style>
 </head>
 <body>
@@ -1831,6 +1851,7 @@ function renderTop() {
   $('lamps').setAttribute('aria-label', `Энергия: ${S.energy} из 3`);
   const bn = B.id === 'manor' ? ' · Особняк' : '';
   $('room-note').innerHTML = mode === 'net' ? `${ic('i-letter')}<span>Комната ${esc(net.code)}${bn}</span>` : mode === 'bot' ? `${ic('i-robot')}<span>${S.order.length > 2 ? 'Против ботов' : 'Против бота'}${bn}</span>` : `${ic('i-pair')}<span>За одним экраном${bn}</span>`;
+  $('room-note').title = $('room-note').textContent; // в узкой строке видна только иконка, текст — в подсказке
 }
 
 function renderPlates() {
