@@ -121,6 +121,24 @@ async function fullGame(cfg, label) {
     check(!S.drawn, 'выбранное вручную поле — без жребия');
     w.close();
   }
+  console.log('Случайный герой');
+  {
+    const seen = new Set(); let ok = true, both = true;
+    for (let i = 0; i < 16; i++) {
+      const [, c] = await post('rooms', { cid: 'rhA' + i, cfg: { lobby: true, n: 3, board: 'london', heroes: [null, null, 'holmes'], bots: ['C'] } });
+      const w = watch(c.code, 'rhA' + i); await w.until(() => true);
+      await post('rooms/' + c.code + '/join', { cid: 'rhB' + i });
+      const a = await post('rooms/' + c.code + '/pick', { cid: 'rhA' + i, hero: 'random' }), b = await post('rooms/' + c.code + '/pick', { cid: 'rhB' + i, hero: 'random' });
+      if (a[0] !== 200 || b[0] !== 200) both = false;
+      await post('rooms/' + c.code + '/start', { cid: 'rhA' + i });
+      const S = await w.until(S => !!S), hs = ['A', 'B', 'C'].map(p => S.players[p].hero);
+      if (new Set(hs).size !== 3 || hs[2] !== 'holmes' || hs.includes('random')) ok = false;
+      seen.add(hs[0]); w.close();
+    }
+    check(both, 'случайного героя могут взять сразу двое');
+    check(ok, 'случайные герои не повторяются и не отнимают выбранного');
+    check(seen.size >= 3, 'герои выпадают разные');
+  }
   console.log('Случайное поле');
   {
     const seen = new Set(); let hid = true, flag = true;

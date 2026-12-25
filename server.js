@@ -213,9 +213,10 @@ async function api(req, res, url) {
     const seat = b.seat && b.seat !== me ? (me === 'A' && room.seats[b.seat] === 'bot' ? b.seat : null) : me;
     if (!seat) return fail(res, 403, 'Выбирать героя можно только себе (создатель — ещё и ботам)');
     const h = b.hero === null ? null : String(b.hero);
-    if (h !== null && !E.HERO_IDS.includes(h)) return fail(res, 400, 'Неизвестный герой');
-    if (h !== null && !E.heroesFor(room.order.length).includes(h)) return fail(res, 400, `${E.HEROES[h].name} не играет втроём`);
-    if (h && Object.entries(room.lobby.picks).some(([p, x]) => p !== seat && x === h)) return fail(res, 409, 'Этого героя уже выбрали');
+    const rnd = h === 'random'; // герой выпадет при старте
+    if (h !== null && !rnd && !E.HERO_IDS.includes(h)) return fail(res, 400, 'Неизвестный герой');
+    if (h !== null && !rnd && !E.heroesFor(room.order.length).includes(h)) return fail(res, 400, `${E.HEROES[h].name} не играет втроём`);
+    if (h && !rnd && Object.entries(room.lobby.picks).some(([p, x]) => p !== seat && x === h)) return fail(res, 409, 'Этого героя уже выбрали');
     room.lobby.picks[seat] = h;
     room.touched = Date.now();
     broadcast(room);
@@ -231,11 +232,13 @@ async function api(req, res, url) {
     const picks = Object.assign({}, room.lobby.picks);
     const wait = room.order.filter(p => room.seats[p] !== 'bot' && !picks[p]);
     if (wait.length) return fail(res, 409, 'Ещё не все выбрали героя');
+    const lot = room.order.filter(p => picks[p] === 'random');
+    for (const p of lot) picks[p] = null;
     for (const p of room.order) if (!picks[p]) { const free = E.heroesFor(room.order.length).filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
     const gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(room.lobby.board), heroes: room.order.map(p => picks[p]), mode: room.lobby.mode };
     try { room.state = E.newGame(gopts); if (room.lobby.board === 'random') room.state.drawn = true; room.rec = G.start(room.state, gopts, room.seats, 'online'); }
     catch (e) { return fail(res, 400, e.message || 'Не удалось начать партию'); }
-    room.lobby = null;
+    room.lobby = null; room.lot = lot;
     room.touched = Date.now();
     console.log(`  [${code}] партия началась`);
     broadcast(room);
@@ -249,7 +252,7 @@ async function api(req, res, url) {
     if (room.lobby) return send(res, 200, { ok: true });
     if (!room.state || !room.state.winner) return fail(res, 409, 'Партия ещё идёт');
     const s = room.state, picks = {};
-    for (const p of room.order) picks[p] = room.seats[p] !== 'bot' && s.players[p] ? s.players[p].hero : null;
+    for (const p of room.order) picks[p] = room.seats[p] !== 'bot' && (room.lot || []).includes(p) ? 'random' : room.seats[p] !== 'bot' && s.players[p] ? s.players[p].hero : null;
     clearTimeout(room.timer);
     G.save(room.rec, s);
     room.lobby = { board: room.board, mode: s.mode === 'teams' ? 'teams' : 'ffa', picks };
