@@ -751,6 +751,12 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 
 /* ===== широкий экран: поле | герои и журнал; рука | панель хода ===== */
 #control{display:contents}
+body.wide #control.choosing #acts{display:none}
+body.wide #opts{grid-template-columns:1fr 1fr;gap:6px}
+body.wide #opts>*{grid-column:1/-1}
+body.wide #opts>button{grid-column:auto;min-height:40px;padding:4px 10px;font-size:14px;line-height:1.1}
+body.wide #opts>button:only-of-type{grid-column:1/-1}
+.puck.atkr .top{box-shadow:0 0 0 .16em #ffd36a,0 0 1em .2em #ffd04a88}
 body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-height:0;max-height:270px;overflow:auto;padding:8px 12px 8px;
   background:var(--grain),linear-gradient(180deg,#1d1619,#110d0f);box-shadow:inset 1px 0 0 #f6dc8e44,inset 3px 0 0 #6b4710,inset 4px 0 0 #c9a04f66;border-top:2px solid #c9a04f88}
 @media(min-width:981px) and (min-height:541px){
@@ -1687,6 +1693,11 @@ function canAct(v) {
   return humans.includes(v) && !passFor;
 }
 function handCard(v, id) { return S.players[v].hand.find(c => c.id === id); }
+// выбор на поле: кто бьёт (ui.af) и кого (ui.tf); сбрасывается, когда меняется карта
+function pickOpts(v) {
+  if (ui.optFor !== ui.card) { ui.optFor = ui.card; ui.af = null; ui.tf = null; }
+  return ui.card ? optionsFor(v, ui.card).filter(a => (!ui.af || a.f === ui.af) && (!ui.tf || a.target === ui.tf)) : [];
+}
 function optionsFor(v, cardId) { return E.legal(S, v).filter(a => a.card === cardId && (a.t === 'attack' || a.t === 'trick')); }
 
 function actionState(v) {
@@ -1794,7 +1805,9 @@ function renderBoard(v) {
   if (moving && ui.sel && S.move.allowed.includes(ui.sel) && !S.move.moved.includes(ui.sel))
     for (const n of E.reachable(S, ui.sel, S.move.speed)) if (n !== S.fighters[ui.sel].node) reach.add(n);
   const targets = new Set();
-  if (canAct(v) && ui.card) for (const a of optionsFor(v, ui.card)) if (a.target) targets.add(a.target);
+  const pick = canAct(v) && S.phase === 'main' ? pickOpts(v) : [], attackers = new Set();
+  for (const a of pick) { if (a.target) targets.add(a.target); if (a.f && pick.some(b => b.f !== a.f)) attackers.add(a.f); }
+  if (ui.af) attackers.add(ui.af);
   let h = '';
   for (const z of S.fog) {
     const dusk = E.fogWord(S.board, z) === 'сумрак', g = dusk ? 'duskg' : 'fogg';
@@ -1816,10 +1829,10 @@ function renderBoard(v) {
   const riskOf = id => ui.sel && S.fighters[ui.sel] && S.fighters[ui.sel].hero && E.cordonRisk(S, v, id);
   for (const id of reach) { const n = B.nodes[id]; h += `<circle class="reach-ring${riskOf(id) ? ' risk' : ''}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit" data-n="${id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
   $('dyn').innerHTML = h;
-  renderTokens(v, targets, moving);
+  renderTokens(v, targets, moving, attackers);
 }
 
-function renderTokens(v, targets, moving) {
+function renderTokens(v, targets, moving, attackers = new Set()) {
   const lay = $('tokens');
   const hp = {};
   for (const f of Object.values(S.fighters)) {
@@ -1860,7 +1873,8 @@ function renderTokens(v, targets, moving) {
     if (b.textContent !== String(f.hp)) { b.textContent = f.hp; el.querySelector('.hpring').style.background = hpRing(f.hp, f.max); }
     el.setAttribute('aria-label', `${f.name}, здоровье ${f.hp} из ${f.max}${E.invisible(S, f) ? ', невидим' : ''}`);
     const selectable = moving && f.owner === v && S.move.allowed.includes(f.id) && !S.move.moved.includes(f.id);
-    el.classList.toggle('sel', ui.sel === f.id && moving);
+    el.classList.toggle('sel', (ui.sel === f.id && moving) || (ui.af === f.id && !!ui.card));
+    el.classList.toggle('atkr', attackers.has(f.id) && ui.af !== f.id);
     el.classList.toggle('tgt', targets.has(f.id));
     el.classList.toggle('ghost', moving && !selectable);
     if (prevHp && prevHp[f.id] != null && prevHp[f.id] !== f.hp) floatText(f, f.hp - prevHp[f.id]);
@@ -1893,9 +1907,15 @@ $('stage').addEventListener('click', e => {
     return;
   }
   if (S.phase === 'main' && tok && ui.card) {
-    const opts = optionsFor(v, ui.card).filter(a => a.target === tok.dataset.f);
-    if (opts.length === 1) doOption(opts[0]);
-    else if (opts.length > 1) toast('Выберите, кто бьёт, кнопкой справа.');
+    const all = optionsFor(v, ui.card), id = tok.dataset.f;
+    pickOpts(v);
+    if (all.some(a => a.target === id)) ui.tf = ui.tf === id ? null : id;           // кого бьём
+    else if (all.some(a => a.f === id)) { ui.af = ui.af === id ? null : id; if (ui.tf && !all.some(a => a.f === id && a.target === ui.tf)) ui.tf = null; } // кто бьёт
+    else return;
+    const o = pickOpts(v);
+    if (ui.tf && o.length === 1) return doOption(o[0]);
+    if (ui.tf && o.length > 1) toast('Эту цель могут ударить несколько ваших бойцов: нажмите, кто бьёт.');
+    render();
   }
 });
 
@@ -1971,11 +1991,12 @@ function renderSide(v) {
       else if (!o.length) setHint('Нельзя сейчас', cd.name, cd.type === 'trick' ? 'Этот приём сейчас не сработает: нет подходящего бойца, цели или энергии.' : st.attack.why, 'wait');
       else if (cd.type === 'trick') {
         setHint('Приём', cd.name, o[0].target ? 'Нажмите на цель на поле (горит красным) или выберите её ниже.' : 'Нажмите «Сыграть» — эффект сработает сразу.', 'go', 'trick');
-        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-trick')} ${a.target ? 'Цель: ' + esc(fname(a.target)) : 'Сыграть «' + esc(cd.name) + '»'}</button>`;
+        for (const a of pickOpts(v)) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-trick')} ${a.target ? 'Цель: ' + esc(fname(a.target)) : 'Сыграть «' + esc(cd.name) + '»'}</button>`;
       } else {
-        setHint('Атака · шаг 2 из 2', 'Кого бьём?', 'Нажмите на фигурку в красном сиянии или кнопку ниже. Соперник сможет защититься картой.', 'go', 'atk');
+        const many = new Set(o.map(a => a.f)).size > 1;
+        setHint('Атака · шаг 2 из 2', ui.af ? `Кого бьёт ${fname(ui.af)}?` : 'Кого бьём?', (many && !ui.af ? 'Нажмите на поле своего бойца (золотое кольцо), затем цель в красном сиянии. ' : 'Нажмите на цель в красном сиянии. ') + 'Или выберите пару ниже.', 'go', 'atk');
         opts += clueStep(P);
-        for (const a of o) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.f))} бьёт: ${esc(fname(a.target))}</button>`;
+        for (const a of pickOpts(v)) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.f))} бьёт: ${esc(fname(a.target))}</button>`;
       }
       opts += `<button data-a="uncard">${ic('i-back')} Отменить</button>`;
     } else if (ui.act === 'attack') {
@@ -1999,6 +2020,7 @@ function renderSide(v) {
     acts += `<button class="act frame" data-a="end" data-tip="Рука доберётся до ${lim} карт"><span class="med">${ic('i-hourglass')}</span><span><span class="t">Закончить ход</span><span class="why">Рука доберётся до ${lim} карт</span></span><span></span></button>`;
   }
   $('opts').innerHTML = opts; $('acts').innerHTML = acts;
+  $('control').classList.toggle('choosing', !!opts && !!acts); // пока выбираем цель, обычные действия прячем — всё видно без прокрутки
   const lc = S.lastCombat;
   $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div>${lc.aParts ? `<div class="fcalc">Атака: ${calcText(lc.aParts)}<br>Защита: ${calcText(lc.dParts)}${lc.cut ? '<br>' + esc(lc.cut) : ''}<br>Урон: <b>${lc.dmg}</b></div>` : ''}<div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
   $('log').innerHTML = S.log.map(t => `<div>${esc(t)}</div>`).join('');
