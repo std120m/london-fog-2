@@ -628,7 +628,8 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .plans svg{width:15px;height:15px;flex:none}
 /* портрет Дориана: рама на поле, метки «ещё не искали» и строка в табличке */
 .canvasm{pointer-events:none;filter:drop-shadow(0 4px 5px #000b)}
-.canvasm.hid{opacity:.72}
+.canvasm.hid{opacity:.8}
+.canvasm .cvp{filter:brightness(1.35)}
 .canvasm text,.canvasq text{font:800 26px "Alegreya SC",serif;text-anchor:middle}
 .canvasq{pointer-events:none}
 .plans .pl.cv{background:#3a2c10;box-shadow:inset 0 0 0 1px #c9a04f;color:#f6dc8e}
@@ -912,16 +913,23 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     <symbol id="p-jekyll" viewBox="390 110 600 600"><g clip-path="url(#cp-jekyll)"><image href="img/jekyll.webp" width="1254" height="1254"/></g></symbol>
     <clipPath id="cp-hyde"><circle cx="760" cy="540" r="320"/></clipPath>
     <symbol id="p-hyde" viewBox="440 220 640 640"><g clip-path="url(#cp-hyde)"><image href="img/hyde.webp" width="1254" height="1254"/></g></symbol>
-    <!-- временный портрет: заменить на img/helsing.webp -->
-    <symbol id="p-helsing" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#3a2614"/><circle cx="50" cy="50" r="50" fill="#e8a24a" opacity=".22"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#241812"/><path d="M36 70l14 14 14-14 6 6-20 24-20-24z" fill="#4c3220"/><path d="M42 68h16v10l-8 8-8-8z" fill="#efe6d2"/><path d="M29 40c0-17 9-25 21-25s21 8 21 25c0 19-9 33-21 33S29 59 29 40z" fill="#d9a27a"/><path d="M27 42c-3-22 9-33 24-33 14 0 25 10 22 33-3-9-6-14-9-17-9 3-20 3-27-1-5 4-8 9-10 18z" fill="#a4481c"/><path d="M34 41c4-4 9-4 13-1M53 40c4-3 9-3 13 1" stroke="#8a3a14" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="41" cy="46" r="2.2" fill="#22334f"/><circle cx="59" cy="46" r="2.2" fill="#22334f"/><path d="M50 46l-3 10h6" stroke="#9a6644" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M42 63c5 2 11 2 16 0" stroke="#7a3b2a" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
-    <!-- временные портреты: заменить на img/moriarty.webp, sniper.webp, strangler.webp, brute.webp -->
-    <symbol id="p-moriarty" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#241a40"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#14101f"/><path d="M42 66h16v10l-8 7-8-7z" fill="#e6dccb"/><path d="M31 40c0-17 7-25 19-25s19 8 19 25c0 19-8 32-19 32S31 59 31 40z" fill="#dccfbd"/><path d="M31 38c-1-20 8-27 19-27s20 7 19 27c-3-9-5-12-8-14-7-4-15-4-22 0-3 2-5 5-8 14z" fill="#e6dac9"/><path d="M29 47c-1-8 1-14 4-18l3 12zM71 47c1-8-1-14-4-18l-3 12z" fill="#77727c"/><ellipse cx="42" cy="45" rx="5.500" ry="4" fill="#8f7f78"/><ellipse cx="58" cy="45" rx="5.500" ry="4" fill="#8f7f78"/><circle cx="42" cy="45" r="2.200" fill="#120c1c"/><circle cx="58" cy="45" r="2.200" fill="#120c1c"/><path d="M36 40l11 2M64 40l-11 2" stroke="#4d4650" stroke-width="2.600" stroke-linecap="round"/><path d="M50 46l-3 11h6" stroke="#a08c7c" stroke-width="2" fill="none"/><path d="M43 64h14" stroke="#6d4a48" stroke-width="2.400" stroke-linecap="round"/></symbol>
-    <symbol id="p-sniper" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#16302c"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#1f2a26"/><path d="M42 66h16v10l-8 7-8-7z" fill="#e6dccb"/><path d="M31 40c0-17 7-25 19-25s19 8 19 25c0 19-8 32-19 32S31 59 31 40z" fill="#c99a78"/><path d="M22 34h56l-6-6H28z" fill="#0f1a17"/><path d="M32 29c0-14 6-18 18-18s18 4 18 18z" fill="#0f1a17"/><path d="M36 42h11M53 42h11" stroke="#4a3424" stroke-width="3"/><circle cx="42" cy="47" r="2.200" fill="#1b1b1b"/><circle cx="58" cy="47" r="2.200" fill="#1b1b1b"/><path d="M36 60c4-5 24-5 28 0-6 4-22 4-28 0z" fill="#8c8378"/><path d="M14 96L80 62" stroke="#0b0b0b" stroke-width="7"/><path d="M14 96L80 62" stroke="#6d7a78" stroke-width="2.500"/></symbol>
-    <symbol id="p-strangler" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#3a1828"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#2a1420"/><path d="M42 66h16v10l-8 7-8-7z" fill="#e6dccb"/><path d="M31 40c0-17 7-25 19-25s19 8 19 25c0 19-8 32-19 32S31 59 31 40z" fill="#d8b49a"/><path d="M29 40c-2-20 8-28 21-28s23 8 21 28l-5-13c-10 4-22 4-32 0z" fill="#2b1a16"/><path d="M37 41l10 3M63 41l-10 3" stroke="#2b1a16" stroke-width="2.800"/><circle cx="42" cy="48" r="2.200" fill="#1b1b1b"/><circle cx="58" cy="48" r="2.200" fill="#1b1b1b"/><path d="M43 62c4-2 10-2 14 1" stroke="#7a3b2a" stroke-width="2.400" fill="none"/><path d="M18 90c14-12 50-12 64 0" stroke="#d8b48a" stroke-width="5" fill="none"/><path d="M18 90c14-12 50-12 64 0" stroke="#7a5a34" stroke-width="5" fill="none" stroke-dasharray="3 4"/></symbol>
-    <symbol id="p-brute" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#33241a"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#3a2c22"/><path d="M42 66h16v10l-8 7-8-7z" fill="#e6dccb"/><path d="M31 40c0-17 7-25 19-25s19 8 19 25c0 19-8 32-19 32S31 59 31 40z" fill="#c98f72"/><path d="M26 34c2-16 12-20 25-20 14 0 24 6 25 20z" fill="#4c4036"/><path d="M24 35h40l14 5-54-1z" fill="#2c241e"/><path d="M36 44h11M53 44h11" stroke="#3a2418" stroke-width="3.600"/><circle cx="42" cy="49" r="2.200" fill="#1b1b1b"/><circle cx="58" cy="49" r="2.200" fill="#1b1b1b"/><path d="M33 56c2 16 32 16 34 0-2 4-6 5-9 4-5-1-11-1-16 0-3 1-7 0-9-4z" fill="#4a3022"/><path d="M50 48l-4 8h8" stroke="#8a5a44" stroke-width="2.600" fill="none"/></symbol>
+    <clipPath id="cp-helsing"><circle cx="650" cy="300" r="295"/></clipPath>
+    <symbol id="p-helsing" viewBox="355 5 590 590"><g clip-path="url(#cp-helsing)"><image href="img/helsing.webp" width="1312" height="1199"/></g></symbol>
+    <clipPath id="cp-moriarty"><circle cx="695" cy="297" r="292"/></clipPath>
+    <symbol id="p-moriarty" viewBox="403 5 584 584"><g clip-path="url(#cp-moriarty)"><image href="img/moriarty.webp" width="1312" height="1199"/></g></symbol>
+    <clipPath id="cp-sniper"><circle cx="318" cy="250" r="236"/></clipPath>
+    <symbol id="p-sniper" viewBox="82 14 472 472"><g clip-path="url(#cp-sniper)"><image href="img/henchmen.webp" width="1774" height="887"/></g></symbol>
+    <clipPath id="cp-strangler"><circle cx="893" cy="245" r="232"/></clipPath>
+    <symbol id="p-strangler" viewBox="661 13 464 464"><g clip-path="url(#cp-strangler)"><image href="img/henchmen.webp" width="1774" height="887"/></g></symbol>
+    <clipPath id="cp-brute"><circle cx="1484" cy="250" r="236"/></clipPath>
+    <symbol id="p-brute" viewBox="1248 14 472 472"><g clip-path="url(#cp-brute)"><image href="img/henchmen.webp" width="1774" height="887"/></g></symbol>
     <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4.500" y="2.500" width="15" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v12M6.800 9l10.400 6M17.200 9L6.800 15" stroke="currentColor" stroke-width="1.300"/><path d="M12 8.500l3 1.800v3.400l-3 1.800-3-1.800v-3.400z" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/></symbol>
-    <!-- временный портрет: заменить на img/dorian.webp -->
-    <symbol id="p-dorian" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#4a3a10"/><rect x="14" y="6" width="72" height="88" rx="3" fill="none" stroke="#cdb04c" stroke-width="4" opacity=".55"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#1d1a24"/><path d="M40 68h20l-10 20z" fill="#f3ead8"/><path d="M43 72l7 5 7-5v9l-7-4-7 4z" fill="#7a2a3a"/><path d="M32 42c0-17 7-24 18-24s18 7 18 24c0 18-8 29-18 29S32 60 32 42z" fill="#f0cfae"/><path d="M29 44c-4-22 8-33 22-33 15 0 24 11 20 32-2-7-4-12-9-16-6 5-17 6-25 4-4 3-7 7-8 13z" fill="#c9973a"/><path d="M37 41c3-2 6-2 9 0M54 41c3-2 6-2 9 0" stroke="#8a6424" stroke-width="2.200" fill="none"/><circle cx="42" cy="47" r="2.400" fill="#2f5a86"/><circle cx="58" cy="47" r="2.400" fill="#2f5a86"/><path d="M50 48l-2 8h4" stroke="#c99a78" stroke-width="1.800" fill="none"/><path d="M43 62c4 3 10 3 14 0" stroke="#a83c4a" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="70" cy="82" r="4.500" fill="#e9f0e4"/></symbol>
+    <!-- портрет-предмет: цел, подпорчен, почти уничтожен -->
+    <symbol id="cv-1" viewBox="139 105 320 455"><image href="img/canvas.webp" width="1672" height="941"/></symbol>
+    <symbol id="cv-2" viewBox="682 105 320 455"><image href="img/canvas.webp" width="1672" height="941"/></symbol>
+    <symbol id="cv-3" viewBox="1251 105 320 455"><image href="img/canvas.webp" width="1672" height="941"/></symbol>
+    <clipPath id="cp-dorian"><circle cx="682" cy="295" r="290"/></clipPath>
+    <symbol id="p-dorian" viewBox="392 5 580 580"><g clip-path="url(#cp-dorian)"><image href="img/dorian.webp" width="1312" height="1199"/></g></symbol>
     <symbol id="i-canvas" viewBox="0 0 24 24"><rect x="3.500" y="2.500" width="17" height="19" rx="1.500" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="12" cy="9.500" r="3" fill="currentColor"/><path d="M6.500 18.500c.4-4 2.600-5.300 5.500-5.300s5.100 1.300 5.500 5.300z" fill="currentColor"/></symbol>
     <symbol id="i-reload" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><g fill="currentColor"><circle cx="12" cy="6.600" r="2"/><circle cx="16.700" cy="9.300" r="2"/><circle cx="16.700" cy="14.700" r="2"/><circle cx="12" cy="17.400" r="2"/><circle cx="7.300" cy="14.700" r="2"/><circle cx="7.300" cy="9.300" r="2"/></g></symbol>
     <symbol id="i-ward" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5.500 12.500l3.800 2.300-.6-5.300zM9.600 7.800l2.400 5 2.400-5zM18.500 12.500l-3.800 2.300.6-5.300z" fill="currentColor"/><path d="M1.500 18h21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -1988,7 +1996,7 @@ function seesCanvas(v) {
 function canvasSvg(n, c) {
   const x = n.x + NR * (n.x + NR * 3.6 > B.w ? -2.5 : 2.5), y = Math.min(B.h - 50, n.y + NR * .5), // сбоку от клетки: фишка на ней не закрывает раму
     bad = 1 - c.hp / c.max;
-  return `<g class="canvasm${c.known ? '' : ' hid'}" transform="translate(${x} ${y}) scale(1.25)"><rect x="-27" y="-35" width="54" height="70" rx="4" fill="#d9ae4c" stroke="#3a2608" stroke-width="3"/><rect x="-19" y="-27" width="38" height="54" fill="#2a1d18" stroke="#6b4710" stroke-width="2"/><ellipse cx="0" cy="-7" rx="10" ry="13" fill="${bad > .6 ? '#8c9a62' : bad > .25 ? '#c2ae7c' : '#e8c9a4'}"/><path d="M-19 27c1-13 9-18 19-18s18 5 19 18z" fill="#5b2230"/>${bad > .25 ? '<path d="M-14 -22L4 6" stroke="#b3202c" stroke-width="3"/>' : ''}${bad > .6 ? '<path d="M13 -20L-9 14" stroke="#b3202c" stroke-width="3"/>' : ''}<circle cx="22" cy="32" r="17" fill="#1b120a" stroke="#f6dc8e" stroke-width="2.500"/><text x="22" y="41" fill="#f6dc8e">${c.hp}</text></g>`;
+  return `<g class="canvasm${c.known ? '' : ' hid'}" transform="translate(${x} ${y}) scale(1.25)"><rect x="-27" y="-35" width="54" height="70" rx="4" fill="#e3b750" stroke="#3a2608" stroke-width="3"/><use class="cvp" href="#cv-${bad > .6 ? 3 : bad > .25 ? 2 : 1}" x="-20" y="-28" width="40" height="56"/><rect x="-20" y="-28" width="40" height="56" fill="none" stroke="#6b4710" stroke-width="2"/>${bad > .25 ? '<path d="M-15 -23L3 5" stroke="#d3303c" stroke-width="3"/>' : ''}${bad > .6 ? '<path d="M14 -21L-8 13" stroke="#d3303c" stroke-width="3"/>' : ''}<circle cx="22" cy="32" r="17" fill="#1b120a" stroke="#f6dc8e" stroke-width="2.500"/><text x="22" y="41" fill="#f6dc8e">${c.hp}</text></g>`;
 }
 function wardSvg(n, on) {
   const R = NR + 14, r0 = NR + 11, r1 = NR - 3; let h = '';
@@ -2355,10 +2363,12 @@ const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logi
   void: .38, poker: .45, ihand: .34, breath: .4, slip: .42, haunt: .45, strip: .5, money: .45, terror: .42,
   hcane: .35, trample: .55, fury: .42, facade: .3, method: .45, will: .55, elixir: .5, salt: .55, door: .45 };
 // герои, для которых картинок пока нет: img/art2/<карта>.webp появятся — убрать отсюда
-const NOART = new Set(['helsing', 'moriarty', 'dorian']);
-for (const [k, c] of Object.entries(E.CARDS)) if (NOART.has(c.hero)) ART2[k] = [c.hero, 0];
+const NOART = new Set();
+for (const [k, c] of Object.entries(E.CARDS)) if (['helsing', 'moriarty', 'dorian'].includes(c.hero)) ART2[k] = [c.hero, 0]; // нарезка: tools/cut-art3.py
 // сцены, где лицо у верхнего края кадра: окно карты чуть ниже картинки, срезаем низ, а не голову
-const HEADS = new Set(['boxing', 'deduce', 'disguise', 'drill', 'bridebite', 'darkwill', 'tempest', 'thrall', 'rock', 'madrage', 'accomplice', 'bloodnight', 'double', 'friend', 'lab', 'nightwalk']);
+const HEADS = new Set(['boxing', 'deduce', 'disguise', 'drill', 'bridebite', 'darkwill', 'tempest', 'thrall', 'rock', 'madrage', 'accomplice', 'bloodnight', 'double', 'friend', 'lab', 'nightwalk',
+  'revolver', 'nest', 'wary', 'garlic', 'physician', 'alibi', 'mutual', 'recruit', 'agents', 'decoy', 'visit', 'bludgeon',
+  'outburst', 'smile', 'infamy', 'youth', 'aphorism', 'boyface', 'crowd', 'invite', 'blackmail']);
 function artStyle(k) {
   if (ART2[k]) return `background:#111 url(img/art2/${k}.webp) 50% ${HEADS.has(k) ? 0 : 50}%/cover`; // новые карты: по файлу на кадр, кадр уже в пропорциях окна
   const a = ART[k];
