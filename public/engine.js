@@ -4,6 +4,7 @@
 
   // ---------- Поля ----------
   // Клетка на стыке зон принадлежит всем им. starts — стартовые углы: [герой, помощник1, помощник2, помощник3].
+  // newSlots[n] — то же, если за столом есть новый герой (Хельсинг, Мориарти, Дориан); партии четырёх первых героев не меняются.
   // seatSlots[n] — какой угол занимает каждое место (A, B, C, D) в партии на n игроков.
   function makeBoard(d) {
     const KEYS = Object.keys(d.named), IDX = Object.fromEntries(KEYS.map((k, i) => [k, i]));
@@ -21,7 +22,7 @@
       links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
-      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots, heroInit: d.heroInit,
+      starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, newSlots: d.newSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots, heroInit: d.heroInit,
     };
   }
 
@@ -59,7 +60,7 @@
     // 0–3 — старты 1.0; 4–8 — для 3–4 игроков: герои на равных расстояниях друг от друга
     starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0'],
       ['G3', 'G2', 'G1', 'GS2'], ['D1', 'D2', 'D0', 'BR'], ['P3', 'P5', 'P0', 'P1'], ['M3', 'M0', 'M2', 'C0'], ['G0', 'G1', 'G2', 'GS']],
-    seatSlots: { 2: [0, 1], 3: [5, 6, 7], 4: [4, 6, 7, 5] }, teamSlots: [7, 8, 6, 5],
+    seatSlots: { 2: [0, 1], 3: [5, 0, 2], 4: [4, 6, 7, 5] }, newSlots: { 3: [5, 6, 7], 4: [5, 7, 3, 0] }, teamSlots: [7, 8, 6, 5],
     // вчетвером у каждого героя свой угол и своё место в очереди хода
     heroSlots: { 4: { holmes: 3, dracula: 2, griffin: 1, jekyll: 0 } }, heroInit: { 4: ['holmes', 'griffin', 'dracula', 'jekyll'] },
   });
@@ -110,7 +111,7 @@
     // 0–3 — старты дуэли и запасные; 4–7 — кухня, кабинет, оранжерея, лабиринт: попарно в 6 шагах (для 3–4 игроков)
     starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4'],
       ['K1', 'K0', 'K2', 'W0'], ['S2', 'S1', 'S0', 'B1'], ['C1', 'C0', 'IV', 'Y5'], ['MZ2', 'MZ1', 'MZ4', 'F0']],
-    seatSlots: { 2: [6, 3], 3: [3, 6, 4], 4: [2, 6, 7, 0] }, teamSlots: [6, 4, 7, 5],
+    seatSlots: { 2: [6, 3], 3: [7, 6, 4], 4: [2, 6, 7, 0] }, newSlots: { 3: [5, 1, 3], 4: [3, 1, 4, 2] }, teamSlots: [6, 4, 7, 5],
     heroSlots: { 4: { holmes: 2, dracula: 6, griffin: 7, jekyll: 0 } }, heroInit: { 4: ['holmes', 'griffin', 'dracula', 'jekyll'] },
   });
 
@@ -219,7 +220,7 @@
     terror:    { hero: 'griffin', n: 1, name: 'Царство террора', type: 'trick', val: 0, who: 'hero', text: 'Следующая атака Гриффина в этот ход: +2.' },
     rock:      { hero: 'griffin', n: 3, name: 'Брошенный камень', type: 'atk', val: 3, who: 'hero', text: 'Атака по врагу в 2 клетках, не в тумане.' },
     madrage:   { hero: 'griffin', n: 2, name: 'Ярость безумца', type: 'atk', val: 3, who: 'hero', text: 'Если Гриффин виден: +2.' },
-    bandage:   { hero: 'griffin', n: 2, name: 'Окровавленные бинты', type: 'def', val: 3, who: 'hero', text: 'Если Гриффин виден: +2.' },
+    bandage:   { hero: 'griffin', n: 2, name: 'Окровавленные бинты', type: 'def', val: 2, who: 'hero', text: 'Если Гриффин виден: +2.' },
     accomplice:{ hero: 'griffin', n: 2, name: 'Тайный сообщник', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты, сбросьте самую старую в руке.' },
     empty:     { hero: 'griffin', n: 1, name: 'Подножка', type: 'def', val: 2, who: 'hero', text: '' },
     coldcalc:  { hero: 'griffin', n: 2, name: 'Холодный расчёт', type: 'uni', val: 2, who: 'hero', text: '' },
@@ -227,30 +228,30 @@
     hcane:     { hero: 'jekyll', n: 2, name: 'Тяжёлая трость', type: 'atk', val: 4, who: 'hyde', text: '' },
     trample:   { hero: 'jekyll', n: 3, name: 'Растоптать', type: 'atk', val: 3, who: 'hyde', text: 'Против помощника: +2 к атаке.' },
     fury:      { hero: 'jekyll', n: 2, name: 'Звериная ярость', type: 'uni', val: 2, who: 'hyde', text: 'Если у Хайда меньше половины здоровья: +2.' },
-    facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 4, who: 'jekyll', text: '' },
+    facade:    { hero: 'jekyll', n: 3, name: 'Респектабельный фасад', type: 'def', val: 3, who: 'jekyll', text: '' },
     method:    { hero: 'jekyll', n: 2, name: 'Научный метод', type: 'uni', val: 1, who: 'jekyll', text: '+2 в защите. После боя возьмите 1 карту.' },
     will:      { hero: 'jekyll', n: 1, name: 'Завещание', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил лечит 2. Возьмите 1 карту.' },
     elixir:    { hero: 'jekyll', n: 2, name: 'Эликсир', type: 'trick', val: 0, who: 'jekyll', text: 'Джекил становится Хайдом и идёт до 3 клеток.' },
     salt:      { hero: 'jekyll', n: 1, name: 'Белая соль', type: 'trick', val: 0, who: 'any', text: 'Смените облик бесплатно. Возьмите 1 карту.' },
-    nightwalk: { hero: 'jekyll', n: 2, name: 'Ночная прогулка', type: 'atk', val: 6, who: 'hyde', text: 'Если рядом с целью нет её союзников: +2.' },
+    nightwalk: { hero: 'jekyll', n: 3, name: 'Ночная прогулка', type: 'atk', val: 6, who: 'hyde', text: 'Если рядом с целью нет её союзников: +2.' },
     bloodnight:{ hero: 'jekyll', n: 1, name: 'Кровавая ночь', type: 'atk', val: 4, who: 'hyde', text: 'После боя Хайд получает 1 урон.' },
     friend:    { hero: 'jekyll', n: 2, name: 'Верный друг', type: 'def', val: 2, who: 'jekyll', text: 'После боя возьмите 1 карту.' },
     lab:       { hero: 'jekyll', n: 2, name: 'Лаборатория', type: 'trick', val: 0, who: 'jekyll', text: 'Возьмите 2 карты.' },
     letter:    { hero: 'jekyll', n: 2, name: 'Письмо доктору', type: 'trick', val: 0, who: 'any', text: 'Лечит 1. Смените облик бесплатно (это смена облика за ход).' },
     double:    { hero: 'jekyll', n: 2, name: 'Двойная жизнь', type: 'uni', val: 4, who: 'any', text: '' },
-    door:      { hero: 'jekyll', n: 3, name: 'Дверь в переулке', type: 'def', val: 2, who: 'any', text: 'После боя: отойдите до 2 клеток.' },
+    door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 2, who: 'any', text: 'После боя: отойдите до 2 клеток.' },
     // Ван Хельсинг
     revolver:  { hero: 'helsing', n: 2, name: 'Револьвер профессора', type: 'atk', val: 3, who: 'hero', text: '' },
     stake:     { hero: 'helsing', n: 2, name: 'Кол и молоток', type: 'atk', val: 5, who: 'hero', text: 'Только по врагу на соседней клетке.' },
     hknife:    { hero: 'helsing', n: 2, name: 'Охотничий нож', type: 'atk', val: 3, who: 'hero', text: 'Если цель в капкане: +2.' },
     nest:      { hero: 'helsing', n: 3, name: 'Слуги не спасут', type: 'atk', val: 3, who: 'hero', text: 'Если у врага на поле есть помощник: +2.' },
     wary:      { hero: 'helsing', n: 2, name: 'Осторожный охотник', type: 'atk', val: 3, who: 'hero', text: 'После боя: Ван Хельсинг отходит на 1 клетку.' },
-    openmind:  { hero: 'helsing', n: 3, name: 'Открытый разум', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
+    openmind:  { hero: 'helsing', n: 3, name: 'Открытый разум', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту, напарник лечит 2.' },
     crucifix:  { hero: 'helsing', n: 2, name: 'Серебряное распятие', type: 'uni', val: 2, who: 'hero', text: 'В защите от соседнего врага: +2.' },
     garlic:    { hero: 'helsing', n: 3, name: 'В укрытии', type: 'def', val: 3, who: 'hero', text: 'От выстрела издалека: +2.' },
     campfire:  { hero: 'helsing', n: 2, name: 'Венок из чеснока', type: 'def', val: 2, cap: 1, who: 'hero', text: 'Урон не больше 1. После боя соседний атакующий отступает на 1 клетку.' },
     physician: { hero: 'helsing', n: 2, name: 'Опыт врача', type: 'def', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
-    satchel:   { hero: 'helsing', n: 1, name: 'Саквояж профессора', type: 'trick', val: 0, who: 'hero', text: 'Ван Хельсинг лечит 2.' },
+    satchel:   { hero: 'helsing', n: 1, name: 'Саквояж профессора', type: 'trick', val: 0, who: 'hero', text: 'Ван Хельсинг и его напарник лечат по 2.' },
     telegram:  { hero: 'helsing', n: 2, name: 'Телеграмма в Амстердам', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     timetable: { hero: 'helsing', n: 1, name: 'Расписание поездов', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 1 карту. Ван Хельсинг идёт до 3 клеток.' },
     flowers:   { hero: 'helsing', n: 2, name: 'Расставить капканы', type: 'trick', val: 0, who: 'hero', text: 'Поставьте до 2 капканов в 3 шагах от Ван Хельсинга.' },
@@ -278,8 +279,8 @@
     outburst:  { hero: 'dorian', n: 3, name: 'Порыв ярости', type: 'atk', val: 4, who: 'hero', text: '' },
     smile:     { hero: 'dorian', n: 3, name: 'Обезоруживающая улыбка', type: 'atk', val: 3, who: 'hero', text: 'Текст карты защиты не действует.' },
     infamy:    { hero: 'dorian', n: 2, name: 'Дурная слава', type: 'atk', val: 3, who: 'hero', text: 'Если у портрета 3 прочности или меньше: +2.' },
-    youth:     { hero: 'dorian', n: 3, name: 'Вечная молодость', type: 'uni', val: 3, who: 'hero', text: '' },
-    aphorism:  { hero: 'dorian', n: 3, name: 'Афоризм лорда Генри', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
+    youth:     { hero: 'dorian', n: 3, name: 'Вечная молодость', type: 'uni', val: 3, who: 'hero', text: 'После боя: если Дориан один против нескольких героев, он лечит 1.' },
+    aphorism:  { hero: 'dorian', n: 3, name: 'Афоризм лорда Генри', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту. Один против нескольких героев — ещё и лечит 1.' },
     manners:   { hero: 'dorian', n: 1, name: 'Безупречные манеры', type: 'def', val: 3, who: 'hero', text: '' },
     boyface:   { hero: 'dorian', n: 3, name: 'Лицо юноши', type: 'def', val: 2, cap: 1, who: 'hero', text: 'Рука врага дрогнет: урон не больше 1.' },
     crowd:     { hero: 'dorian', n: 3, name: 'Сквозь толпу гостей', type: 'def', val: 3, cap: 2, who: 'hero', text: 'Урон не больше 2. После боя: поменяйтесь местами с соседним атакующим.' },
@@ -293,15 +294,10 @@
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
   const RULES = { 
-    // поправка к здоровью вне дуэли: карты во всех режимах одинаковы, а силу героев в схватке и парах ровняет здоровье
-    modeHp: {
-      ffa3: { dracula: 2, griffin: -2, jekyll: -2, helsing: -1, moriarty: 1, dorian: 2 },
-      ffa4: { holmes: -1, dracula: 1, griffin: -3, jekyll: -2, helsing: 1, moriarty: 1, dorian: 1 },
-      teams: { holmes: -2, dracula: 1, jekyll: -1, helsing: 5, moriarty: -1 },
-    },
-    invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 0, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: false, ban3: [],
+    invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [],
     canvasHp: 7, canvasFar: 4, canvasShield: 2, inviteRange: 3, invitePush: 2, spoilHero: 3, spoilSide: 2, spoilShock: 2, atticRange: 3, sniperRange: 3, planMax: 2, planBlind: true, wardMax: 3, wardRange: 2 }; // капканы: сколько на поле и как далеко ставить
   const COST = { move: 1, attack: 2, trick: 1, transform: 1, reload: 1, plan: 1, spoil: 1 };
+  const NEW_HEROES = ['helsing', 'moriarty', 'dorian'];
   const SEATS = ['A', 'B', 'C', 'D'];
 
   // ---------- RNG ----------
@@ -315,8 +311,6 @@
 
   // ---------- Создание партии ----------
   // opts: { seed, board: 'london'|'manor', heroes: ['holmes','dracula',...] | A,B,C,D, mode: 'duel'|'ffa'|'teams', first }
-  // поправка к здоровью бойца в схватке втроём, вчетвером и «2 на 2»: в дуэли её нет
-  const modeHp = (mode, n, board, id) => { const m = RULES.modeHp[mode === 'ffa' ? 'ffa' + n : mode] || {}; return (m[id] || 0) + ((m[board] || {})[id] || 0); };
 
   function newGame(opts) {
     const o = Object.assign({ seed: Date.now() >>> 0, board: 'london', mode: null, first: null }, opts || {});
@@ -331,6 +325,7 @@
     const mode = n === 2 ? 'duel' : (o.mode === 'teams' && n === 4 ? 'teams' : 'ffa');
     const order = SEATS.slice(0, n);
     const B = BOARDS[o.board];
+    const seatSlots = (heroes.some(h => NEW_HEROES.includes(h)) && B.newSlots[n]) || B.seatSlots[n];
     const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: B.fogStart.slice(), round: 1, log: [], winner: null, winners: null, seq: 0, wards: [] };
     order.forEach((p, i) => { s.team[p] = mode === 'teams' ? (i % 2 ? 'B' : 'A') : p; });
     order.forEach((p, i) => {
@@ -343,10 +338,9 @@
       if (hero === 'griffin') s.players[p].seen = false;
       if (hero === 'helsing') s.players[p].loaded = true;
       if (hero === 'moriarty') s.players[p].plans = []; // планы на столе: [{ id, k }], старший первым
-      const slot = B.starts[(mode === 'teams' ? B.teamSlots : B.seatSlots[n])[i]];
-      const hpOf = f => f.hp + modeHp(mode, n, o.board, f.id);
+      const slot = B.starts[(mode === 'teams' ? B.teamSlots : seatSlots)[i]];
       HEROES[hero].fighters.forEach((f, j) => {
-        const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: hpOf(f), max: hpOf(f), speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
+        const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
         if (f.forms) F.form = 'jekyll';
       });
     });
@@ -354,7 +348,7 @@
     // 3–4 игрока: углы раздаются по очереди хода — первым выходит тот, кому дальше всех идти до гущи событий
     if (RULES.slotByOrder && n > 2 && mode !== 'teams') {
       const fi = order.indexOf(s.first);
-      order.forEach((p, i) => { const slot = B.starts[B.seatSlots[n][(i - fi + n) % n]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
+      order.forEach((p, i) => { const slot = B.starts[seatSlots[(i - fi + n) % n]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
     }
     // опыт: у каждого героя свой стартовый угол (heroSlots[n][герой])
     // свои углы заданы не для всех героев: если в партии есть новый герой, остаётся общая раздача по очереди хода
@@ -482,6 +476,10 @@
   // ---------- Планы Мориарти ----------
   // событие в ход врага p: срабатывает один план — подходящий, который лежит дольше
   const PLAN_ON = { alley: 'step', van: 'step', decoy: 'attack', bribe: 'trick', arson: 'wound' };
+  // живой герой напарника в «2 на 2»; в остальных режимах его нет
+  const mateHero = (s, p) => Object.values(s.fighters).find(x => x.hero && x.alive && x.owner !== p && !isFoe(s, p, x.owner));
+  // один против нескольких героев: втроём и вчетвером, а в «2 на 2» — если напарник выбыл
+  const alone = (s, p) => !mateHero(s, p) && foesOf(s, p).filter(x => x.hero).length > 1;
   const besideSide = (s, q, node) => fightersOf(s, q).some(x => !x.hero && bd(s).adj[node].includes(x.node));
   const decoyFor = (s, q) => { const h = heroOf(s, q); return fightersOf(s, q).filter(x => !x.hero && dist(x.node, h.node, s) <= 3).sort((a, b) => dist(a.node, h.node, s) - dist(b.node, h.node, s) || b.hp - a.hp)[0]; };
   function planFits(s, q, k, on, x) {
@@ -1107,7 +1105,7 @@
     if (k === 'thrall' || k === 'lab') draw(s, p, 2);
     if (k === 'accomplice') { draw(s, p, 2); if (!s.winner && !P.out && P.hand.length) { const x = P.hand.shift(); P.discard.push(x); log(s, `В сброс уходит «${CARDS[x.k].name}».`); } }
     if (k === 'letter') { heal(s, user, 1); if (!s.shifted) { s.shifted = true; setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); } }
-    if (k === 'satchel') heal(s, user, 2);
+    if (k === 'satchel') { heal(s, user, 2); heal(s, mateHero(s, p), 2, 'помощь Ван Хельсинга'); }
     if (k === 'agents' || k === 'blackmail') draw(s, p, 2);
     if (k === 'opium') { heal(s, user, 3); sin(s, p); }
     if (k === 'yellow') { discardRandom(s, s.fighters[a.target].owner, 'Жёлтая книга'); draw(s, p, 1); if (!s.winner && !P.out) sin(s, p); }
@@ -1179,6 +1177,8 @@
         if (c.k === 'disguise' && f === def) retreat(s, def, 2, att.node);
         if (c.k === 'friend') draw(s, p, 1);
         if (c.k === 'openmind' || c.k === 'physician') draw(s, p, 1);
+        if (c.k === 'openmind') heal(s, mateHero(s, p), 2, 'помощь Ван Хельсинга');
+        if ((c.k === 'aphorism' || c.k === 'youth') && alone(s, p)) heal(s, f, 1);
         if (c.k === 'asteroid' || c.k === 'aphorism') draw(s, p, 1);
         if (c.k === 'murder') sin(s, p);
         if (c.k === 'crowd' && f === def && att.alive && def.alive && bd(s).adj[def.node].includes(att.node)) { const n = def.node; def.node = att.node; att.node = n; log(s, 'Дориан проскальзывает мимо и меняется местами с атакующим.'); }
@@ -1429,7 +1429,7 @@
     if (pick('attic') && s.energy !== 2 && s.canvas.known && foes.some(d => dist(d.node, s.canvas.node, s) <= 3)) return pick('attic');
     if (pick('recruit') && ['strangler', 'brute'].some(id => s.fighters[id] && !s.fighters[id].alive) && ADJ[mh.node].some(n => !occupied(s, n))) return pick('recruit');
     if (pick('visit') && s.energy !== 2) return tricks.find(a => a.target === eh.id && P.hand.find(c => c.id === a.card).k === 'visit') || pick('visit');
-    if (pick('satchel') && mh.max - mh.hp >= 2) return pick('satchel');
+    if (pick('satchel') && [mh, mateHero(s, p)].some(x => x && x.max - x.hp >= 2)) return pick('satchel');
     if (pick('wildrose')) return pick('wildrose');
     if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
     if (pick('coffin') && mh.max - mh.hp >= (inFog(s, mh.node) ? 3 : 6)) return pick('coffin');
@@ -1536,7 +1536,7 @@
 
   const api = {
     BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
-    newGame, modeHp, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
+    newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, canPlan, viewFor, hideNodes, canvasOf, canvasGoals, spoilers, canSpoil, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
