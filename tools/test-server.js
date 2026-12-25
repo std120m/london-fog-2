@@ -127,6 +127,8 @@ async function fullGame(cfg, label) {
   await fullGame({ board: 'manor', heroes: ['holmes', 'griffin', 'jekyll', 'dracula'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA: 3 человека + бот');
   await fullGame({ board: 'london', heroes: ['griffin', 'holmes', 'dracula', 'jekyll'], mode: 'teams', bots: ['B', 'D'] }, 'Лондон 2 на 2: 2 человека + 2 бота');
   await fullGame({ board: 'manor', heroes: ['jekyll', 'dracula', 'holmes', 'griffin'], mode: 'teams', bots: [] }, 'Особняк 2 на 2: 4 человека');
+  await fullGame({ board: 'london', heroes: ['helsing', 'dracula'], bots: [] }, 'Лондон 2: Ван Хельсинг');
+  await fullGame({ board: 'manor', heroes: ['helsing', 'griffin', 'jekyll', 'holmes'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA с Ван Хельсингом');
   console.log(`\nИтого: верно ${ok}, ошибок ${bad}`);
   process.exit(bad ? 1 : 0);
 })();

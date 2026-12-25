@@ -155,7 +155,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 .seat .snum{display:grid;justify-items:center;gap:2px;font:800 15px "Alegreya SC",serif;color:var(--brass-hi);min-width:62px;text-align:center}
 .seat .snum i{font:600 12px "Alegreya Sans",sans-serif;font-style:normal;color:var(--dim)}
 .seat .team{font:800 12px "Alegreya SC",serif;padding:2px 8px;border-radius:10px;color:#1a0f06;background:var(--tcol)}
-.hchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
 .hchip{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;padding:4px 8px 4px 4px;min-height:52px;font:700 14px/1.1 "Alegreya SC",serif;text-align:start;color:var(--ink);text-shadow:none}
 .hchip svg{width:44px;height:44px;filter:drop-shadow(0 2px 3px #000)}
 .hchip[aria-pressed=true]{box-shadow:0 0 0 2px var(--hc),0 0 18px color-mix(in srgb,var(--hc) 70%,transparent),0 6px 12px #0009;color:#fff}
@@ -170,7 +170,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
   .seat{grid-template-columns:minmax(0,1fr) auto;gap:8px}
   .seat .snum{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-items:start;text-align:start;min-width:0}
   .seat .ctl{grid-column:2;grid-row:1}.ctl button,.ctl .you{min-width:0;padding-left:12px;padding-right:12px}
-  .hchips{grid-column:1/3;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .hchips{grid-column:1/3;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px}
   .hchip{grid-template-columns:1fr;justify-items:center;text-align:center;padding:5px 2px;gap:3px;font-size:12px}
   .hchip svg{width:40px;height:40px}
   .hchip .hl{display:none}.hchip .hs{display:block}
@@ -606,8 +606,19 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .frow .fog{display:block;font-size:11px;line-height:1.1}
 
 /* 2.0: новые герои, поле «Особняк», 3–4 игрока */
-.card.c-griffin{--hc:#2b7c8a}.card.c-jekyll{--hc:#6c7a1c}
+.card.c-griffin{--hc:#2b7c8a}.card.c-jekyll{--hc:#6c7a1c}.card.c-helsing{--hc:#a8662c}
+/* картинки карты ещё нет — значок типа на тёмном фоне */
+.card .c-art.noart{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#6b4522,#1d1209)}
+.card .c-art.noart::before{display:none}
+.card .c-art.noart svg{width:34%;height:auto;max-height:74%;color:#e8c26a;opacity:.75}
+/* заслоны Ван Хельсинга */
+.reach-ring.ward{stroke:#b9e08a}
+.reach-hit.ward{fill:#b9e08a}
+.wardm{pointer-events:none}
+.wardm.on .wring{animation:pulse 1.1s ease-in-out infinite}
 .pmeta .chip.state{font:800 11.5px "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px}
+.chip.state.lod{background:#4a2c10;color:#ffdcae;box-shadow:inset 0 0 0 1px #e8a24a}
+.chip.state.unl{background:#2a2320;color:#cbb9a4;box-shadow:inset 0 0 0 1px #7d6a55}
 .chip.state.inv{background:#123c44;color:#bff4ff;box-shadow:inset 0 0 0 1px #6fd6e8}
 .chip.state.cord{background:#4a1612;color:#ffd2c8;box-shadow:inset 0 0 0 1px #e0705c}
 .chip.state.sus{background:#3a3410;color:#ffeea0;box-shadow:inset 0 0 0 1px #d8c050}
@@ -783,6 +794,12 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 /* ===== широкий экран: поле | герои и журнал; рука | панель хода ===== */
 #control{display:contents}
 body.wide #control.choosing #acts{display:none}
+/* пять-шесть действий (смена облика, заслон, перезарядка) — кнопки ниже, чтобы «Закончить ход» было видно без прокрутки */
+body.wide #acts:has(.act:nth-child(5)){gap:6px}
+body.wide #acts:has(.act:nth-child(5)) .act{min-height:42px;padding:3px 8px 3px 5px;grid-template-columns:32px minmax(0,1fr)}
+body.wide #acts:has(.act:nth-child(5)) .med{width:30px;height:30px}
+body.wide #acts:has(.act:nth-child(5)) .med svg{width:18px;height:18px}
+body.wide #acts:has(.act:nth-child(5)) .t{font-size:14px;line-height:1.05}
 /* защита: окно по центру поверх затемнённого поля, рука остаётся видна и доступна */
 body.wide.defending #game::after{content:"";position:fixed;inset:0;z-index:44;background:radial-gradient(ellipse at 50% 35%,#0006,#000c);animation:fadein .2s}
 body.wide.defending #control{position:fixed;z-index:45;left:50%;top:clamp(64px,11vh,150px);transform:translateX(-50%);width:min(540px,92vw);max-height:none;overflow:visible;
@@ -876,6 +893,10 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     <symbol id="p-jekyll" viewBox="390 110 600 600"><g clip-path="url(#cp-jekyll)"><image href="img/jekyll.webp" width="1254" height="1254"/></g></symbol>
     <clipPath id="cp-hyde"><circle cx="760" cy="540" r="320"/></clipPath>
     <symbol id="p-hyde" viewBox="440 220 640 640"><g clip-path="url(#cp-hyde)"><image href="img/hyde.webp" width="1254" height="1254"/></g></symbol>
+    <!-- временный портрет: заменить на img/helsing.webp -->
+    <symbol id="p-helsing" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#3a2614"/><circle cx="50" cy="50" r="50" fill="#e8a24a" opacity=".22"/><path d="M8 100c3-22 18-30 42-30s39 8 42 30z" fill="#241812"/><path d="M36 70l14 14 14-14 6 6-20 24-20-24z" fill="#4c3220"/><path d="M42 68h16v10l-8 8-8-8z" fill="#efe6d2"/><path d="M29 40c0-17 9-25 21-25s21 8 21 25c0 19-9 33-21 33S29 59 29 40z" fill="#d9a27a"/><path d="M27 42c-3-22 9-33 24-33 14 0 25 10 22 33-3-9-6-14-9-17-9 3-20 3-27-1-5 4-8 9-10 18z" fill="#a4481c"/><path d="M34 41c4-4 9-4 13-1M53 40c4-3 9-3 13 1" stroke="#8a3a14" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="41" cy="46" r="2.2" fill="#22334f"/><circle cx="59" cy="46" r="2.2" fill="#22334f"/><path d="M50 46l-3 10h6" stroke="#9a6644" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M42 63c5 2 11 2 16 0" stroke="#7a3b2a" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><g fill="currentColor"><circle cx="12" cy="6.600" r="2"/><circle cx="16.700" cy="9.300" r="2"/><circle cx="16.700" cy="14.700" r="2"/><circle cx="12" cy="17.400" r="2"/><circle cx="7.300" cy="14.700" r="2"/><circle cx="7.300" cy="9.300" r="2"/></g></symbol>
+    <symbol id="i-ward" viewBox="0 0 24 24"><path d="M12 2.2v2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 4c-3.8 0-5.6 2.8-5.6 6.4 0 4-1 5.4-2.6 6.8h16.4c-1.6-1.4-2.6-2.8-2.6-6.8C17.6 6.800 15.800 4 12 4z" fill="currentColor"/><circle cx="12" cy="19.800" r="2.200" fill="currentColor"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v6.2L4.6 18.4c-.9 1.6.3 3.1 1.9 3.1h11c1.6 0 2.8-1.5 1.9-3.1L14 8.7V2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.6 15h10.8l1.6 3.1c.5 1-.2 1.9-1.2 1.9H6.2c-1 0-1.7-.9-1.2-1.9z" fill="currentColor"/><circle cx="11" cy="12" r="1" fill="currentColor"/><circle cx="13.6" cy="10.2" r=".7" fill="currentColor"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 6.2a2.7 2.7 0 0 0-1.4 5L9.6 17.6h4.8l-1-6.4A2.7 2.7 0 0 0 12 6.2z" fill="#1a0f06"/></symbol>
     <symbol id="i-stairs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M5.5 17.5h4v-3.5h3.5v-3.5h3.5V7h2" fill="none" stroke="#1a0f06" stroke-width="2.2" stroke-linejoin="round"/></symbol>
@@ -949,19 +970,21 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт. Когда сходят все, раунд (круг) окончен.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
-        <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон стреляет на 2 клетки, но не по цели в тумане; Гриффин картой «Брошенный камень» тоже бьёт на 2 клетки. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
+        <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон и Ван Хельсинг стреляют на 2 клетки, но не по цели в тумане; Гриффин картой «Брошенный камень» тоже бьёт на 2 клетки. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
         <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
         <li><b>Человек-невидимка.</b> Пока Гриффина не ранили, он невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, в ближнем бою к его защите +1, а Хайд бьёт его вслепую (+1 вместо +2). Раненый, он на виду целый круг — и в свой ход тоже, пока ход не вернётся к тому, в чей ход его ранили: по нему можно стрелять и бить приёмами, защита без +1, а карты «если Гриффин невидим» не дают бонуса. Ранил себя сам в свой ход — на виду до своего следующего хода. Карта «Сбросить одежду» (только после атаки и когда у Гриффина меньше половины здоровья): +2 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
+        <li><b>Ван Хельсинг: перезарядка.</b> Выстрел по врагу в 2 клетках разряжает револьвер. Чтобы снова стрелять издалека, перезарядите его — 1 фонарь, в любой ход. По врагу на соседней клетке он бьёт и без патронов, и такой удар револьвер не разряжает. Партию начинает заряженным.</li>
+        <li><b>Ван Хельсинг: заслоны.</b> Раз в ход он бесплатно ставит заслон на свободную клетку в 2 шагах от себя; на поле их не больше 3, лишний заменяет самый старый. Профессор готовит место и для нечисти, и для людей: чеснок, освящённая облатка, а поперёк прохода — верёвка с колокольчиком. Враг, вошедший на заслон, останавливается: дальше в это перемещение не идёт. Пока он там стоит, в него можно стрелять даже в тумане (но невидимку издалека не достать). Когда враг уходит, заслон снимают. Своим заслон не мешает.</li>
         <li><b>Сила в бою</b> = число на карте + бонусы: улики Холмса, свойства карты («из тумана +2», «если Гриффин невидим +2»), сила Хайда +2, защита невидимки +1. После каждого боя окно показывает расклад: что из чего сложилось.</li>
         <li><b>Улики (Холмс).</b> В начале своего хода Холмс получает 1 улику (не больше 3), ещё дают карты «Логический вывод», «Уйти в тень», «Скрипка». В бою улики можно потратить: каждая +1 к карте. Атаковать без карты атаки нельзя, а защищаться можно и одними уликами: тогда защита = число улик.</li>
         <li><b>Колода кончилась.</b> У каждого героя колода из 30 карт. В конце хода рука добирается до 5 карт (Джекил — до 6). Если колода пуста, каждая недобранная карта — 1 урон герою: сыграли за ход 3 карты — 3 урона. Сброс обратно не замешивается, поэтому к концу долгой партии карты стоит беречь.</li>
         <li><b>Затянувшаяся партия.</b> С 12-го раунда: если рука полная, а за ход не сыграно ни одной карты, самая старая карта уходит в сброс и берётся новая.</li>
       </ul>
     </details>
-    <p class="legal">Независимая некоммерческая игра, не связанная с другими настольными или цифровыми играми и их издателями. Шерлок Холмс, доктор Ватсон, граф Дракула, Человек-невидимка, доктор Джекил и мистер Хайд — персонажи книг А. Конан Дойла, Б. Стокера, Г. Уэллса и Р. Л. Стивенсона, перешедших в общественное достояние. Правила, тексты карт, поле и иллюстрации созданы для этой игры.</p>
+    <p class="legal">Независимая некоммерческая игра, не связанная с другими настольными или цифровыми играми и их издателями. Шерлок Холмс, доктор Ватсон, граф Дракула, Человек-невидимка, доктор Джекил, мистер Хайд и профессор Ван Хельсинг — персонажи книг А. Конан Дойла, Б. Стокера, Г. Уэллса и Р. Л. Стивенсона, перешедших в общественное достояние. Правила, тексты карт, поле и иллюстрации созданы для этой игры.</p>
   </div>
 </section>
 
@@ -1044,15 +1067,16 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const TYPE = { atk: 'Атака', def: 'Защита', uni: 'Атака или защита', trick: 'Приём' };
 const TICON = { atk: 'i-sword', def: 'i-shield', uni: 'i-both', trick: 'i-trick' };
 const WHEN = { atk: 'Играйте, когда атакуете', def: 'Играйте, когда вас атакуют', uni: 'Годится и для атаки, и для защиты', trick: 'Играйте в свой ход за 1 фонарь' };
-const SIDE = { holmes: ['watson'], dracula: ['bride1', 'bride2', 'bride3'], griffin: [], jekyll: [] };
-const FNAME = { holmes: 'Холмс', watson: 'Ватсон', dracula: 'Дракула', bride1: 'Алая невеста', bride2: 'Бледная невеста', bride3: 'Тёмная невеста', griffin: 'Гриффин', jekyll: 'Джекил', hyde: 'Хайд' };
-const FCOL = { holmes: '#4a95d8', watson: '#5bb070', dracula: '#d8394a', bride1: '#ef6a72', bride2: '#bfe8f5', bride3: '#b98be8', griffin: '#7fd0de', jekyll: '#c9d86a' };
-const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f', griffin: '#23707e', jekyll: '#5f6d14' };
+const SIDE = { holmes: ['watson'], dracula: ['bride1', 'bride2', 'bride3'], griffin: [], jekyll: [], helsing: [] };
+const FNAME = { holmes: 'Холмс', watson: 'Ватсон', dracula: 'Дракула', bride1: 'Алая невеста', bride2: 'Бледная невеста', bride3: 'Тёмная невеста', griffin: 'Гриффин', jekyll: 'Джекил', hyde: 'Хайд', helsing: 'Ван Хельсинг' };
+const FCOL = { holmes: '#4a95d8', watson: '#5bb070', dracula: '#d8394a', bride1: '#ef6a72', bride2: '#bfe8f5', bride3: '#b98be8', griffin: '#7fd0de', jekyll: '#c9d86a', helsing: '#e8a24a' };
+const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f', griffin: '#23707e', jekyll: '#5f6d14', helsing: '#8f5522' };
 const HDESC = {
   holmes: '16 здоровья. Копит улики и усиливает ими любую карту. Ватсон (8 здоровья) стреляет издалека.',
   dracula: '13 здоровья. Лечится, нанося раны, сильнее в тумане. Три бесплотные невесты по 2 здоровья прикрывают господина.',
   griffin: `${E.HEROES.griffin.fighters[0].hp} здоровья, один. Невидим, пока не ранен: по нему не стреляют и не бьют приёмами, в ближнем бою он защищается лучше. Тяжело раненый, после удара может сбросить одежду — исчезнуть и появиться где угодно.`,
   jekyll: `${E.HEROES.jekyll.fighters[0].hp} здоровья, один. Раз за ход бесплатно меняет облик: Джекил осторожен и добирает 6 карт, Хайд быстр и бьёт на 2 сильнее.`,
+  helsing: `${E.HEROES.helsing.fighters[0].hp} здоровья, один. Стреляет на 2 клетки, но после выстрела перезаряжает револьвер. Раз в ход бесплатно ставит заслон: враг на нём останавливается, и туман его не прячет.`,
 };
 const fname = id => (S && S.fighters[id] ? S.fighters[id].name : FNAME[id]);
 const pid = f => (f.form === 'hyde' ? 'hyde' : f.id); // портрет бойца
@@ -1067,6 +1091,7 @@ function finfo(f) {
     dracula: 'Ближний бой. Жажда крови: лечит 1, когда ранит врага. Из тумана бьёт сильнее картой «Удар из тумана».',
     griffin: `Ближний бой. ${E.invisible(S, f) ? 'Сейчас невидим' : 'Сейчас на виду'}: невидимого нельзя атаковать издалека и выбирать целью приёмов, в ближнем бою к его защите +${r.invDef}.${f.away ? ' Сейчас исчез и вернётся в начале своего хода.' : ''}`,
     jekyll: f.form === 'hyde' ? `Хайд: скорость ${r.hydeSpeed}, +${r.hydeAtk} к атакам, выстрелы издалека ранят его на ${r.hydeShot} меньше. Играет только карты Хайда и общие.` : 'Джекил: скорость 2, добирает руку до 6 карт, играет только карты Джекила и общие.',
+    helsing: `${S.players[f.owner].loaded === false ? 'Револьвер разряжен: пока не перезарядит (1 фонарь), бьёт только вплотную. Заряженный стреляет' : 'Револьвер заряжен: стреляет'} на 2 клетки, но не по цели в тумане${B.walls ? ' и не сквозь стены' : ''}. Враг на заслоне — исключение: туман его не прячет. Раз в ход ставит заслон, на поле их не больше ${r.wardMax}.`,
   };
   return t[f.id] || 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
 }
@@ -1077,6 +1102,7 @@ const TEAM = {
   dracula: { edge: '#141013', shine: '#6d6470', rim: '#2a2328', bg: '#b3202c', bg2: '#5a0a12', fil: '#16090c' },
   griffin: { edge: '#0f2a30', shine: '#8fe0ec', rim: '#a9dfe8', bg: '#1d5a66', bg2: '#0a252b', fil: '#d8f6fb' },
   jekyll: { edge: '#2e3010', shine: '#d9e08a', rim: '#b8c25a', bg: '#4f5a14', bg2: '#1c2208', fil: '#eef4a8' },
+  helsing: { edge: '#4a2a10', shine: '#f0b878', rim: '#d08a48', bg: '#6e3f18', bg2: '#2a1608', fil: '#ffdcae' },
 };
 function mixHex(a, b, t) { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), C = p(b); return '#' + A.map((v, i) => Math.round(v + (C[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function edgeShade(team, k) { const t = TEAM[team]; const x = k / 9; return x > .88 ? '#e8c26a' : mixHex(t.edge, t.shine, Math.max(0, Math.sin(x * Math.PI)) * .75); }
@@ -1105,7 +1131,7 @@ const pt = (id, cls) => `<svg class="${cls === undefined ? 'pt' : cls}" viewBox=
 const lamp = on => `<svg class="lamp${on ? ' on' : ''}" viewBox="0 0 20 28"><use href="#lamp"/></svg>`;
 const hname = p => E.HEROES[S.players[p].hero].name;
 const SEATN = { A: 'Игрок 1', B: 'Игрок 2', C: 'Игрок 3', D: 'Игрок 4' };
-const HSHORT = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил' };
+const HSHORT = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил', helsing: 'Хельсинг' };
 const TCOL = { A: '#e8c26a', B: '#9fd8e8' };
 
 let mode = null;      // 'bot' (один человек и боты) | 'hot' (несколько человек за экраном) | 'net'
@@ -1461,7 +1487,7 @@ $('pass-ok').addEventListener('click', () => { $('pass').classList.add('hide'); 
 function confetti(hero) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = document.createElement('div'); box.id = 'confetti';
-  const CC = { holmes: ['#f6dc8e', '#e8b52c', '#fff3c4', '#4a95d8', '#c9973a'], dracula: ['#b3202c', '#7a0d18', '#e8475a', '#2a2328', '#f6dc8e'], griffin: ['#bff4ff', '#7fd0de', '#f6dc8e', '#e8eef0', '#2b7c8a'], jekyll: ['#d9e08a', '#9b4fd6', '#6fe08a', '#f6dc8e', '#5f6d14'] };
+  const CC = { holmes: ['#f6dc8e', '#e8b52c', '#fff3c4', '#4a95d8', '#c9973a'], dracula: ['#b3202c', '#7a0d18', '#e8475a', '#2a2328', '#f6dc8e'], griffin: ['#bff4ff', '#7fd0de', '#f6dc8e', '#e8eef0', '#2b7c8a'], jekyll: ['#d9e08a', '#9b4fd6', '#6fe08a', '#f6dc8e', '#5f6d14'], helsing: ['#e8a24a', '#b9e08a', '#f6dc8e', '#fff3c4', '#8f5522'] };
   const cols = CC[hero] || CC.holmes;
   let h = '';
   for (let i = 0; i < 70; i++) {
@@ -1797,9 +1823,11 @@ function actionState(v) {
   const h = E.heroOf(S, v);
   return {
     move: { ok: L.some(a => a.t === 'move'), why: S.energy < 1 ? 'Нет энергии' : `Каждый боец пройдёт до ${sp.length === 1 ? sp[0] : sp.join(' или ')} клеток` },
-    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => fname(a.target)))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? 'Рядом нет врага — сначала подойдите' : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
+    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => fname(a.target)))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? (P.loaded === false ? 'Револьвер разряжен: перезарядите или подойдите вплотную' : 'Рядом нет врага — сначала подойдите') : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
     trick: { ok: tr.length > 0, why: tr.length ? 'Зелёные карты срабатывают сразу' : S.energy < 1 ? 'Нет энергии' : !hasTricks ? 'В руке нет приёмов' : 'Сейчас приём не сработает' },
     shift: h && h.form ? { ok: L.some(a => a.t === 'transform'), why: S.shifted ? 'Облик уже менялся в этот ход' : h.form === 'jekyll' ? 'Стать Хайдом: быстрее и сильнее' : 'Стать Джекилом: защита и добор' } : null,
+    reload: P.hero === 'helsing' && P.loaded === false ? { ok: L.some(a => a.t === 'reload'), why: S.energy < 1 ? 'Нет энергии' : 'Чтобы снова стрелять на 2 клетки' } : null,
+    ward: P.hero === 'helsing' ? { ok: L.some(a => a.t === 'ward'), why: S.warded ? 'Заслон уже поставлен в этот ход' : L.some(a => a.t === 'ward') ? 'Бесплатно, раз за ход: остановит врага' : 'Рядом нет свободных клеток' } : null,
   };
 }
 
@@ -1871,6 +1899,7 @@ function renderPlates() {
     const clues = h === 'holmes' ? `<span title="Улики">${[0, 1, 2].map(i => `<svg class="glass${i < P.clues ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-glass"/></svg>`).join('')}</span>` : '';
     let state = '';
     if (h === 'griffin' && hf.alive) state = hf.away ? '<span class="chip state inv" title="Исчез с поля и вернётся в начале своего хода">исчез</span>' : E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен: его видно, пока ход не вернётся к ранившему — до этого по нему стреляют, бьют приёмами, а бонусы невидимости не действуют">на виду</span>';
+    if (h === 'helsing' && hf.alive) state = P.loaded === false ? '<span class="chip state unl" title="Выстрелил издалека: до перезарядки (1 фонарь) бьёт только вплотную">разряжен</span>' : '<span class="chip state lod" title="Может стрелять на 2 клетки">заряжен</span>';
     if (hf.form && hf.alive) state = hf.form === 'hyde' ? '<span class="chip state hyde">Хайд</span>' : '<span class="chip state jek">Джекил</span>';
     if (hf.alive && !hf.away && E.cordoned(S, hf.node)) state += `<span class="chip state cord" title="${esc(E.cordonIdle(S, p) ? 'Стоит в оцеплении: если до конца хода ни на кого не нападёт, потеряет ' + E.RULES.cordonDmg + ' здоровья' : 'Стоит в оцеплении, но в этом круге уже нападал — полиция его не трогает')}">оцепление</span>`;
     const sus = E.cordonSuspect(S);
@@ -1886,6 +1915,12 @@ function renderPlates() {
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
 }
 
+// заслон: венок из чеснока вокруг клетки и колокольчик на верёвке; когда на нём враг — венок краснеет
+function wardSvg(n, on) {
+  const R = NR + 13; let h = '';
+  for (let i = 0; i < 10; i++) { const a = i * 36 * Math.PI / 180, x = n.x + R * Math.cos(a), y = n.y + R * Math.sin(a); h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 36 + 90})"><path d="M0 -8c3 3 7 5 7 9s-3 6-7 6-7-2-7-6 4-6 7-9z" fill="#f6efdd" stroke="#4a3a20" stroke-width="1.5"/></g>`; }
+  return `<g class="wardm${on ? ' on' : ''}"><circle class="wring" cx="${n.x}" cy="${n.y}" r="${R}" fill="none" stroke="#1d2a0c" stroke-width="13"/><circle class="wring" cx="${n.x}" cy="${n.y}" r="${R}" fill="none" stroke="${on ? '#d8503c' : '#7fa04a'}" stroke-width="8"/>${h}<g transform="translate(${n.x - R * .72 - 17} ${n.y - R * .72 - 17})"><circle cx="17" cy="17" r="17" fill="#1d1209" stroke="#e8c26a" stroke-width="2.5"/><svg x="5" y="4" width="24" height="24" viewBox="0 0 24 24" color="#f6dc8e"><use href="#i-ward"/></svg></g></g>`;
+}
 function renderBoard(v) {
   const reach = new Set();
   const moving = canAct(v) && S.phase === 'move';
@@ -1914,6 +1949,9 @@ function renderBoard(v) {
     }
     h += '</g>';
   }
+  h += (S.wards || []).map(w => wardSvg(B.nodes[w.node], !!w.on)).join('');
+  const wardPick = canAct(v) && (S.phase === 'ward' || (S.phase === 'main' && ui.act === 'ward'));
+  if (wardPick) for (const a of E.legal(S, v)) if (a.t === 'ward') { const n = B.nodes[a.to]; h += `<circle class="reach-ring ward" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit ward" data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
   const riskOf = id => ui.sel && S.fighters[ui.sel] && S.fighters[ui.sel].hero && E.cordonRisk(S, v, id);
   for (const id of reach) { const n = B.nodes[id]; h += `<circle class="reach-ring${riskOf(id) ? ' risk' : ''}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/><circle class="reach-hit" data-n="${id}" cx="${n.x}" cy="${n.y}" r="${NR + 14}"/>`; }
   $('dyn').innerHTML = h;
@@ -1989,6 +2027,7 @@ $('stage').addEventListener('click', e => {
   if (!canAct(v)) return;
   const tok = e.target.closest('.puck'), nd = e.target.closest('.reach-hit');
   if (S.phase === 'place') { if (nd) { const h = E.heroOf(S, v); act({ t: 'place', f: h.id, to: +nd.dataset.n }); } return; }
+  if (S.phase === 'ward' || (S.phase === 'main' && ui.act === 'ward')) { if (nd) return act({ t: 'ward', to: +nd.dataset.n }); if (S.phase === 'ward' || !tok) return; }
   if (S.phase === 'move') {
     if (tok) { const f = S.fighters[tok.dataset.f]; if (f.owner === v && S.move.allowed.includes(f.id) && !S.move.moved.includes(f.id)) { ui.sel = f.id; render(); } return; }
     if (nd && ui.sel) act({ t: 'step', f: ui.sel, to: +nd.dataset.n });
@@ -2021,7 +2060,7 @@ $('stage').addEventListener('mousemove', e => {
     const n = B.nodes[+nd.dataset.n];
     const ls = B.links.filter(l => l.a === n.id || l.b === n.id).map(l => `${l.name}${l.heroOnly ? ' (только для героев)' : ''}. `).join('');
     const w = fogw(n.id);
-    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${E.cordoned(S, n.id) ? `Оцеплено полицией: герой, закончивший здесь ход и ни на кого не напавший в этом круге, теряет ${E.RULES.cordonDmg} здоровья. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
+    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${(S.wards || []).some(w => w.node === n.id) ? 'Заслон: враг Ван Хельсинга, войдя сюда, останавливается, и туман его не прячет. Уйдёт — заслон снимут. ' : ''}${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${E.cordoned(S, n.id) ? `Оцеплено полицией: герой, закончивший здесь ход и ни на кого не напавший в этом круге, теряет ${E.RULES.cordonDmg} здоровья. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
   }
   const tip = $('tip');
   if (!html) { tip.classList.add('hide'); return; }
@@ -2069,6 +2108,9 @@ function renderSide(v) {
     opts += ui.clues ? `<button class="main" data-a="nodef">${ic('i-glass')} Защититься уликами (+${ui.clues})</button>` : `<button class="danger" data-a="nodef">Не защищаться</button>`;
   } else if (S.phase === 'place') {
     setHint('Возвращение', 'Где появится Гриффин?', 'Нажмите на любую свободную клетку с золотым кольцом. Он вернётся невидимым.', 'go', 'move');
+  } else if (S.phase === 'ward') {
+    setHint('Чесночные цветы', S.wardStep.left > 1 ? 'Куда поставить заслоны?' : 'Ещё один заслон', `Нажмите на клетку с зелёным кольцом. Осталось поставить: ${S.wardStep.left}. На поле не больше ${E.RULES.wardMax}: лишний заменит самый старый.`, 'go', 'trick');
+    opts += `<button class="main" data-a="endWard">${ic('i-flag')} Больше не ставить</button>`;
   } else if (S.phase === 'move') {
     const left = S.move.allowed.filter(id => !S.move.moved.includes(id) && S.fighters[id].alive);
     setHint('Перемещение', ui.sel ? `Куда пойдёт ${fname(ui.sel)}?` : 'Перемещение', ui.sel ? `Нажмите на клетку с золотым кольцом.${left.length > 1 ? ' Чтобы сначала двинуть другого бойца, нажмите на его фигурку.' : ''} Можно и остаться на месте.` : 'Все бойцы походили.', 'go', 'move');
@@ -2103,13 +2145,17 @@ function renderSide(v) {
     } else if (ui.act === 'attack') {
       setHint('Атака · шаг 1 из 2', 'Выберите карту атаки', 'Подходящие карты в руке горят золотом. Число в медальоне — сила удара.', 'go', 'atk');
       opts += `<button data-a="cancel">${ic('i-back')} Отменить</button>`;
+    } else if (ui.act === 'ward') {
+      const mine = (S.wards || []).filter(w => w.p === v).length;
+      setHint('Заслон', 'Куда поставить заслон?', `Нажмите на клетку с зелёным кольцом: до ${E.RULES.wardRange} шагов от Ван Хельсинга.${mine >= E.RULES.wardMax ? ' На поле уже ' + mine + ': самый старый снимут.' : ''}`, 'go', 'trick');
+      opts += `<button data-a="cancel">${ic('i-back')} Отменить</button>`;
     } else if (ui.act === 'trick') {
       setHint('Приём', 'Выберите карту приёма', 'Приёмы горят золотом в руке. Каждый стоит 1 фонарь.', 'go', 'trick');
       opts += `<button data-a="cancel">${ic('i-back')} Отменить</button>`;
     } else {
       const mh = E.heroOf(S, v), risk = mh && mh.alive && !mh.away && E.cordonRisk(S, v, mh.node);
       const riskTip = () => `${mh.name} в оцеплении: кто закончит здесь ход, ни на кого не напав, теряет ${E.RULES.cordonDmg} здоровья. ` + (st.attack.ok && st.move.ok ? 'Нападите на врага рядом — тех, кто в драке, полиция не трогает, — или уйдите.' : st.attack.ok ? 'Можно напасть на врага рядом — тогда полиция не тронет.' : st.move.ok ? 'Напасть сейчас не выйдет — уходите из оцепления.' : 'Энергии не осталось — урона не избежать.');
-      const next = risk ? riskTip() : st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? 'Подойдите к врагу: нажмите «Идти».' : 'Энергия кончилась — закончите ход.';
+      const next = risk ? riskTip() : st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? 'Подойдите к врагу: нажмите «Идти».' : st.ward && st.ward.ok ? 'Энергия кончилась. Заслон можно поставить бесплатно.' : 'Энергия кончилась — закончите ход.';
       setHint(`Энергия: ${S.energy} из 3`, 'Что делаем?', next, 'go');
     }
     const idle = !ui.act && !ui.card;
@@ -2117,6 +2163,8 @@ function renderSide(v) {
     acts += actBtn('attack', 'i-sword', 'Атаковать', 2, st.attack, ui.act === 'attack', idle && st.attack.ok);
     acts += actBtn('trick', 'i-trick', 'Сыграть приём', 1, st.trick, ui.act === 'trick');
     if (st.shift) acts += actBtn('shift', 'i-flask', E.heroOf(S, v).form === 'jekyll' ? 'Стать Хайдом' : 'Стать Джекилом', E.RULES.freeShift ? 0 : 1, st.shift, false);
+    if (st.reload) acts += actBtn('reload', 'i-reload', 'Перезарядить', 1, st.reload, false);
+    if (st.ward) acts += actBtn('ward', 'i-ward', 'Поставить заслон', 0, st.ward, ui.act === 'ward', idle && !st.attack.ok && !st.move.ok && st.ward.ok);
     const lim = E.handLimit(S, v);
     acts += `<button class="act frame" data-a="end" data-tip="Рука доберётся до ${lim} карт"><span class="med">${ic('i-hourglass')}</span><span><span class="t">Закончить ход</span><span class="why">Рука доберётся до ${lim} карт</span></span><span></span></button>`;
   }
@@ -2146,12 +2194,14 @@ function sideClick(e) {
   if (a === 'clue-') { ui.clues = Math.max(0, ui.clues - 1); return render(); }
   if (a === 'uncard') { ui.card = null; return render(); }
   if (a === 'cancel') { ui.card = null; ui.act = null; return render(); }
-  if (a === 'attack' || a === 'trick') { ui.act = ui.act === a ? null : a; ui.card = null; return render(); }
+  if (a === 'attack' || a === 'trick' || a === 'ward') { ui.act = ui.act === a ? null : a; ui.card = null; return render(); }
   if (a === 'defend') return act({ t: 'defend', card: ui.card, clues: ui.clues });
   if (a === 'nodef') return act({ t: 'defend', card: null, clues: ui.clues });
   if (a === 'invite') { const l = inviteLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Ссылка скопирована — отправьте её друзьям.'), () => toast(l)); return; }
   if (a === 'move') return act({ t: 'move' });
   if (a === 'shift') return act({ t: 'transform' });
+  if (a === 'reload') return act({ t: 'reload' });
+  if (a === 'endWard') return act({ t: 'endWard' });
   if (a === 'endMove') return act({ t: 'endMove' });
   if (a === 'cancelMove') return act({ t: 'cancelMove' });
   if (a === 'end') {
@@ -2203,6 +2253,9 @@ const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logi
   fangs: .42, claws: .5, fogstrike: .34, might: .46, stone: .36, mistform: .45, servant: .3, gaze: .39, bats: .32,
   void: .38, poker: .45, ihand: .34, breath: .4, slip: .42, haunt: .45, strip: .5, money: .45, terror: .42,
   hcane: .35, trample: .55, fury: .42, facade: .3, method: .45, will: .55, elixir: .5, salt: .55, door: .45 };
+// герои, для которых картинок пока нет: img/art2/<карта>.webp появятся — убрать отсюда
+const NOART = new Set(['helsing']);
+for (const [k, c] of Object.entries(E.CARDS)) if (c.hero === 'helsing') ART2[k] = ['helsing', 0];
 function artStyle(k) {
   if (ART2[k]) return `background:#111 url(img/art2/${k}.webp) 50% 50%/cover`; // новые карты: по файлу на кадр, кадр уже в пропорциях окна
   const a = ART[k];
@@ -2224,6 +2277,8 @@ const FLAVOR = {
   coldcalc: 'Ум учёного без совести: каждое движение просчитано.',
   hcane: 'Трость ломается. Хайд — нет.',
   facade: 'Уважаемому доктору никто не посмеет перечить.',
+  revolver: 'Против нечисти — распятие. Против всех прочих — револьвер.',
+  garlic: 'Запах неприятен. Именно поэтому он и помогает.',
   double: 'Днём — врач и благотворитель. Ночью — кто-то другой.',
 };
 function cardText(cd) {
@@ -2243,7 +2298,7 @@ function cardHtml(c, extra) {
   const isMini = (extra || '').includes('mini');
   return `<div class="card c-${cd.hero} t-${cd.type} ${extra || ''}" ${isMini ? '' : `tabindex="0" role="button" aria-label="${esc(TYPE[cd.type] + ' ' + cd.name + (cd.type !== 'trick' ? ', сила ' + cd.val : ''))}" data-c="${esc(c.id)}"`}>
     <div class="c-top"><span class="c-kind">${ic(TICON[cd.type])}${TYPE[cd.type]}</span>${val}</div>
-    <div class="c-art" style="${artStyle(c.k)}"></div>
+    ${NOART.has(cd.hero) ? `<div class="c-art noart">${ic(TICON[cd.type])}</div>` : `<div class="c-art" style="${artStyle(c.k)}"></div>`}
     <div class="c-name">${esc(cd.name)}</div>
     <div class="c-text">${txt}</div>
     <div class="c-who">${whoHtml(cd)}</div></div>`;

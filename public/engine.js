@@ -151,7 +151,7 @@
     },
     helsing: {
       name: 'Ван Хельсинг', color: '#a8743a',
-      ability: 'Заслон. Раз в ход бесплатно поставьте заслон на свободную клетку в 2 шагах (на поле не больше 3). Враг, вошедший на заслон, останавливается, и в него можно стрелять даже в тумане. Когда враг уходит с заслона, заслон снимается. Ван Хельсинг стреляет на 2 клетки.',
+      ability: 'Заслон. Раз в ход бесплатно поставьте заслон на свободную клетку в 2 шагах (на поле не больше 3). Враг, вошедший на заслон, останавливается, и в него можно стрелять даже в тумане. Когда враг уходит с заслона, заслон снимается. Ван Хельсинг стреляет на 2 клетки; после выстрела издалека револьвер нужно перезарядить за 1 фонарь. Вплотную он бьёт и без патронов.',
       fighters: [{ id: 'helsing', name: 'Ван Хельсинг', hero: true, hp: 13, speed: 2, ranged: true }],
     },
   };
@@ -246,7 +246,7 @@
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
   const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [],
     wardMax: 3, wardRange: 2 }; // заслоны: сколько на поле и как далеко ставить
-  const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
+  const COST = { move: 1, attack: 2, trick: 1, transform: 1, reload: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
   // ---------- RNG ----------
@@ -283,6 +283,7 @@
       shuffle(s, deck);
       s.players[p] = { hero, deck, hand: deck.splice(0, HAND), discard: [], clues: 0, out: false };
       if (hero === 'griffin') s.players[p].seen = false;
+      if (hero === 'helsing') s.players[p].loaded = true;
       const slot = B.starts[(mode === 'teams' ? B.teamSlots : B.seatSlots[n])[i]];
       HEROES[hero].fighters.forEach((f, j) => {
         const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
@@ -486,7 +487,7 @@
   function inRange(s, att, def) {
     if (!att.alive || !def.alive || att.away || def.away || !isFoe(s, att.owner, def.owner)) return false;
     if (bd(s).adj[att.node].includes(def.node)) return true;
-    if (att.ranged && !hiddenByFog(s, def) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
+    if (att.ranged && s.players[att.owner].loaded !== false && !hiddenByFog(s, def) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
     return false;
   }
 
@@ -714,10 +715,12 @@
     }
     const h = heroOf(s, p);
     if (h && h.alive && h.form && !s.shifted && (RULES.freeShift || s.energy >= COST.transform)) out.push({ t: 'transform' });
+    if (canReload(s, p)) out.push({ t: 'reload' });
     if (canWard(s, p)) for (const n of wardNodes(s, p, RULES.wardRange)) out.push({ t: 'ward', to: n });
     out.push({ t: 'end' });
     return out;
   }
+  const canReload = (s, p) => s.phase === 'main' && s.turn === p && s.players[p].loaded === false && s.energy >= COST.reload;
   const canWard = (s, p) => s.phase === 'main' && s.turn === p && s.players[p].hero === 'helsing' && !s.warded;
   // враги, стоящие на заслонах игрока p
   const onWards = (s, p) => foesOf(s, p).filter(f => (s.wards || []).some(w => w.p === p && w.node === f.node));
@@ -765,6 +768,8 @@
         const cd = card(c); need((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, att), 'Эта карта не для атаки этим бойцом');
         need(cardReach(s, c.k, att, def), 'Этой картой бьют только вплотную');
         if (cordonOn(s) && isFoe(s, p, def.owner)) (s.lastHit || (s.lastHit = {}))[p] = s.round;
+        // выстрел издалека разряжает револьвер; удар вплотную — нет
+        if (att.id === 'helsing' && !bd(s).adj[att.node].includes(def.node)) P.loaded = false;
         const clues = Math.max(0, Math.min(a.clues | 0, P.clues));
         P.clues -= clues;
         P.hand.splice(P.hand.indexOf(c), 1);
@@ -831,6 +836,12 @@
         h.node = a.to; h.away = false; s.phase = 'main'; s.placer = null;
         log(s, `${h.name} появляется снова.`);
         ev(s, 'appear', `${h.name} появляется снова — невидимым.`, [p]);
+        break;
+      }
+      case 'reload': {
+        need(canReload(s, p), 'Перезаряжать сейчас нечего');
+        s.energy -= COST.reload; P.loaded = true;
+        log(s, `${heroOf(s, p).name} перезаряжает револьвер.`);
         break;
       }
       case 'ward': {
@@ -1024,7 +1035,7 @@
   }
 
   // ---------- Бот ----------
-  const BOTW = { leader: 0, jitter: 1, crowd: 3, crowdR: 4, hunter: 2 }; // hunter: насколько охотнее в схватке идут на стрелка, который иначе отсиживается в стороне
+  const BOTW = { leader: 0, jitter: 1, crowd: 3, crowdR: 4, hunter: 2, reload: 'last' }; // hunter: насколько охотнее в схватке идут на стрелка, который иначе отсиживается в стороне
   function bot(s, p, R) {
     R = R || Math.random;
     const P = s.players[p];
@@ -1126,6 +1137,11 @@
       }
       if (mh.form === 'hyde' && canShift && (hydeAtk === 0 || dh > 5) && s.energy < 3 && jekCards >= 2) return pick('letter') || { t: 'transform' };
     }
+    if (P.loaded === false && s.energy === 3) {
+      // разряжен: перезарядить и сразу выстрелить, если цель на расстоянии выстрела, а вплотную бить некого
+      P.loaded = true; const shot = inRange(s, mh, eh); P.loaded = false;
+      if (shot && !L.some(a => a.t === 'attack' && a.target === eh.id) && P.hand.some(c => ['atk', 'uni'].includes(CARDS[c.k].type))) return { t: 'reload' };
+    }
     const atks = L.filter(a => a.t === 'attack');
     if (atks.length) {
       if (pick('terror') && s.energy >= 3 && atks.some(a => a.f === 'griffin')) return pick('terror');
@@ -1165,8 +1181,10 @@
       const near = Math.min(...foes.map(d => dist(mh.node, d.node, s)));
       const canGo = s.movesThisTurn < 2 && L.some(a => a.t === 'move');
       const better = () => { const here = hunterSpot(s, p, mh, mh.node, eh, foes, ffa, s.energy - COST.move); return reachable(s, mh.id).some(n => hunterSpot(s, p, mh, n, eh, foes, ffa, s.energy - COST.move) > here + 0.5); };
+      if (P.loaded === false && s.energy >= 1 && (BOTW.reload === 'first' || (BOTW.reload === 'far' && near > 1) || !canGo)) return { t: 'reload' };
       if (pick('flowers') && s.energy !== 2 && near <= 5 && (s.wards || []).length <= 1) return pick('flowers');
       if (canGo && better()) return s.movesThisTurn === 0 && s.energy === 3 && pick('timetable') && dist(mh.node, eh.node, s) > 4 ? pick('timetable') : { t: 'move' };
+      if (P.loaded === false && s.energy >= 1) return { t: 'reload' };
       if (pick('flowers') && near <= 5) return pick('flowers');
       if (canWard(s, p)) { const w = botWard(s, p, foes, L, R); if (w) return w; }
       return { t: 'end' };
@@ -1185,7 +1203,7 @@
   const api = {
     BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
-    heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, los, handLimit, seatsOf, board: bd, _damage: damage,
+    heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
