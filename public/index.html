@@ -910,6 +910,44 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
   #menu-btn .ic{width:19px;height:19px;margin:0}
   #menu-pop{right:0}
 }
+#hand.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 46px),#0004);mask-image:linear-gradient(90deg,#000 calc(100% - 46px),#0004)}
+#hand-zone.cards-over #hand-count{display:inline}
+@media(min-width:981px) and (max-width:1099px) and (min-height:541px){.handrow:has(#table:not(:empty)) #hand.over5 .card{width:127px}.handrow:has(#table:not(:empty)) #hand.over5 .card .c-name{font-size:12.2px}}
+/* «На столе»: портрет и планы лежат справа от карт в руке */
+.handrow{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.handrow #hand{flex:1 1 auto;min-width:0}
+#table{display:none}
+@media(min-width:981px) and (min-height:541px){
+  #hand-zone:not(.folded) #table:not(:empty){--tw:104px;--pw:80px;display:flex;flex:none;gap:14px;align-items:flex-start;margin-top:8px;padding:9px 12px 6px;border-radius:8px;background:#0b080a8c;box-shadow:inset 0 0 0 1px #c9a04f40,inset 0 2px 14px #000a}
+  #game:not(.hfold) .plate .cvbox,#game:not(.hfold) .plate .plans{display:none}
+}
+.tgroup{display:grid;justify-items:center;gap:6px;font-family:"Alegreya Sans",sans-serif;cursor:help}
+.tgroup small{font-size:12.5px;line-height:1.1;font-weight:700;color:#e6d3a0;text-align:center}
+.tcv .cvpic{width:var(--tw);height:calc(var(--tw)*1.4);border-width:4px;transform:rotate(-1.5deg);box-shadow:0 0 0 1px #3a2608,0 7px 12px #000c}
+.tcv .cvpips{gap:2px;width:var(--tw)}.tcv .cvpips i{flex:1;width:auto;height:6px}
+.tcv.hurt .cvpic{animation:shake .5s}
+.tcv.gone .cvpic{filter:grayscale(.8) brightness(.55)}
+.tcards{display:flex;gap:8px}
+.tc{position:relative;display:grid;place-items:end stretch;width:var(--pw);height:calc(var(--pw)*1.4);border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px #b8a5ee,0 0 0 3px #14100a,0 6px 10px #000c}
+.tc:nth-child(odd){transform:rotate(-1.5deg)}.tc:nth-child(even){transform:rotate(1.2deg)}
+.tc b{font:700 12px/1.05 "Alegreya Sans",sans-serif;color:#fff;text-align:center;padding:14px 3px 4px;background:linear-gradient(#0000,#120c1fee 45%);text-shadow:0 1px 2px #000}
+.tc.bk{place-items:center;background:repeating-linear-gradient(45deg,#2f2350 0 6px,#251b41 6px 12px);box-shadow:inset 0 0 0 2px #14100a,inset 0 0 0 3px #b8a5ee,0 0 0 1px #14100a,0 6px 10px #000c}
+.tc.bk svg{width:60%;color:#cfc0ff}
+.tc.none{place-items:center;transform:none;box-shadow:none;border:1.5px dashed #6f619a;color:#8f86a8;font-size:12px}
+@media(min-width:1801px) and (min-height:541px){#hand-zone:not(.folded) #table:not(:empty){--tw:118px;--pw:92px}}
+/* iPad и небольшие окна: планы друг под другом, потом — под портретом */
+@media(min-width:981px) and (max-width:1279px) and (min-height:541px){
+  #hand-zone:not(.folded) #table:not(:empty){--tw:80px;--pw:54px;gap:10px;padding:8px 9px 5px;margin-top:6px}
+  .tcards{flex-direction:column;gap:7px}
+  .tc b{font-size:9.5px;padding:10px 1px 3px}
+  .tgroup small{font-size:11.5px;max-width:84px}
+  .handrow{gap:8px}
+}
+@media(min-width:981px) and (max-width:1099px) and (min-height:541px){
+  #hand-zone:not(.folded) #table:not(:empty){--tw:54px;--pw:46px;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 4px}
+  .tgroup{gap:3px}.tcards{flex-direction:row;gap:5px}
+  .tc b{font-size:8.5px}
+}
 </style>
 </head>
 <body>
@@ -1089,7 +1127,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
   </aside>
   <div id="hand-zone">
     <div class="handbar"><span class="htab" id="htab" role="button" tabindex="0" aria-expanded="true" aria-controls="hand" title="Свернуть или развернуть карты"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cards"/></svg><b id="hand-title">Ваши карты</b><span id="hand-count"></span><svg class="ic chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></span><span id="hand-hint"></span><span id="deckinfo"></span></div>
-    <div id="hand"></div>
+    <div class="handrow"><div id="hand"></div><div id="table" aria-label="На столе"></div></div>
   </div>
 </section>
 
@@ -1972,6 +2010,34 @@ function renderTop() {
 const cvPic = (c, lost) => { const bad = 1 - c.hp / c.max; return `<span class="cvpic"><svg viewBox="0 0 40 56" aria-hidden="true"><use href="#cv-${bad > .6 ? 3 : bad > .25 ? 2 : 1}" width="40" height="56"/></svg>${lost ? `<b>−${lost}</b>` : ''}</span>`; };
 const cvPips = (c, lost) => `<span class="cvpips">${Array.from({ length: c.max }, (_, i) => `<i class="${i < c.hp ? 'on' : i < c.hp + lost ? 'lost' : ''}"></i>`).join('')}</span>`;
 const cvBig = (c, lost) => `<div class="cvbig${c.hp <= 0 ? ' gone' : ''}">${cvPic(c, lost)}${cvPips(c, lost)}</div>`;
+// планы видит хозяин и его напарник
+const seesPlans = (v, p) => !passFor && !E.isFoe(S, v, p) && (mode === 'net' ? !!(net.seats && net.seats[v] === cid) : humans.includes(v));
+// «На столе»: портрет Дориана и планы Мориарти лежат справа от руки. На узких экранах и со свёрнутой рукой стола нет — тогда они в панелях героев
+function renderTable(v) {
+  let h = '';
+  const c = S.canvas;
+  if (c && !S.players[c.p].out) {
+    const lost = plateHp.canvas != null ? Math.max(0, plateHp.canvas - c.hp) : 0;
+    h += `<div class="tgroup tcv${c.hp <= 0 ? ' gone' : ''}${lost ? ' hurt' : ''}" data-tb="cv" tabindex="0">${cvPic(c, lost)}${cvPips(c, lost)}<small>${c.hp <= 0 ? 'Уничтожен' : 'Портрет ' + c.hp + '/' + c.max}</small></div>`;
+  }
+  for (const p of S.order) {
+    const P = S.players[p]; if (!P.plans || P.out) continue;
+    const mine = seesPlans(v, p);
+    h += `<div class="tgroup tpl"><div class="tcards">${Array.from({ length: E.RULES.planMax }, (_, i) => {
+      const pl = P.plans[i];
+      if (!pl) return '<span class="tc none" data-tb="none">план</span>';
+      return mine && pl.k ? `<span class="tc" data-tb="plan" data-k="${pl.k}" tabindex="0" style="${artStyle(pl.k)}"><b>${esc(E.CARDS[pl.k].name)}</b></span>` : `<span class="tc bk" data-tb="back" tabindex="0"><svg viewBox="0 0 100 100"><use href="#i-emblem"/></svg></span>`;
+    }).join('')}</div><small>Планы Мориарти</small></div>`;
+  }
+  $('table').innerHTML = h;
+}
+function tableTip(el) {
+  const c = S.canvas, k = el.dataset.tb;
+  if (k === 'cv') return `<b>Портрет Дориана Грея</b>${c.hp <= 0 ? 'Уничтожен и больше не защищает Дориана.' : `Прочность ${c.hp} из ${c.max}. ${c.zone ? (c.known ? 'Найден: ' : 'Спрятан: ') + esc(B.zones[c.zone].name) + '. ' : 'Ещё не спрятан. '}Принимает до ${E.RULES.canvasShield} урона из каждой раны Дориана.`}`;
+  if (k === 'plan') return `<b>${esc(E.CARDS[el.dataset.k].name)}</b>${esc(cardText(E.CARDS[el.dataset.k]))}`;
+  if (k === 'back') return '<b>План Мориарти</b>Лежит рубашкой вверх и сработает сам в ход врага.';
+  return '<b>Место для плана</b>Мориарти может держать на столе до ' + E.RULES.planMax + ' планов.';
+}
 function renderPlates() {
   const many = S.order.length > 2;
   $('plates').classList.toggle('many', many);
@@ -1994,7 +2060,7 @@ function renderPlates() {
     if (sus && sus.owner === p && !S.winner) state += '<span class="chip state sus" title="Дольше всех ни на кого не нападал. Полиция прочёсывает тихие углы: в начале круга оцепят район рядом с ним">прячется</span>';
     let plans = '';
     if (P.plans && !P.out) {
-      const mine = !passFor && !E.isFoe(S, v, p) && (mode === 'net' ? !!(net.seats && net.seats[v] === cid) : humans.includes(v)); // планы видит хозяин и его напарник
+      const mine = seesPlans(v, p);
       plans = `<div class="plans" title="План срабатывает сам в ход врага">${Array.from({ length: E.RULES.planMax }, (_, i) => P.plans[i] ? `<span class="pl">${ic('i-plan')}${mine && P.plans[i].k ? esc(E.CARDS[P.plans[i].k].name) : 'План'}</span>` : `<span class="pl no">нет плана</span>`).join('')}</div>`;
     }
     if (h === 'dorian' && S.canvas && !P.out) {
@@ -2011,6 +2077,7 @@ function renderPlates() {
         ${plans}<div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog">${E.inFog(S, f.node) ? fogMark(f.node) : ''}<i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i><span class="zn">${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}</span></span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
+  renderTable(v);
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
   if (S.canvas) plateHp.canvas = S.canvas.hp;
 }
@@ -2482,7 +2549,12 @@ function renderHand(v) {
   applyFold();
   let di = 0;
   $('hand').innerHTML = P.hand.map(c => { const fresh = !seenCards.has(c.id); seenCards.add(c.id); return cardHtml(c, (ui.card === c.id ? 'sel ' : '') + (active ? (play.has(c.id) ? 'play' : 'off') : '') + (fresh ? ' deal" style="animation-delay:' + (di++ * .09) + 's' : '')); }).join('');
+  $('hand').classList.toggle('over5', P.hand.length > 5); requestAnimationFrame(handMore);
 }
+// справа ещё есть карты: край руки темнеет, у заголовка — число карт (на iPad полосы прокрутки не видно)
+function handMore() { const h = $('hand'), over = h.scrollWidth > h.clientWidth + 4; $('hand-zone').classList.toggle('cards-over', over); h.classList.toggle('more', over && h.scrollLeft + h.clientWidth < h.scrollWidth - 8); }
+$('hand').addEventListener('scroll', handMore, { passive: true });
+addEventListener('resize', () => requestAnimationFrame(handMore));
 
 $('hand').addEventListener('click', e => {
   const el = e.target.closest('.card[data-c]'); if (!el || !S || S.winner) return;
@@ -2553,6 +2625,23 @@ for (const id of ['stage', 'hand']) {
   el.addEventListener('contextmenu', e => { if (fromTouch()) e.preventDefault(); });
 }
 $('hand').addEventListener('mouseleave', () => { $('tip').classList.add('hide'); if (tiltCard) { tiltCard.style.removeProperty('--rx'); tiltCard.style.removeProperty('--ry'); tiltCard = null; } });
+
+// подсказка к вещам на столе: мышью — при наведении, пальцем — по нажатию
+{
+  let off = null;
+  const show = (e, touch) => {
+    const el = e.target.closest('[data-tb]'), tip = $('tip'); clearTimeout(off);
+    if (!el || !S) return tip.classList.add('hide');
+    tip.innerHTML = tableTip(el); tip.classList.remove('hide');
+    const b = el.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(b.left / UI, innerWidth / UI - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, b.top / UI - tip.offsetHeight - 10) + 'px';
+    if (touch) off = setTimeout(() => tip.classList.add('hide'), 5000);
+  };
+  $('table').addEventListener('mousemove', e => { if (!fromTouch()) show(e); });
+  $('table').addEventListener('mouseleave', () => { if (!fromTouch()) $('tip').classList.add('hide'); });
+  $('table').addEventListener('click', e => { if (fromTouch()) show(e, true); });
+}
 
 // ---------- эффекты ----------
 let revealT, bannerT;
