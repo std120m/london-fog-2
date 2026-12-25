@@ -65,12 +65,12 @@ function readJson(req, limit = BODY_LIMIT) {
   });
 }
 
-function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, names: room.names || {}, created: room.created, lobby: room.lobby || null }); }
+// каждому игроку — его взгляд на партию: чужие планы Мориарти закрыты
+function payload(room, cid) { return JSON.stringify({ state: E.viewFor(room.state, seatOf(room, cid)), seats: room.seats, names: room.names || {}, created: room.created, lobby: room.lobby || null }); }
 // имя игрока: до 16 видимых знаков, без управляющих символов
 const cleanName = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16);
 function broadcast(room) {
-  const data = `data: ${payload(room)}\n\n`;
-  for (const res of room.clients) res.write(data);
+  for (const res of room.clients) res.write(`data: ${payload(room, res.cid)}\n\n`);
   botTurn(room);
 }
 const seatOf = (room, cid) => room.order.find(p => room.seats[p] === cid) || null;
@@ -195,7 +195,7 @@ async function api(req, res, url) {
   // поток состояния
   if (parts[3] === 'events' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-    res.write(`retry: 2000\n\ndata: ${payload(room)}\n\n`);
+    res.write(`retry: 2000\n\ndata: ${payload(room, url.searchParams.get('cid'))}\n\n`);
     res.cid = url.searchParams.get('cid');
     room.clients.add(res);
     const ping = setInterval(() => res.write(': ping\n\n'), 20000);
@@ -268,7 +268,7 @@ async function api(req, res, url) {
     if (!b.action || typeof b.action !== 'object' || typeof b.action.t !== 'string') return fail(res, 400, 'Нет действия');
     const next = structuredClone(room.state);
     try { E.apply(next, seat, b.action); }
-    catch (e) { return send(res, 409, { error: e.message || 'Ход невозможен', state: room.state, seats: room.seats }); }
+    catch (e) { return send(res, 409, { error: e.message || 'Ход невозможен', state: E.viewFor(room.state, seat), seats: room.seats }); }
     G.push(room.rec, seat, b.action, false);
     room.state = next;
     room.touched = Date.now();

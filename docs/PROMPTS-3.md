@@ -1,7 +1,7 @@
 # Промпты для картинок апдейта 3
 
 Каждую картинку — отдельным запросом. Готовые файлы присылайте в чат с подписью номера: вырезаю и подключаю я.
-Пока картинок нет, в игре у Ван Хельсинга временный портрет и значки вместо сцен.
+Пока картинок нет, в игре у новых героев временные портреты и значки вместо сцен.
 
 ## 1. Ван Хельсинг — `helsing` (1:1)
 
@@ -25,4 +25,34 @@ A 3 by 3 grid of nine separate wide landscape vignette illustrations divided by 
 
 ```
 A grid of six separate wide landscape vignette illustrations, three columns by two rows, divided by thin black gaps, each a small dramatic scene, in reading order: 1) an old doctor's hands bandaging a man's forearm by lamplight; 2) an open leather doctor's bag with glass vials, a stethoscope and a crucifix inside; 3) a telegraph operator's hand on a brass telegraph key at night, paper tape curling; 4) a steam train crossing a mountain bridge at night, glowing windows, a pocket watch in the foreground; 5) an old man's gloved hands setting an iron jaw trap on wet cobblestones by lantern light, two more traps beside him; 6) close-up of an iron jaw trap snapping shut in fog, sparks flying from its steel teeth, nothing caught in it. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit teal, Victorian 1890s. No blood, no text, no letters, no numbers, no readable writing, no logos, no watermark.
+```
+
+## 4. Профессор Мориарти — `moriarty` (1:1)
+
+Внешность — по описанию Конан Дойла: очень высокий и худой, выпуклый белый лоб, глубоко запавшие глаза, бритый, бледный, сутулый.
+
+```
+Bust portrait of Professor James Moriarty as described by Arthur Conan Doyle: an extremely tall, thin, ascetic man of about fifty-five, clean-shaven and pale, a high domed white forehead, deeply sunken puckered eyes, thin grey hair at the temples, shoulders rounded from study, his face thrust slightly forward, calm and cold. Black Victorian academic frock coat, high white collar, dark violet cravat. Thin fingers steepled in front of him, fine silvery threads stretching from them into the darkness like a web. Behind him a dim study with a blackboard of abstract geometric curves and a round window over a gaslit city, head and shoulders centered with space around. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit violet, Victorian England 1890s. No hat, no beard, no weapon, no text, no letters, no logos, no watermark, not resembling any real actor or film version.
+```
+
+## 5. Подручные — `henchmen` (3:2, три портрета в ряд)
+
+```
+Three separate bust portraits side by side in three equal vertical panels divided by thin black gaps, each head and shoulders centered with space around, Victorian London criminals: 1) a sniper: a lean weathered man of fifty with a heavy grey moustache and a dark bowler hat, narrowed eyes, a long slender air rifle resting on his shoulder, cold teal-green background; 2) a strangler: a wiry sallow man of thirty-five with slicked black hair and a sly half-smile, a loop of rope stretched between his gloved hands, deep crimson-violet background; 3) a brute: a huge bull-necked man of forty with a broken nose, thick dark beard and flat cap, a wooden cudgel on his shoulder, dark brown background. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit violet, Victorian England 1890s. No blood, no text, no letters, no logos, no watermark, not resembling any real actor or film version.
+```
+
+## 6. Сцены для карт, лист 1 — `cards-moriarty-1` (3:2, сетка 3×3)
+
+Порядок: Засада в переулке, Подставное лицо, Фургон без кучера, Подкуп, Поджог, Духовое ружьё, Дубинка, Удушающий захват, Выстрел наверняка.
+
+```
+A 3 by 3 grid of nine separate wide landscape vignette illustrations divided by thin black gaps, each a small dramatic scene, in reading order: 1) two shadowy figures waiting on both sides of a narrow foggy alley, a lone passer-by silhouette approaching; 2) a man in a borrowed black frock coat and top hat turning under a street lamp, while a tall thin figure slips away into the fog behind him; 3) a runaway two-horse van with an empty driver's seat thundering round a wet street corner; 4) a gloved hand sliding a small purse of gold coins across a dark pub table to another hand; 5) flames bursting from the upper window of a brick town house at night; 6) a long slender air rifle resting on the sill of a dark empty room, aimed at a lit window across the street; 7) a heavy wooden cudgel raised in a fist against a gaslit brick wall; 8) a looped rope pulled tight between two gloved hands in lamplight; 9) a view down a rifle barrel at a distant tiny silhouette crossing a moonlit bridge. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit violet, Victorian England 1890s. No blood, no text, no letters, no numbers, no readable writing, no logos, no watermark.
+```
+
+## 7. Сцены для карт, лист 2 — `cards-moriarty-2` (3:2, сетка 4×2)
+
+Порядок: Схватка у водопада, Динамика астероида, Паук в паутине, Алиби, Круговая порука, Вербовка, Донесения агентов, Визит с предупреждением.
+
+```
+A grid of eight separate wide landscape vignette illustrations, four columns by two rows, divided by thin black gaps, each a small dramatic scene, in reading order: 1) two men grappling on a narrow ledge above a huge roaring waterfall; 2) an asteroid tumbling past a brass orrery and a telescope under a starry sky; 3) a large spider in the centre of a silver web stretched over the rooftops of a foggy city; 4) a tall thin professor lecturing at a blackboard with abstract curves before rows of listening students; 5) four rough men standing shoulder to shoulder in a tavern doorway, blocking the light; 6) a thin gloved hand offering a coin to a ragged tough man on a foggy dock; 7) a messenger boy slipping a folded paper under a door at night, a web of streets below the window; 8) a tall thin man in a black coat standing in the doorway of a cosy lamplit sitting room, his long shadow falling across the carpet. Style: hand-painted digital illustration for a premium modern board game, graphic-novel look, confident dark ink outlines, painterly brushwork, rich saturated colors, dramatic rim lighting, warm gaslight orange against cold moonlit violet, Victorian England 1890s. No blood, no text, no letters, no numbers, no readable writing, no logos, no watermark.
 ```
