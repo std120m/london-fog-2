@@ -119,16 +119,16 @@ A grid of six separate wide landscape vignette illustrations, two columns by thr
 >
 > Each token has a thin plain brass rim and a dark plum background inside. Very laconic: one large simple subject, bold silhouette, few details, readable at the size of a fingernail.
 >
-> Left token: a single ivory Venetian half-mask with a thin gold edge, facing the viewer, filling most of the circle.
+> Left token: one festive Venetian Colombina carnival mask, facing the viewer, filling most of the circle. Upswept pointed outer corners, one half ivory and the other half crimson with a thin gold edge, a small gold diamond between the eyes, and three short plumes rising from the top centre: teal, gold and violet. It must read at once as an elegant carnival costume mask, never as a plain black burglar's or bandit's eye mask.
 >
-> Right token: the same ivory half-mask, same size and place, behind one red-and-white striped police barrier board that crosses the lower third of the circle, with a small lit police lantern hanging from the board.
+> Right token: the same plumed Colombina mask, same size and place, behind one red-and-white striped police barrier board that crosses the lower third of the circle, with a small lit police lantern hanging from the board.
 >
-> Muted colours, soft light, no glow outside the rims. No people, no crowd, no confetti, no feathers, no text, no letters, no numbers, no watermark.
+> Muted colours, soft light, no glow outside the rims. No people, no crowd, no confetti, no text, no letters, no numbers, no watermark.
 
 ## 14. Окно «Карнавал в оцеплении» — `carnival-cordon` (3:2)
 
 Картинка для окна события, когда полиция закрывает район с праздником. Объясняет, почему карнавал не разогнали. Образец стиля тот же.
 
-> Illustration in the style of the attached image: hand-painted graphic-novel look, confident dark ink outlines, Venice at night in the 1890s. A narrow street opens onto a small carnival square. In the foreground, a striped wooden barrier closes the street; one policeman in a dark 1890s cape and bicorne hat, seen from behind, raises a lantern to check a single guest in an ivory mask and black cloak. Behind the barrier the carnival goes on: only three or four simple masked silhouettes and one string of paper lanterns.
+> Illustration in the style of the attached image: hand-painted graphic-novel look, confident dark ink outlines, Venice at night in the 1890s. A narrow street opens onto a small carnival square. In the foreground, a striped wooden barrier closes the street; one policeman in a dark 1890s cape and bicorne hat, seen from behind, raises a lantern to check a single guest in a plumed ivory and crimson Venetian carnival mask and a long cloak. Behind the barrier the carnival goes on: only three or four simple silhouettes in plumed and jester-style carnival masks and one string of paper lanterns.
 >
 > Calm, laconic composition with large dark areas, muted teal shadows and a few small warm lights, nothing bright. No text, no letters, no numbers, no border, no watermark.
