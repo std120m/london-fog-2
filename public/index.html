@@ -938,9 +938,9 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
 .tc.fired{overflow:visible;box-shadow:0 0 0 1px #14100a,0 2px 5px #000a;transform:rotate(4deg) scale(.94)}
 .tc.fired .fart{position:absolute;inset:0;border-radius:5px;filter:grayscale(1) brightness(.5)}
 .tc.fired .fx{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #000)}
-.tc.fired i{position:absolute;left:50%;top:50%;padding:.32em .5em .28em;font:800 13.5px/1 "Alegreya SC",serif;letter-spacing:.03em;white-space:nowrap;color:#ff5a48;background:#1a0b0af2;border:2px solid #ff5a48;border-radius:4px;box-shadow:0 0 0 2px #1a0b0a,0 3px 8px #000;transform:translate(-50%,-50%) rotate(-12deg)}
-.tc.fired b{position:relative;color:#b9b2c4;background:none;text-decoration:line-through;text-decoration-color:#ff5a48}
-.plans .pl.used{text-decoration:line-through;text-decoration-color:#ff5a48;box-shadow:inset 0 0 0 1px #8a3a30;color:#b99a96}
+.tc.fired i{position:absolute;left:50%;top:37%;padding:.32em .5em .28em;font:800 13.5px/1 "Alegreya SC",serif;letter-spacing:.03em;white-space:nowrap;color:#ff5a48;background:#1a0b0af2;border:2px solid #ff5a48;border-radius:4px;box-shadow:0 0 0 2px #1a0b0a,0 3px 8px #000;transform:translate(-50%,-50%) rotate(-12deg)}
+.tc.fired b{position:relative;color:#e6dff0;background:none}
+.plans .pl.used{box-shadow:inset 0 0 0 1px #8a3a30;color:#b99a96}
 .tc.none{place-items:center;transform:none;box-shadow:none;border:1.5px dashed #6f619a;color:#8f86a8;font-size:12px}
 @media(min-width:1801px) and (min-height:541px){#hand-zone:not(.folded) #table:not(:empty){--tw:118px;--pw:92px}}
 /* iPad и небольшие окна: планы друг под другом, потом — под портретом */
@@ -2039,7 +2039,7 @@ function renderTable(v) {
     h += `<div class="tgroup tpl"><div class="tcards">${Array.from({ length: E.RULES.planMax }, (_, i) => {
       const pl = P.plans[i];
       const old = pl ? null : fired[i - P.plans.length];
-      if (old) return `<span class="tc fired" data-tb="fired" data-k="${old.card}" tabindex="0"><span class="fart" style="${artStyle(old.card)}"></span><svg class="fx" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M8 10L92 130M92 10L8 130" stroke="#e0392b" stroke-width="7" stroke-linecap="round"/></svg><i>Сработал</i><b>${esc(E.CARDS[old.card].name)}</b></span>`;
+      if (old) return `<span class="tc fired" data-tb="fired" data-k="${old.card}" tabindex="0"><span class="fart" style="${artStyle(old.card)}"></span><svg class="fx" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M10 8L90 96M90 8L10 96" stroke="#e0392b" stroke-width="7" stroke-linecap="round"/></svg><i>Сработал</i><b>${esc(E.CARDS[old.card].name)}</b></span>`;
       if (!pl) return '<span class="tc none" data-tb="none">план</span>';
       return mine && pl.k ? `<span class="tc" data-tb="plan" data-k="${pl.k}" tabindex="0" style="${artStyle(pl.k)}"><b>${esc(E.CARDS[pl.k].name)}</b></span>` : `<span class="tc bk" data-tb="back" tabindex="0"><svg viewBox="0 0 100 100"><use href="#i-emblem"/></svg></span>`;
     }).join('')}</div><small>Планы Мориарти</small></div>`;
