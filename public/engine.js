@@ -19,7 +19,7 @@
     const secret = new Set(links.filter(l => l.heroOnly).flatMap(l => [l.a + '-' + l.b, l.b + '-' + l.a]));
     return {
       id: d.id, name: d.name, w: d.w, h: d.h, image: d.image, zones: d.zones, nodes, edges, adj, D, idx: IDX,
-      links, secret, fogPath: d.fogPath, fogStart: d.fogStart, fogStartMany: d.fogStartMany || d.fogStart, fogName: d.fogName || 'туман', labels: d.labels || {}, walls: !!d.walls,
+      links, secret, fogPath: d.fogPath, fogStart: d.fogStart, fogStartMany: d.fogStartMany || d.fogStart, fogName: d.fogName || 'туман', labels: d.labels || {}, seals: d.seals || {}, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
       starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, newSlots: d.newSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots, heroInit: d.heroInit,
@@ -146,6 +146,7 @@
       { a: 'P4', b: 'M1', kind: 'gondola', name: 'Гондола' },
     ],
     labels: { cann: [207, 150], rialto: [725, 185], isle: [1225, 165], arsenal: [1325, 720], marco: [990, 548], polo: [325, 530], dorso: [325, 780] }, // таблички районов
+    seals: { cann: [207, 209], rialto: [745, 119], isle: [1225, 224], arsenal: [1325, 780], marco: [990, 608], polo: [318, 590], dorso: [325, 720] }, // медальоны карнавала
     bridges: [['R1', 'RB'], ['RB', 'P2'], ['D4', 'DB'], ['DB', 'M3'], ['R2', 'I0']],
     fogPath: ['cann', 'rialto', 'isle', 'arsenal', 'marco', 'dorso', 'polo'], fogStart: ['cann'], fogStartMany: ['cann', 'marco'],
     // 0–1 дуэль, 2–4 втроём, 5–8 вчетвером (по очереди хода), 9–12 «2 на 2»

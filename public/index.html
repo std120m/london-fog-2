@@ -319,8 +319,8 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 .reach-hit{fill:#ffe48a;fill-opacity:.12;cursor:pointer}
 @keyframes spin{to{stroke-dashoffset:-230}}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-.mobm,.mobs{pointer-events:none}.mobm circle{fill:#1a1014;stroke:#c8934a;stroke-width:1.5}
-.mobs circle{fill:#2a1420;stroke:#e8c26a;stroke-width:3}
+.mobm,.mobs{pointer-events:none}
+.mobm circle{fill:#1a1014;stroke:#c8934a;stroke-width:1.5}.mobs circle{fill:#1a1014;stroke:#0009;stroke-width:6}.mobs image{filter:brightness(1.25)}
 .fogc{animation:drift 8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes drift{from{transform:translate(-14px,6px)}to{transform:translate(16px,-8px)}}
 /* фишки-шайбы */
@@ -421,6 +421,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 /* сработавший план: слева картинка карты */
 #ev-list li.evp{position:relative;padding-left:122px;min-height:136px;display:flex;flex-direction:column;justify-content:center;text-align:left}
 #ev-list .evart{position:absolute;left:12px;top:50%;width:96px;height:118px;transform:translateY(-50%) rotate(-2deg);border-radius:6px;box-shadow:0 0 0 2px #8d7bc4,0 4px 10px #000a}
+#ev-list .evwide{display:block;height:min(230px,34vh);margin:-2px -6px 9px;border-radius:7px;background:url(img/carnival-cordon.webp) 50% 45%/cover;box-shadow:0 0 0 2px #8a6a30}
 #ev-list li .sub{display:block;font-weight:500;font-size:14px;color:#d8c9a4;margin-top:3px}
 #fightbox .fight{align-items:stretch}
 #idle{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:27;display:grid;gap:2px;text-align:center;max-width:min(520px,92vw);padding:10px 18px;border-radius:12px;background:linear-gradient(#3a2416,#1d120b);border:2px solid #f2c76b;box-shadow:0 0 0 3px #0008,0 10px 30px #000c,0 0 24px #ffb84a66;font:600 15px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6;animation:idleIn .5s var(--ease-bounce) both,idlePulse 1.6s 0.5s ease-in-out infinite}
@@ -1179,6 +1180,7 @@ function tapeAt(z) {
     if (x - w / 2 < 20 || x + w / 2 > B.w - 20 || y < 30 || y > B.h - 30) continue;
     let sc = 0;
     for (const n of B.nodes) for (const px of [x - w / 2 + 12, x - w / 4, x, x + w / 4, x + w / 2 - 12]) sc += Math.min(0, Math.hypot(n.x - px, n.y - y) - NR - 26);
+    if (B.seals[z] && Math.abs(B.seals[z][0] - x) < w / 2 + 40 && Math.abs(B.seals[z][1] - y) < 56) sc -= 400;
     for (const [qx, qy, qw] of Object.values(ZLAB)) if (Math.abs(qx - x) < (qw + w) / 2 && Math.abs(qy - y) < 40) sc -= 400;
     sc -= Math.hypot(dx, dy) * 0.6;
     if (sc > bs) { bs = sc; best = [x, y]; }
@@ -2156,8 +2158,8 @@ function renderBoard(v) {
     if (fw === 'толпа') { // карнавал: слабый свет фонарей и маска у каждой клетки, медальон — на табличке района
       for (const n of B.nodes.filter(n => n.zones.includes(z)))
         h += `<circle cx="${n.x}" cy="${n.y}" r="78" fill="url(#mobg)" pointer-events="none"/>`, seals += `<g class="mobm" transform="translate(${n.x} ${n.y + 34}) "><circle r="23"/><use href="#i-mask" x="-20" y="-18" width="40" height="33"/></g>`;
-      const L = ZLAB[z], shut = E.cordonedZones(S).includes(z);
-      if (L) seals += `<g class="mobs" transform="translate(${(L[0] - L[2] / 2 - 24).toFixed(0)} ${(L[1] - 3).toFixed(0)})"><title>${shut ? 'Карнавал в оцеплении: беглеца ищут под масками, выходы перекрыты' : 'Здесь сейчас карнавал'}</title><circle r="31"/><use href="#i-mask" x="-26" y="-24" width="52" height="43"/></g>`;
+      const L = B.seals[z], shut = E.cordonedZones(S).includes(z);
+      if (L) seals += `<g class="mobs" transform="translate(${L[0]} ${L[1]})"><title>${shut ? 'Карнавал в оцеплении: беглеца ищут под масками, выходы перекрыты' : 'Здесь сейчас карнавал'}</title><circle r="41"/><image href="img/carnival${shut ? '-shut' : ''}.webp" x="-42" y="-42" width="84" height="84"/></g>`;
       continue;
     }
     for (const n of B.nodes.filter(n => n.zones.includes(z)))
@@ -2762,7 +2764,8 @@ function maybeEvents() {
   $('ev-list').innerHTML = show.map(e => {
     const cd = e.card ? E.CARDS[e.card] : null;
     const sub = [cd && cd.text, ...(e.res || [])].filter(Boolean).map(t => `<span class="sub">${esc(t)}</span>`).join('');
-    return `<li class="${e.who.some(p => me.includes(p)) && e.kind !== 'appear' ? 'me' : ''}${e.kind === 'plan' && cd ? ' evp' : ''}">${e.kind === 'plan' && cd ? `<span class="evart" style="${artStyle(e.card)}"></span>` : ''}<b>${esc(e.text)}</b>${sub}${e === cvEv ? cvBig(S.canvas, 0) : ''}</li>`;
+    const mobPic = e.kind === 'cordon' && B.fogName === 'толпа' && (!e.zone || /под масками/.test(e.text));
+    return `<li class="${e.who.some(p => me.includes(p)) && e.kind !== 'appear' ? 'me' : ''}${e.kind === 'plan' && cd ? ' evp' : ''}">${mobPic ? '<span class="evwide"></span>' : ''}${e.kind === 'plan' && cd ? `<span class="evart" style="${artStyle(e.card)}"></span>` : ''}<b>${esc(e.text)}</b>${sub}${e === cvEv ? cvBig(S.canvas, 0) : ''}</li>`;
   }).join('');
   $('events').classList.remove('hide');
 }
