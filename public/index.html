@@ -561,7 +561,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 /* ===== карты на подложке-пергаменте с силуэтами Лондона ===== */
 .card{border:0;border-radius:7px;padding:0;box-shadow:0 10px 20px #000b;
   background:url(img/card-top.webp) center top/100% auto no-repeat,url(img/card-bot.webp) center bottom/100% auto no-repeat,url(img/card-mid.webp) 0 0/100% 100% no-repeat,#e3d5b4;
-  grid-template-rows:auto minmax(22px,28.5%) auto minmax(min-content,1fr) auto;aspect-ratio:63/88;min-height:0}
+  grid-template-rows:auto 23.500% var(--nh) minmax(0,1fr) auto;--nh:36px;aspect-ratio:63/88;min-height:0}
 /* верх и низ карты повторяют пропорции подложки: значки бойцов всегда в бордовой полосе */
 .card .c-top{aspect-ratio:536/165;box-sizing:border-box;padding-bottom:6%!important}
 .card .c-who{aspect-ratio:536/151;box-sizing:border-box;align-items:flex-end!important;padding:0 9px 1px!important}
@@ -576,18 +576,19 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .card .c-who svg{width:18px;height:18px;box-shadow:0 0 0 1.5px #e8c26a;border-radius:50%}
 .card.play{box-shadow:0 0 0 2px #ffd36a,0 0 24px #ffb84aaa,0 12px 22px #000b}
 .card.sel{box-shadow:0 0 0 3px #fff3b0,0 0 32px #ffd04acc,0 18px 28px #000c}
-.card.mini{grid-template-rows:auto minmax(18px,28.5%) auto minmax(min-content,1fr) auto;min-height:0}
+.card.mini{--nh:29px;min-height:0;grid-template-rows:auto 20% var(--nh) minmax(0,1fr) auto}
 /* карта 63×88, как игральная: картинка забирает место, оставшееся после текста */
-/* картинка одной высоты (четверть высоты карты); если текст где-то не влезает (другой шрифт, Safari), картинка этой карты сжимается */
+/* у всех карт одинаковые высоты картинки, названия (место на две строки) и текста; длинный текст набран мельче (.long), а не сжимает картинку */
 .card .c-art{min-height:0;height:auto}
-.card .c-name{font-size:15.5px;line-height:1.1;padding:6px 8px 0}
+.card .c-name{font-size:15.5px;line-height:1.05;padding:3px 7px 0;display:grid;align-content:center}
 .card .c-name::after{display:none}
 .card .c-name{hyphens:manual}
 .card .c-text .flav{display:block;font-style:italic;color:#5a4a36;text-align:center}
-.card .c-text{font-size:12.5px;line-height:1.18;padding:2px 10px 0;min-height:min-content;font-weight:500;color:#1d170e} /* потолще и темнее — читается на слабых мониторах */
+.card .c-text{font-size:12.5px;line-height:1.18;padding:2px 9px 0;min-height:0;font-weight:500;color:#1d170e} /* потолще и темнее — читается на слабых мониторах */
 .card .c-text b{font-weight:800}
+.card.long .c-text{font-size:11.6px;line-height:1.1}.card.mini.long .c-text{font-size:10px;line-height:1.08}
 .card .c-text .flav{color:#4a3b28}
-.card.mini .c-name{font-size:12.5px;padding-top:4px}.card.mini .c-text{font-size:11px;padding:1px 7px 2px}
+.card.mini .c-name{font-size:12.5px;padding:2px 5px 0}.card.mini .c-text{font-size:11px;line-height:1.12;padding:1px 6px 0}
 .card.mini .c-who{padding:0 6px 1%!important}.card.mini .c-who svg{width:15px;height:15px}
 .card.mini .c-val{min-width:34px;height:34px;font-size:21px}
 .card.mini .c-kind{font-size:11.5px}
@@ -844,15 +845,16 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
   #hand{gap:8px;padding-top:8px}
   #hand .card{zoom:1;width:136px;height:204px;aspect-ratio:auto;border-radius:8px;
     background:radial-gradient(ellipse at 50% 45%,#fff8e000,#7a5a2a40 100%),url(img/parchment.webp) center/cover,#e6d7b6;box-shadow:inset 0 0 14px #a0783c55,0 0 0 1.5px #8a6a2c,0 6px 14px #000a;
-    grid-template-rows:28px minmax(18px,64px) auto minmax(min-content,1fr) 22px}
+    --nh:32px;grid-template-rows:28px 58px var(--nh) minmax(0,1fr) 22px}
   #hand .card .c-top{aspect-ratio:auto;height:28px;padding:0 4px 0 7px!important;border-radius:8px 8px 0 0;
     background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 92%,#000),color-mix(in srgb,var(--tc) 70%,#000))}
   #hand .card .c-kind{font-size:11.5px;gap:3px}#hand .card .c-kind svg{width:14px;height:14px}
   #hand .card .c-val{min-width:30px;height:30px;font-size:19px;margin:0 -2px 0 0;padding:0 5px}
   #hand .card .c-val small{font-size:9px}#hand .card .c-val svg{width:11px;height:11px}
   #hand .card .c-art{margin:0;border:0;border-radius:0;box-shadow:inset 0 -10px 12px -8px #000a}
-  #hand .card .c-name{font-size:13.5px;line-height:1.1;padding:4px 6px 0}
-  #hand .card .c-text{font-size:12.5px;line-height:1.2;padding:2px 7px 2px}
+  #hand .card .c-name{font-size:13.5px;line-height:1.05;padding:3px 5px 0}
+  #hand .card .c-text{font-size:12.5px;line-height:1.15;padding:2px 6px 1px}
+  #hand .card.long .c-text{font-size:11.6px;line-height:1.1}
   #hand .card .c-who{aspect-ratio:auto;height:22px;padding:0 6px!important;align-items:center!important;font-size:11px;border-radius:0 0 8px 8px;
     background:linear-gradient(#3a2418,#24160f);color:#f3e2c8}
   #hand .card .c-who svg{width:15px;height:15px}
@@ -2338,7 +2340,7 @@ function cardHtml(c, extra) {
   const tx = cardText(cd);
   const txt = tx ? (/^После боя/.test(tx) ? '<b>После боя:</b>' + esc(tx.replace(/^После боя:?/, '')) : esc(tx)) : FLAVOR[c.k] ? `<span class="flav">${esc(FLAVOR[c.k])}</span>` : '';
   const isMini = (extra || '').includes('mini');
-  return `<div class="card c-${cd.hero} t-${cd.type} ${extra || ''}" ${isMini ? '' : `tabindex="0" role="button" aria-label="${esc(TYPE[cd.type] + ' ' + cd.name + (cd.type !== 'trick' && cd.type !== 'plan' ? ', сила ' + cd.val : ''))}" data-c="${esc(c.id)}"`}>
+  return `<div class="card c-${cd.hero} t-${cd.type}${tx.length > 70 ? ' long' : ''} ${extra || ''}" ${isMini ? '' : `tabindex="0" role="button" aria-label="${esc(TYPE[cd.type] + ' ' + cd.name + (cd.type !== 'trick' && cd.type !== 'plan' ? ', сила ' + cd.val : ''))}" data-c="${esc(c.id)}"`}>
     <div class="c-top"><span class="c-kind">${ic(TICON[cd.type])}${TYPE[cd.type]}</span>${val}</div>
     ${NOART.has(cd.hero) ? `<div class="c-art noart">${ic(TICON[cd.type])}</div>` : `<div class="c-art" style="${artStyle(c.k)}"></div>`}
     <div class="c-name">${esc(cd.name)}</div>
