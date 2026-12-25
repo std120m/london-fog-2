@@ -2071,7 +2071,7 @@ const LIKE = { boxing: 'logic', disguise: 'retreat', toby: 'logic', drill: 'shot
   nightwalk: 'fury', bloodnight: 'hcane', friend: 'facade', lab: 'method', letter: 'will', double: 'salt' };
 for (const [k, v] of Object.entries(ART2)) ART[k] = HAS2[v[0].replace('-2', '')] ? v : ART[LIKE[k]];
 // точка фокуса внутри ячейки листа 3×3 (0..1): лицо, глаза или главный предмет
-const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logic: .41, violin: .52, informants: .55, ambush: .38,
+const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logic: .41, violin: .52, informants: .39, ambush: .38,
   fangs: .42, claws: .5, fogstrike: .34, might: .46, stone: .36, mistform: .45, servant: .3, gaze: .39, bats: .32,
   void: .38, poker: .45, ihand: .34, breath: .4, slip: .42, haunt: .45, strip: .5, money: .45, terror: .42,
   hcane: .35, trample: .55, fury: .42, facade: .3, method: .45, will: .55, elixir: .5, salt: .55, door: .45 };
