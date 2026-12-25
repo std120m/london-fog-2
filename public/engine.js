@@ -149,6 +149,11 @@
       ability: 'Двойная природа. Джекил: скорость 2, добирает руку до 6. Хайд: скорость 3, +2 к своим атакам, выстрелы издалека ранят его на 3 меньше. Раз за ход облик можно сменить бесплатно. Раненый в бою Джекил в начале своего хода сам становится Хайдом.',
       fighters: [{ id: 'jekyll', name: 'Джекил', hero: true, hp: 16, speed: 2, ranged: false, forms: true }],
     },
+    helsing: {
+      name: 'Ван Хельсинг', color: '#a8743a',
+      ability: 'Заслон. Раз в ход бесплатно поставьте заслон на свободную клетку в 2 шагах (на поле не больше 3). Враг, вошедший на заслон, останавливается, и в него можно стрелять даже в тумане. Когда враг уходит с заслона, заслон снимается. Ван Хельсинг стреляет на 2 клетки.',
+      fighters: [{ id: 'helsing', name: 'Ван Хельсинг', hero: true, hp: 13, speed: 2, ranged: true }],
+    },
   };
   const HERO_IDS = Object.keys(HEROES);
 
@@ -219,11 +224,28 @@
     letter:    { hero: 'jekyll', n: 2, name: 'Письмо доктору', type: 'trick', val: 0, who: 'any', text: 'Лечит 1. Смените облик бесплатно (это смена облика за ход).' },
     double:    { hero: 'jekyll', n: 2, name: 'Двойная жизнь', type: 'uni', val: 4, who: 'any', text: '' },
     door:      { hero: 'jekyll', n: 2, name: 'Дверь в переулке', type: 'def', val: 2, who: 'any', text: 'После боя: отойдите до 2 клеток.' },
+    // Ван Хельсинг
+    revolver:  { hero: 'helsing', n: 2, name: 'Револьвер профессора', type: 'atk', val: 3, who: 'hero', text: '' },
+    stake:     { hero: 'helsing', n: 2, name: 'Кол и молоток', type: 'atk', val: 5, who: 'hero', text: 'Только по врагу на соседней клетке.' },
+    hknife:    { hero: 'helsing', n: 2, name: 'Охотничий нож', type: 'atk', val: 3, who: 'hero', text: 'Если цель на заслоне: +2.' },
+    nest:      { hero: 'helsing', n: 3, name: 'Разорить гнездо', type: 'atk', val: 3, who: 'hero', text: 'Если у врага на поле есть помощник: +2.' },
+    wary:      { hero: 'helsing', n: 2, name: 'Осторожный охотник', type: 'atk', val: 3, who: 'hero', text: 'После боя: Ван Хельсинг отходит на 1 клетку.' },
+    openmind:  { hero: 'helsing', n: 3, name: 'Открытый разум', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
+    crucifix:  { hero: 'helsing', n: 2, name: 'Серебряное распятие', type: 'uni', val: 2, who: 'hero', text: 'В защите от соседнего врага: +2.' },
+    garlic:    { hero: 'helsing', n: 3, name: 'Венок из чеснока', type: 'def', val: 3, who: 'hero', text: '' },
+    campfire:  { hero: 'helsing', n: 2, name: 'Круг у костра', type: 'def', val: 2, cap: 1, who: 'hero', text: 'Урон не больше 1. После боя соседний атакующий отступает на 1 клетку.' },
+    physician: { hero: 'helsing', n: 2, name: 'Опыт врача', type: 'def', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
+    satchel:   { hero: 'helsing', n: 1, name: 'Саквояж профессора', type: 'trick', val: 0, who: 'hero', text: 'Ван Хельсинг лечит 3.' },
+    telegram:  { hero: 'helsing', n: 2, name: 'Телеграмма в Амстердам', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
+    timetable: { hero: 'helsing', n: 1, name: 'Расписание поездов', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 1 карту. Ван Хельсинг идёт до 3 клеток.' },
+    flowers:   { hero: 'helsing', n: 2, name: 'Чесночные цветы', type: 'trick', val: 0, who: 'hero', text: 'Поставьте до 2 заслонов в 3 шагах от Ван Хельсинга.' },
+    wildrose:  { hero: 'helsing', n: 1, name: 'Ветка шиповника', type: 'trick', val: 0, who: 'hero', text: '1 урон каждому врагу на заслоне.' },
   };
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [] };
+  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [],
+    wardMax: 3, wardRange: 2 }; // заслоны: сколько на поле и как далеко ставить
   const COST = { move: 1, attack: 2, trick: 1, transform: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -251,7 +273,7 @@
     const mode = n === 2 ? 'duel' : (o.mode === 'teams' && n === 4 ? 'teams' : 'ffa');
     const order = SEATS.slice(0, n);
     const B = BOARDS[o.board];
-    const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: B.fogStart.slice(), round: 1, log: [], winner: null, winners: null, seq: 0 };
+    const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: B.fogStart.slice(), round: 1, log: [], winner: null, winners: null, seq: 0, wards: [] };
     order.forEach((p, i) => { s.team[p] = mode === 'teams' ? (i % 2 ? 'B' : 'A') : p; });
     order.forEach((p, i) => {
       const hero = heroes[i];
@@ -274,7 +296,9 @@
       order.forEach((p, i) => { const slot = B.starts[B.seatSlots[n][(i - fi + n) % n]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
     }
     // опыт: у каждого героя свой стартовый угол (heroSlots[n][герой])
-    if (RULES.heroCorners && B.heroSlots && B.heroSlots[n] && n > 2 && mode !== 'teams') {
+    // свои углы заданы не для всех героев: если в партии есть новый герой, остаётся общая раздача по очереди хода
+    const corners = RULES.heroCorners && B.heroSlots && B.heroSlots[n] && n > 2 && mode !== 'teams' && heroes.every(h => B.heroSlots[n][h] != null);
+    if (corners) {
       order.forEach(p => { const slot = B.starts[B.heroSlots[n][s.players[p].hero]]; let j = 0; for (const f of HEROES[s.players[p].hero].fighters) s.fighters[f.id].node = slot[j++]; });
       // и своя очередь хода: герои ходят в порядке heroInit[n]
       if (B.heroInit && B.heroInit[n]) { const I = B.heroInit[n]; s.order = order.slice().sort((a, b) => I.indexOf(s.players[a].hero) - I.indexOf(s.players[b].hero)); s.first = s.order[0]; }
@@ -289,7 +313,7 @@
       const nm = q => HEROES[s.players[q].hero].name;
       const seq = s.order.slice(s.order.indexOf(s.first)).concat(s.order.slice(0, s.order.indexOf(s.first))).map(nm).join(' → ');
       const tm = t => order.filter(q => s.team[q] === t).map(q => heroOf(s, q).name).join(' и ');
-      const why = mode === 'teams' ? `Команда 1: ${tm('A')}; команда 2: ${tm('B')}. Первого выбрал жребий, команды ходят по очереди.` : B.heroInit && B.heroInit[n] && RULES.heroCorners ? 'Вчетвером у каждого героя своё место в очереди и свой угол поля.' : 'Первого выбрал жребий; кто ходит раньше, начинает дальше от остальных.';
+      const why = mode === 'teams' ? `Команда 1: ${tm('A')}; команда 2: ${tm('B')}. Первого выбрал жребий, команды ходят по очереди.` : corners && B.heroInit && B.heroInit[n] ? 'Вчетвером у каждого героя своё место в очереди и свой угол поля.' : 'Первого выбрал жребий; кто ходит раньше, начинает дальше от остальных.';
       ev(s, 'start', `Порядок хода: ${seq}. ${why}`, order.slice());
     }
     startTurn(s, true);
@@ -323,6 +347,35 @@
   // fogReveal: true — выдаёт любой туман и сумрак, 'outdoor' — только туман на улице, false — не выдаёт ничего
   const revealFog = (s, n) => (RULES.fogReveal === 'outdoor' ? outdoorFog(s, n) : RULES.fogReveal ? inFog(s, n) : false);
   const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? 'туман' : 'сумрак');
+  // ---------- Заслоны Ван Хельсинга ----------
+  // s.wards: [{ node, p, on }] по порядку постановки; on — враг, который сейчас стоит на заслоне
+  const wardFor = (s, owner, node) => (s.wards || []).find(w => w.node === node && isFoe(s, w.p, owner));
+  // боец стоит на вражеском заслоне: обнаружен, туман его не прячет (но невидимку издалека всё равно не достать)
+  const exposed = (s, f) => !!(f && f.alive && !f.away && wardFor(s, f.owner, f.node));
+  const hiddenByFog = (s, f) => inFog(s, f.node) && !exposed(s, f);
+  function wardNodes(s, p, range) {
+    const h = heroOf(s, p); if (!h || !h.alive || h.away) return [];
+    return bd(s).nodes.map(n => n.id).filter(n => dist(h.node, n, s) <= range && !occupied(s, n) && !(s.wards || []).some(w => w.node === n));
+  }
+  function putWard(s, p, node) {
+    const W = s.wards || (s.wards = []);
+    if (W.some(w => w.node === node)) return false;
+    W.push({ node, p });
+    const mine = W.filter(w => w.p === p);
+    if (mine.length > RULES.wardMax) W.splice(W.indexOf(mine[0]), 1);
+    return true;
+  }
+  // после каждого действия: враг ушёл с заслона — заслон снят; враг вошёл — отмечаем
+  function syncWards(s) {
+    if (!s.wards || !s.wards.length) return;
+    s.wards = s.wards.filter(w => {
+      if (s.players[w.p].out) return false;
+      const f = Object.values(s.fighters).find(x => x.alive && !x.away && x.node === w.node && isFoe(s, w.p, x.owner));
+      if (w.on && (!f || f.id !== w.on)) return false;
+      if (f && !w.on) { w.on = f.id; log(s, `${f.name} на заслоне: дальше в это перемещение не пройти, и туман его не прячет.`); }
+      return true;
+    });
+  }
   function canUse(c, f) {
     if (c.who === 'any') return true;
     if (c.who === 'hero') return f.hero;
@@ -356,7 +409,7 @@
   // Кодекс дуэлянта (каждый сам за себя): героя, которого атаковал соперник, до его следующего хода не трогают другие
   // сумерки: первые RULES.calm кругов партии на 3–4 игроков никто не нападает — все выслеживают друг друга
   const calmNow = s => RULES.calm && seatsOf(s).length > 2 && s.round <= RULES.calm;
-  const HARM = new Set(['ambush', 'haunt', 'bats']);
+  const HARM = new Set(['ambush', 'haunt', 'bats', 'wildrose']);
   const claimOn = s => RULES.duelCode && seatsOf(s).length > 2 && s.mode !== 'teams';
   const claimedBy = (s, d, p) => !!(claimOn(s) && d.hero && s.claim && s.claim[d.owner] && s.claim[d.owner] !== p && !s.players[s.claim[d.owner]].out);
   // «Сбросить одежду» нельзя первым действием: только после атаки ('attack') или после любого действия ('action')
@@ -385,6 +438,7 @@
     s.walk = {};
     s.shifted = false;
     s.attacked = false;
+    s.warded = false;
     const h = heroOf(s, s.turn);
     // Гриффин после «Сбросить одежду» возвращается: в начале своего хода ('own') или хода следующего игрока ('next')
     for (const g of Object.values(s.fighters)) if (g.away && g.alive && (RULES.stripReturn === 'next' || g.owner === s.turn)) {
@@ -418,6 +472,7 @@
         if (occ && isFoe(s, f.owner, occ.owner) && !/^bride/.test(occ.id)) continue; // через врагов нельзя, но невесты бесплотны
         seen.add(m); nx.push(m);
         if (!occ) res.add(m);
+        if (wardFor(s, f.owner, m)) nx.pop(); // вражеский заслон: войти можно, пройти дальше — нет
       }
       fr = nx;
     }
@@ -426,12 +481,12 @@
 
   // «Брошенный камень»: Гриффин бьёт врага в 2 клетках, если тот не в тумане и виден
   function rockOk(s, att, def) {
-    return att.id === 'griffin' && att.alive && def.alive && !att.away && !def.away && isFoe(s, att.owner, def.owner) && !inFog(s, def.node) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def);
+    return att.id === 'griffin' && att.alive && def.alive && !att.away && !def.away && isFoe(s, att.owner, def.owner) && !hiddenByFog(s, def) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def);
   }
   function inRange(s, att, def) {
     if (!att.alive || !def.alive || att.away || def.away || !isFoe(s, att.owner, def.owner)) return false;
     if (bd(s).adj[att.node].includes(def.node)) return true;
-    if (att.ranged && !inFog(s, def.node) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
+    if (att.ranged && !hiddenByFog(s, def) && dist(att.node, def.node, s) <= 2 && los(s, att.node, def.node) && !invisible(s, def)) return true;
     return false;
   }
 
@@ -452,9 +507,13 @@
     if (cb.card.k === 'batform' && ((s.walk && s.walk[a.id]) || 0) >= 2) out.push([2, 'налетел издалека']);
     if (cb.card.k === 'madrage' && !cb.attInv) out.push([2, 'Гриффин виден']);
     if (cb.card.k === 'nightwalk' && d && !allyNear(s, d)) out.push([2, 'цель одна']);
+    if (cb.card.k === 'hknife' && exposed(s, d)) out.push([2, 'цель на заслоне']);
+    if (cb.card.k === 'nest' && hasSide(s, d)) out.push([2, 'у врага есть помощники']);
     if (a.form === 'hyde') { const h = RULES.hydeAtk - (cb.defInv ? RULES.hydeBlind : 0); if (h) out.push([h, 'сила Хайда']); }
     return out;
   }
+  // у хозяина бойца есть живой помощник (для «Разорить гнездо»)
+  const hasSide = (s, d) => Object.values(s.fighters).some(x => x.alive && !x.away && !x.hero && x.owner === d.owner);
   // рядом с бойцом стоит его союзник (для «Ночной прогулки»)
   const allyNear = (s, d) => Object.values(s.fighters).some(r => r.alive && !r.away && r.id !== d.id && !isFoe(s, d.owner, r.owner) && bd(s).adj[d.node].includes(r.node));
   // подбор баланса (только для симуляций): RULES.tune[герой] = { atk, def } прибавляется к числу на карте
@@ -474,6 +533,7 @@
     if (defCard.k === 'drill' && Object.values(s.fighters).some(r => r.alive && !r.away && r.id === 'holmes' && r.owner === d.owner && bd(s).adj[d.node].includes(r.node))) out.push([2, 'Холмс рядом']);
     if (defCard.k === 'tempest' && inFog(s, d.node)) out.push([2, 'в тумане']);
     if (defCard.k === 'method') out.push([2, 'осторожность доктора']);
+    if (defCard.k === 'crucifix' && bd(s).adj[d.node].includes(s.fighters[cb.att].node)) out.push([2, 'враг вплотную']);
     if (defCard.k === 'bandage' && !cb.defInv) out.push([2, 'Гриффин виден']);
     return out;
   }
@@ -619,6 +679,11 @@
       for (const n of placeNodes(s, p)) out.push({ t: 'place', f: h.id, to: n });
       return out;
     }
+    if (s.phase === 'ward') {
+      for (const n of wardNodes(s, p, s.wardStep.range)) out.push({ t: 'ward', to: n });
+      out.push({ t: 'endWard' });
+      return out;
+    }
     if (s.phase === 'move') {
       for (const fid of s.move.allowed) if (!s.move.moved.includes(fid) && s.fighters[fid].alive)
         for (const n of reachable(s, fid, s.move.speed)) if (n !== s.fighters[fid].node) out.push({ t: 'step', f: fid, to: n });
@@ -633,7 +698,7 @@
         if (claimedBy(s, d, p)) continue;
         const near = inRange(s, a, d), far = !near && rockOk(s, a, d);
         if (!near && !far) continue;
-        for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a) && (near || c.k === 'rock')) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
+        for (const c of P.hand) { const cd = card(c); if ((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, a) && (near || c.k === 'rock') && cardReach(s, c.k, a, d)) out.push({ t: 'attack', f: a.id, target: d.id, card: c.id, clues: 0 }); }
       }
     }
     if (s.energy >= COST.trick) {
@@ -641,6 +706,7 @@
         const cd = card(c); if (cd.type !== 'trick') continue;
         const user = fightersOf(s, p).find(f => canUse(cd, f)); if (!user) continue;
         if (c.k === 'strip' && !stripOk(s)) continue;
+        if (c.k === 'wildrose' && !onWards(s, p).length) continue;
         if (HARM.has(c.k) && calmNow(s)) continue;
         if (cd.target) { for (const t of trickTargets(s, c.k, user)) out.push({ t: 'trick', card: c.id, target: t }); }
         else out.push({ t: 'trick', card: c.id });
@@ -648,12 +714,18 @@
     }
     const h = heroOf(s, p);
     if (h && h.alive && h.form && !s.shifted && (RULES.freeShift || s.energy >= COST.transform)) out.push({ t: 'transform' });
+    if (canWard(s, p)) for (const n of wardNodes(s, p, RULES.wardRange)) out.push({ t: 'ward', to: n });
     out.push({ t: 'end' });
     return out;
   }
+  const canWard = (s, p) => s.phase === 'main' && s.turn === p && s.players[p].hero === 'helsing' && !s.warded;
+  // враги, стоящие на заслонах игрока p
+  const onWards = (s, p) => foesOf(s, p).filter(f => (s.wards || []).some(w => w.p === p && w.node === f.node));
+  // «Кол и молоток» — только вплотную, даже если боец умеет стрелять
+  const cardReach = (s, k, a, d) => k !== 'stake' || bd(s).adj[a.node].includes(d.node);
 
   function trickTargets(s, k, user) {
-    if (k === 'ambush' || k === 'haunt') return foesOf(s, user.owner).filter(d => !inFog(s, d.node) && dist(user.node, d.node, s) <= 2 && los(s, user.node, d.node) && !invisible(s, d)).map(d => d.id);
+    if (k === 'ambush' || k === 'haunt') return foesOf(s, user.owner).filter(d => !hiddenByFog(s, d) && dist(user.node, d.node, s) <= 2 && los(s, user.node, d.node) && !invisible(s, d)).map(d => d.id);
     return [];
   }
 
@@ -691,6 +763,7 @@
         const c = P.hand.find(x => x.id === a.card); need(c, 'Нет карты');
         need(att && att.owner === p && def && (inRange(s, att, def) || (c.k === 'rock' && rockOk(s, att, def))), 'Цель вне досягаемости');
         const cd = card(c); need((cd.type === 'atk' || cd.type === 'uni') && canUse(cd, att), 'Эта карта не для атаки этим бойцом');
+        need(cardReach(s, c.k, att, def), 'Этой картой бьют только вплотную');
         if (cordonOn(s) && isFoe(s, p, def.owner)) (s.lastHit || (s.lastHit = {}))[p] = s.round;
         const clues = Math.max(0, Math.min(a.clues | 0, P.clues));
         P.clues -= clues;
@@ -726,6 +799,7 @@
         need(!(HARM.has(c.k) && calmNow(s)), 'Сумерки: в первом круге не нападают');
         const user = fightersOf(s, p).find(f => canUse(cd, f)); need(user, 'Некому сыграть эту карту');
         if (cd.target) need(trickTargets(s, c.k, user).includes(a.target), 'Неверная цель');
+        if (c.k === 'wildrose') need(onWards(s, p).length, 'На заслонах нет врагов');
         if (c.k === 'strip') need(stripOk(s), RULES.stripAfter === 'attack' ? 'Сначала атакуйте в этот ход' : 'Не первым действием хода');
         discardCard(s, p, c.id); s.energy -= COST.trick;
         log(s, `${HEROES[P.hero].name} играет «${cd.name}».`);
@@ -759,9 +833,21 @@
         ev(s, 'appear', `${h.name} появляется снова — невидимым.`, [p]);
         break;
       }
+      case 'ward': {
+        const big = s.phase === 'ward';
+        need(big || canWard(s, p), 'Заслон уже поставлен в этот ход');
+        need(wardNodes(s, p, big ? s.wardStep.range : RULES.wardRange).includes(a.to), 'Сюда заслон не поставить');
+        putWard(s, p, a.to);
+        log(s, `${heroOf(s, p).name} ставит заслон.`);
+        if (!big) s.warded = true;
+        else if (--s.wardStep.left <= 0 || !wardNodes(s, p, s.wardStep.range).length) { s.phase = 'main'; s.wardStep = null; }
+        break;
+      }
+      case 'endWard': { need(s.phase === 'ward', ''); s.phase = 'main'; s.wardStep = null; break; }
       case 'end': { need(s.phase === 'main', ''); endTurn(s); break; }
       default: throw new Error('Неизвестное действие');
     }
+    syncWards(s);
     // игрок выбыл в свой ход (например, от «колода пуста») — ход переходит дальше
     if (!s.winner && s.players[s.turn].out) { s.phase = 'main'; s.combat = null; s.move = null; passTurn(s); }
     return s;
@@ -789,6 +875,11 @@
     if (k === 'thrall' || k === 'lab') draw(s, p, 2);
     if (k === 'accomplice') { draw(s, p, 2); if (!s.winner && !P.out && P.hand.length) { const x = P.hand.shift(); P.discard.push(x); log(s, `В сброс уходит «${CARDS[x.k].name}».`); } }
     if (k === 'letter') { heal(s, user, 1); if (!s.shifted) { s.shifted = true; setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); } }
+    if (k === 'satchel') heal(s, user, 3);
+    if (k === 'telegram') draw(s, p, 2);
+    if (k === 'timetable') { draw(s, p, 1); if (!s.winner && !P.out) { s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; } }
+    if (k === 'flowers' && wardNodes(s, p, 3).length) { s.phase = 'ward'; s.wardStep = { left: 2, range: 3 }; }
+    if (k === 'wildrose') for (const d of onWards(s, p)) { if (s.winner) break; damage(s, d, 1, 'шипы шиповника'); }
     if (k === 'terror') s.buff = { p, atk: 2 };
     if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
     if (k === 'elixir') { setForm(s, user, 'hyde', 'эликсир'); s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
@@ -811,7 +902,8 @@
     if (def.form === 'hyde') dmg = Math.max(0, dmg - RULES.hydeArmor - (dist(att.node, def.node, s) > 1 ? RULES.hydeShot : 0)); // толстая шкура Хайда
     const raw = Math.max(0, av - dv);
     if (dc && dc.k === 'mistform') dmg = 0;
-    if (dmg < raw) cb.reveal.cut = dc && dc.k === 'mistform' ? 'туман отменил весь урон' : `шкура Хайда: −${raw - dmg} от выстрела издалека`;
+    if (dcd && dcd.cap != null) dmg = Math.min(dmg, dcd.cap);
+    if (dmg < raw) cb.reveal.cut = dc && dc.k === 'mistform' ? 'туман отменил весь урон' : dcd && dcd.cap != null && dmg === dcd.cap ? `«${dcd.name}»: урон не больше ${dcd.cap}` : `шкура Хайда: −${raw - dmg} от выстрела издалека`;
     cb.reveal.dmg = dmg;
     damage(s, def, dmg);
     // после боя
@@ -837,6 +929,9 @@
         if (c.k === 'door' && f === def) retreat(s, def, 2, att.node);
         if (c.k === 'disguise' && f === def) retreat(s, def, 2, att.node);
         if (c.k === 'friend') draw(s, p, 1);
+        if (c.k === 'openmind' || c.k === 'physician') draw(s, p, 1);
+        if (c.k === 'wary' && f === att) retreat(s, att, 1, def.node);
+        if (c.k === 'campfire' && f === def && att.alive && bd(s).adj[def.node].includes(att.node)) retreat(s, att, 1, def.node);
         if (c.k === 'bloodnight' && f === att) damage(s, f, 1, 'цена ярости');
         if (c.k === 'bridebite' && f === att && /^bride/.test(att.id) && dmg > 0) { const dr = s.fighters.dracula; if (dr && dr.alive) heal(s, dr, 1, 'укус невесты'); }
       };
@@ -892,8 +987,44 @@
     startTurn(s, false);
   }
 
+  // ---------- Бот: Ван Хельсинг ----------
+  // насколько хороша клетка n: пока есть чем стрелять — на расстоянии выстрела, иначе подальше от врагов
+  function hunterSpot(s, p, f, n, eh, foes, ffa, energy) {
+    const en = energy == null ? s.energy : energy;
+    const armed = en >= COST.attack && s.players[p].hand.some(c => ['atk', 'uni'].includes(CARDS[c.k].type));
+    const was = f.node; let hit = false, sc = 0;
+    f.node = n; try { hit = inRange(s, f, eh); } finally { f.node = was; }
+    const dh = dist(n, eh.node, s), near = Math.min(...foes.map(d => dist(n, d.node, s)));
+    const best = eh.form === 'hyde' ? 1 : 2; // Хайда выстрелы издалека почти не ранят — по нему бьём вплотную
+    if (armed) sc += (hit ? 8 : 0) - Math.abs(dh - best) * 2;
+    else sc += Math.min(near, 4) * 2 - Math.max(0, dh - 4) * 2; // ближе 4 шагов враг успеет дойти и ударить
+    if (inFog(s, n)) sc += 0.2;
+    sc += bd(s).adj[n].length * 0.15; // не в тупик
+    if (cordonRisk(s, p, n)) sc -= 12;
+    if (ffa) for (const d of foes) if (d.hero && d !== eh && dist(n, d.node, s) <= 3) sc -= 2;
+    return sc;
+  }
+  // заслон ставим туда, где он сильнее всего мешает врагам подойти: считаем, как близко они доберутся за одно перемещение
+  function botWard(s, p, foes, L, R) {
+    const h = heroOf(s, p), W = s.wards || (s.wards = []);
+    const thr = foes.filter(d => dist(d.node, h.node, s) <= 6);
+    if (!thr.length) return null;
+    const val = () => thr.reduce((x, d) => {
+      const rs = reachable(s, d.id), m = Math.min(...rs.map(n => dist(n, h.node, s)));
+      return x + (d.hero ? 2 : 1) * (Math.min(m, 3) * 3 - rs.filter(n => dist(n, h.node, s) <= 2 && !wardFor(s, d.owner, n)).length * 0.3);
+    }, 0);
+    let best = null, bs = -1e9;
+    for (const a of L) {
+      if (a.t !== 'ward') continue;
+      const keep = s.wards; s.wards = keep.slice(); putWard(s, p, a.to);
+      const v = val() + R() * 0.1; s.wards = keep;
+      if (v > bs) { bs = v; best = a; }
+    }
+    return best;
+  }
+
   // ---------- Бот ----------
-  const BOTW = { leader: 0, jitter: 1, crowd: 3, crowdR: 4 };
+  const BOTW = { leader: 0, jitter: 1, crowd: 3, crowdR: 4, hunter: 2 }; // hunter: насколько охотнее в схватке идут на стрелка, который иначе отсиживается в стороне
   function bot(s, p, R) {
     R = R || Math.random;
     const P = s.players[p];
@@ -907,7 +1038,7 @@
       if (!isFoe(s, p, q) || s.players[q].out) continue;
       const h = heroOf(s, q); if (!h || !h.alive || h.away) continue;
       // на двоих добиваем слабого; в схватке «каждый сам за себя» бьём лидера, чтобы он не ушёл в отрыв
-      const sc = dist(mh.node, h.node, s) + (ffa ? -h.hp * BOTW.leader + R() * BOTW.jitter : h.hp * 0.15);
+      const sc = dist(mh.node, h.node, s) + (ffa ? -(h.id === 'helsing' ? BOTW.hunter : 0) - h.hp * BOTW.leader + R() * BOTW.jitter : h.hp * 0.15);
       if (sc < ebest) { ebest = sc; eh = h; }
     }
     const L = legal(s, p);
@@ -918,7 +1049,7 @@
       for (const a of L) {
         if (!a.card) continue;
         const c = P.hand.find(x => x.id === a.card);
-        const v = defValue(s, s.combat, c, 0) + (c.k === 'mistform' ? 4 : 0);
+        const v = defValue(s, s.combat, c, 0) + (c.k === 'mistform' ? 4 : 0) + (CARDS[c.k].cap != null ? 1.5 : 0);
         if (v > bv) { bv = v; best = a; }
       }
       const res = best ? Object.assign({}, best) : { t: 'defend', card: null, clues: 0 };
@@ -936,7 +1067,8 @@
       }
       return best;
     }
-    if (!eh) return s.phase === 'move' ? { t: 'endMove' } : { t: 'end' };
+    if (!eh) return s.phase === 'move' ? { t: 'endMove' } : s.phase === 'ward' ? { t: 'endWard' } : { t: 'end' };
+    if (s.phase === 'ward') return botWard(s, p, foes, L, R) || { t: 'endWard' };
     if (s.phase === 'move') {
       const foeHeroes = seatsOf(s).filter(q => isFoe(s, p, q) && !s.players[q].out).map(q => heroOf(s, q)).filter(h => h && h.alive && !h.away);
       for (const fid of s.move.allowed) {
@@ -944,9 +1076,11 @@
         const f = s.fighters[fid];
         const score = n => {
           const dh = dist(n, eh.node, s);
+          if (f.id === 'helsing') return hunterSpot(s, p, f, n, eh, foes, ffa) + R() * 0.1;
           let sc = f.ranged ? -Math.abs(dh - 2) * 2 - (dh === 1 ? 2 : 0) : -dh * 2;
           if (!f.ranged) sc -= Math.min(...foes.map(t => dist(n, t.node, s))) * 0.5;
           if (f.hero && cordonRisk(s, p, n)) sc -= 12;
+          if (n !== f.node && wardFor(s, p, n)) sc -= 0.7;
           if (inFog(s, n) && P.hero === 'dracula') sc += 0.8;
           if (inFog(s, n) && f.ranged) sc += 0.3;
           if (f.id === 'griffin' && revealFog(s, n)) sc -= 0.8;
@@ -971,6 +1105,8 @@
     if (amb.length) return amb.find(a => a.target === eh.id) || amb[0];
     if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && (RULES.batsSee || !invisible(s, d)))) return pick('bats');
     // новые герои
+    if (pick('satchel') && mh.max - mh.hp >= 3) return pick('satchel');
+    if (pick('wildrose')) return pick('wildrose');
     if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
     if (pick('coffin') && mh.max - mh.hp >= (inFog(s, mh.node) ? 3 : 6)) return pick('coffin');
     if (pick('toby') && foes.some(d => d.id === 'griffin' && invisible(s, d) && fightersOf(s, p).some(f => dist(f.node, d.node, s) <= 3)) && s.energy >= 3) return pick('toby');
@@ -1007,6 +1143,9 @@
         if (c.k === 'madrage' && !invisible(s, s.fighters[a.f])) v += 2;
         if (c.k === 'nightwalk' && !allyNear(s, s.fighters[a.target])) v += 2;
         if (c.k === 'bloodnight') v -= 0.5;
+        if (c.k === 'hknife' && exposed(s, s.fighters[a.target])) v += 2;
+        if (c.k === 'wary') v += 0.5;
+        if (c.k === 'nest' && hasSide(s, s.fighters[a.target])) v += 2;
         if (CARDS[c.k].type === 'uni') v -= 0.5;
         const t = s.fighters[a.target];
         v += t.hero ? 3 : (t.hp <= CARDS[c.k].val ? 1 : -1);
@@ -1020,7 +1159,18 @@
     if (pick('strip') && (mh.hp < mh.max || foes.some(d => d.hero && dist(mh.node, d.node, s) <= 2))) return pick('strip'); // ударил — и исчез
     if (pick('informants') && P.hand.length <= 4) return pick('informants');
     if (pick('money') && P.hand.length <= 4) return pick('money');
-    for (const k of ['thrall', 'lab', 'accomplice', 'cipher']) if (pick(k) && P.hand.length <= 4) return pick(k);
+    for (const k of ['thrall', 'lab', 'accomplice', 'cipher', 'telegram']) if (pick(k) && !(k === 'telegram' && P.deck.length < 8) && P.hand.length <= 4) return pick(k);
+    if (P.hero === 'helsing') {
+      // стрелок: подойти на выстрел, а после выстрела — отойти, если рядом враг
+      const near = Math.min(...foes.map(d => dist(mh.node, d.node, s)));
+      const canGo = s.movesThisTurn < 2 && L.some(a => a.t === 'move');
+      const better = () => { const here = hunterSpot(s, p, mh, mh.node, eh, foes, ffa, s.energy - COST.move); return reachable(s, mh.id).some(n => hunterSpot(s, p, mh, n, eh, foes, ffa, s.energy - COST.move) > here + 0.5); };
+      if (pick('flowers') && s.energy !== 2 && near <= 5 && (s.wards || []).length <= 1) return pick('flowers');
+      if (canGo && better()) return s.movesThisTurn === 0 && s.energy === 3 && pick('timetable') && dist(mh.node, eh.node, s) > 4 ? pick('timetable') : { t: 'move' };
+      if (pick('flowers') && near <= 5) return pick('flowers');
+      if (canWard(s, p)) { const w = botWard(s, p, foes, L, R); if (w) return w; }
+      return { t: 'end' };
+    }
     if (s.movesThisTurn < 2 && L.some(a => a.t === 'move')) {
       // двигаемся, только если кто-то из бойцов не на позиции
       const anyAway = fightersOf(s, p).some(f => !foes.some(d => inRange(s, f, d))) || (mh && mh.alive && cordonRisk(s, p, mh.node));
@@ -1035,7 +1185,7 @@
   const api = {
     BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
-    heroOf, fightersOf, foesOf, isFoe, invisible, los, handLimit, seatsOf, board: bd, _damage: damage,
+    heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

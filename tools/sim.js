@@ -7,7 +7,7 @@ const N = +process.argv[2] || 200;
 const boards = !process.argv[3] || process.argv[3] === 'all' ? Object.keys(E.BOARDS) : [process.argv[3]];
 const modes = !process.argv[4] || process.argv[4] === 'all' ? ['duel', 'ffa3', 'ffa4', 'teams'] : [process.argv[4]];
 const H = E.HERO_IDS;
-const NAME = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил' };
+const NAME = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил', helsing: 'Хельсинг' };
 const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '—');
 
 function perms(a) { if (a.length <= 1) return [a]; const r = []; a.forEach((x, i) => { for (const p of perms(a.filter((_, j) => j !== i))) r.push([x, ...p]); }); return r; }
