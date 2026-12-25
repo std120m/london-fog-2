@@ -650,7 +650,11 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .cvpips i.on{background:#f0c559;box-shadow:none}.cvpips i.lost{animation:cvpip 1.8s ease-out}
 .cvbox.hurt .cvpic{animation:shake .5s}
 .cvbox.gone{background:none;box-shadow:inset 0 0 0 1px #5b4f3c;color:#a3977c}.cvbox.gone .cvpic{filter:grayscale(.8) brightness(.55)}
-#rv-cv:empty{display:none}
+#rv-cv:empty,#rv-note:empty{display:none}
+#rv-note{max-width:420px;padding:7px 12px;border-radius:8px;background:#4a2c10;box-shadow:inset 0 0 0 1px #e8a24a;color:#ffdcae;font:600 15px/1.3 "Alegreya Sans",sans-serif;text-align:center}
+#tip .tl{display:block}#tip .tl+.tl{margin-top:4px}
+.pmeta .chip.state .q{font:800 10px/14px "Alegreya Sans",sans-serif;width:14px;height:14px;margin-left:2px;border-radius:50%;text-align:center;background:#0006;letter-spacing:0}
+.pmeta .chip.state[data-tip]{cursor:help;white-space:nowrap}
 #rv-cv .cvbig{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:12px;margin-top:0}
 #rv-cv .cvpic{width:56px;height:78px;border-width:4px}#rv-cv .cvpic b{font-size:28px}
 #rv-cv .cvpips i{width:18px;height:10px}
@@ -661,7 +665,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 @keyframes cvpip{0%,40%{background:#e0503c}to{background:#1a1208}}
 #plates.many .cvpic{width:40px;height:55px}#plates.many .cvbox{padding:3px 8px 3px 5px;margin-top:2px}
 .chip.state.lod{background:#4a2c10;color:#ffdcae;box-shadow:inset 0 0 0 1px #e8a24a}
-.chip.state.unl{background:#2a2320;color:#cbb9a4;box-shadow:inset 0 0 0 1px #7d6a55}
+.chip.state.unl{background:#4a1612;color:#ffd2c8;box-shadow:inset 0 0 0 1px #e0705c}
 .chip.state.inv{background:#123c44;color:#bff4ff;box-shadow:inset 0 0 0 1px #6fd6e8}
 .chip.state.cord{background:#4a1612;color:#ffd2c8;box-shadow:inset 0 0 0 1px #e0705c}
 .chip.state.sus{background:#3a3410;color:#ffeea0;box-shadow:inset 0 0 0 1px #d8c050}
@@ -1084,7 +1088,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
         <li><b>Человек-невидимка.</b> Пока Гриффина не ранили, он невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, в ближнем бою к его защите +1, а Хайд бьёт его вслепую (+1 вместо +2). Раненый, он на виду целый круг — и в свой ход тоже, пока ход не вернётся к тому, в чей ход его ранили: по нему можно стрелять и бить приёмами, защита без +1, а карты «если Гриффин невидим» не дают бонуса. Ранил себя сам в свой ход — на виду до своего следующего хода. Карта «Сбросить одежду» (только после атаки и когда у Гриффина меньше половины здоровья): +2 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
-        <li><b>Ван Хельсинг: перезарядка.</b> Выстрел по врагу в 2 клетках разряжает револьвер. Чтобы снова стрелять издалека, перезарядите его — 1 фонарь, в любой ход. По врагу на соседней клетке он бьёт и без патронов, и такой удар револьвер не разряжает. Партию начинает заряженным.</li>
+        <li><b>Ван Хельсинг: револьвер.</b> В револьвере один выстрел. Метка «выстрел готов» — можно атаковать врага в 2 клетках. После такого выстрела метка меняется на «нужна перезарядка»: пока не нажмёте «Перезарядить» (1 фонарь, в свой ход), он бьёт только врага на соседней клетке. Удар по соседней клетке патрон не тратит. Партию начинает заряженным.</li>
         <li><b>Ван Хельсинг: капканы.</b> Раз в ход он бесплатно ставит капкан на свободную клетку в 2 шагах от себя; на поле их не больше 3, лишний заменяет самый старый. Сталь держит и человека, и чудовище, а лязг слышен на весь квартал. Враг, вошедший в капкан, останавливается: дальше в это перемещение не идёт. Пока он там, в него можно стрелять даже в тумане (но невидимку издалека не достать). Когда враг выбирается, капкан снимают. Своим капканы не мешают.</li>
         <li><b>Мориарти: планы.</b> План — карта, которую он кладёт на стол рубашкой вверх за 1 фонарь; лежать могут не больше двух. План срабатывает сам, когда враг в свой ход выполнит его условие: атакует Мориарти, встанет рядом с подручным, далеко пройдёт, сыграет приём или ранит бойца. На одно событие — один план, тот, что лежит дольше. Сработал — Мориарти берёт 1 карту (если колода не пуста). Соперники видят, сколько планов на столе, но не видят каких. Невидимого Гриффина «Засада в переулке» и «Фургон без кучера» не замечают.</li>
         <li><b>Мориарти: подручные.</b> Снайпер стреляет на 2 клетки, а если в этот ход не ходил — на 3. Душитель и Громила дерутся вплотную. Дубинкой и захватом бьют только по соседней клетке, даже Снайпер.</li>
@@ -1146,7 +1150,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
 <div id="banner" class="hide"></div>
 <div id="idle" class="hide" role="status"><b>Ваш ход ждёт</b><span id="idle-t"></span></div>
 <div id="events" class="hide"><div class="box frame"><h3 class="big">Что произошло</h3><ul id="ev-list"></ul><button class="main" id="ev-ok">Понятно</button></div></div>
-<div id="reveal" class="hide"><div class="box frame"><h3 class="big" id="rv-title"></h3><div class="vsrow" id="rv-cards"></div><div class="res" id="rv-res"></div><div id="rv-cv"></div><button class="main" id="rv-ok">Дальше</button></div></div>
+<div id="reveal" class="hide"><div class="box frame"><h3 class="big" id="rv-title"></h3><div class="vsrow" id="rv-cards"></div><div class="res" id="rv-res"></div><div id="rv-cv"></div><div id="rv-note"></div><button class="main" id="rv-ok">Дальше</button></div></div>
 <div id="over" class="hide"><div class="box frame"><div class="cameo" id="over-face"></div><h2 id="over-t"></h2><p id="over-p" class="note"></p><div class="over-btns"><button class="main" id="over-again">Ещё партию</button><button id="over-menu">В меню</button></div></div></div>
 <div id="toast" class="hide parch" role="status"></div>
 <div id="pass" class="hide" role="dialog" aria-modal="true" aria-labelledby="pass-h"><div class="box frame"><div class="cameo" id="pass-face"></div><h2 id="pass-h"></h2><p class="note" id="pass-p">Передайте устройство. Остальные — не подглядывайте в карты.</p><button class="main" id="pass-ok">Я готов</button></div></div>
@@ -2050,6 +2054,7 @@ function renderTable(v) {
   $('table').innerHTML = h;
 }
 function tableTip(el) {
+  if (el.dataset.tip) return `${el.dataset.th ? `<b>${esc(el.dataset.th)}</b>` : ''}${el.dataset.tip.split('|').map(x => `<span class="tl">${esc(x)}</span>`).join('')}`;
   const c = S.canvas, k = el.dataset.tb;
   if (k === 'cv') return `<b>Портрет Дориана Грея</b>${c.hp <= 0 ? 'Уничтожен и больше не защищает Дориана.' : `Прочность ${c.hp} из ${c.max}. ${c.zone ? (c.known ? 'Найден: ' : 'Спрятан: ') + esc(B.zones[c.zone].name) + '. ' : 'Ещё не спрятан. '}Принимает до ${E.RULES.canvasShield} урона из каждой раны Дориана.`}`;
   if (k === 'plan') return `<b>${esc(E.CARDS[el.dataset.k].name)}</b>${esc(cardText(E.CARDS[el.dataset.k]))}`;
@@ -2071,7 +2076,9 @@ function renderPlates() {
     const clues = h === 'holmes' ? `<span title="Улики">${[0, 1, 2].map(i => `<svg class="glass${i < P.clues ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-glass"/></svg>`).join('')}</span>` : '';
     let state = '';
     if (h === 'griffin' && hf.alive) state = hf.away ? '<span class="chip state inv" title="Исчез с поля и вернётся в начале своего хода">исчез</span>' : E.invisible(S, hf) ? '<span class="chip state inv" title="По нему не стреляют и не бьют приёмами; в ближнем бою его защита сильнее">невидим</span>' : '<span class="chip state seen" title="Ранен: его видно, пока ход не вернётся к ранившему — до этого по нему стреляют, бьют приёмами, а бонусы невидимости не действуют">на виду</span>';
-    if (h === 'helsing' && hf.alive) state = P.loaded === false ? '<span class="chip state unl" title="Выстрелил издалека: до перезарядки (1 фонарь) бьёт только вплотную">разряжен</span>' : '<span class="chip state lod" title="Может стрелять на 2 клетки">заряжен</span>';
+    if (h === 'helsing' && hf.alive) state = P.loaded === false
+      ? `<span class="chip state unl" data-th="Револьвер пуст" title="Сейчас Ван Хельсинг бьёт только врага на соседней клетке.|Чтобы снова стрелять на 2 клетки, нажмите «Перезарядить» в свой ход: это стоит 1 фонарь.">${ic('i-reload')}нужна перезарядка</span>`
+      : `<span class="chip state lod" data-th="Револьвер заряжен: 1 выстрел" title="Ван Хельсинг может атаковать врага в 2 клетках от себя.|После такого выстрела револьвер пуст: перезарядка стоит 1 фонарь.|Удар по соседней клетке патрон не тратит.">${ic('i-reload')}выстрел готов</span>`;
     if (hf.form && hf.alive) state = hf.form === 'hyde' ? '<span class="chip state hyde">Хайд</span>' : '<span class="chip state jek">Джекил</span>';
     if (hf.alive && !hf.away && E.cordoned(S, hf.node)) state += `<span class="chip state cord" title="${esc(E.cordonIdle(S, p) ? 'Стоит в оцеплении: если до конца хода ни на кого не нападёт, потеряет ' + E.RULES.cordonDmg + ' здоровья' : 'Стоит в оцеплении, но в этом круге уже нападал — полиция его не трогает')}">оцепление</span>`;
     if (E.exposed(S, hf)) state += '<span class="chip state cord" title="Туман не прячет его от выстрелов. Уйти можно обычным перемещением">в капкане</span>';
@@ -2096,6 +2103,10 @@ function renderPlates() {
         ${plans}<div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog">${E.inFog(S, f.node) ? fogMark(f.node) : ''}<i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i><span class="zn">${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}</span></span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
+  $('plates').querySelectorAll('[title]').forEach(e => {
+    e.dataset.tip = e.title; e.removeAttribute('title');
+    if (e.classList.contains('state')) { e.dataset.th = e.dataset.th || e.textContent.trim(); e.insertAdjacentHTML('beforeend', '<i class="q">?</i>'); }
+  });
   renderTable(v);
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
   if (S.canvas) plateHp.canvas = S.canvas.hp;
@@ -2645,21 +2656,24 @@ for (const id of ['stage', 'hand']) {
 }
 $('hand').addEventListener('mouseleave', () => { $('tip').classList.add('hide'); if (tiltCard) { tiltCard.style.removeProperty('--rx'); tiltCard.style.removeProperty('--ry'); tiltCard = null; } });
 
-// подсказка к вещам на столе: мышью — при наведении, пальцем — по нажатию
+// подсказка к вещам на столе и к меткам в панелях героев: мышью — при наведении, пальцем — по нажатию
 {
   let off = null;
   const show = (e, touch) => {
-    const el = e.target.closest('[data-tb]'), tip = $('tip'); clearTimeout(off);
+    const el = e.target.closest('[data-tb],[data-tip]'), tip = $('tip'); clearTimeout(off);
     if (!el || !S) return tip.classList.add('hide');
     tip.innerHTML = tableTip(el); tip.classList.remove('hide');
     const b = el.getBoundingClientRect();
     tip.style.left = Math.max(8, Math.min(b.left / UI, innerWidth / UI - tip.offsetWidth - 8)) + 'px';
-    tip.style.top = Math.max(8, b.top / UI - tip.offsetHeight - 10) + 'px';
-    if (touch) off = setTimeout(() => tip.classList.add('hide'), 5000);
+    const up = b.top / UI - tip.offsetHeight - 10;
+    tip.style.top = (up > 8 ? up : b.bottom / UI + 10) + 'px';
+    if (touch) off = setTimeout(() => tip.classList.add('hide'), 8000);
   };
-  $('table').addEventListener('mousemove', e => { if (!fromTouch()) show(e); });
-  $('table').addEventListener('mouseleave', () => { if (!fromTouch()) $('tip').classList.add('hide'); });
-  $('table').addEventListener('click', e => { if (fromTouch()) show(e, true); });
+  for (const id of ['table', 'plates']) {
+    $(id).addEventListener('mousemove', e => { if (!fromTouch()) show(e); });
+    $(id).addEventListener('mouseleave', () => { if (!fromTouch()) $('tip').classList.add('hide'); });
+    $(id).addEventListener('click', e => { if (fromTouch()) show(e, true); });
+  }
 }
 
 // ---------- эффекты ----------
@@ -2703,6 +2717,8 @@ function maybeReveal() {
   $('rv-res').textContent = (lc.dmg ? `${fname(lc.target)} получает ${lc.dmg} урона` : lc.canvas ? 'Весь урон принял портрет!' : 'Удар отражён!') + (lc.dmg && lc.aParts ? ` (${lc.av} − ${lc.dv}${lc.cut ? ', с поправкой' : ''})` : '');
   $('rv-res').style.color = lc.dmg || lc.canvas ? 'var(--bad)' : 'var(--ok)';
   $('rv-cv').innerHTML = lc.canvas && S.canvas ? cvBig(S.canvas, lc.canvas) : '';
+  const sh = S.fighters[lc.att];
+  $('rv-note').textContent = sh && sh.id === 'helsing' && sh.alive && S.players[sh.owner].loaded === false && mySeats().includes(sh.owner) ? 'Револьвер пуст. Чтобы снова стрелять на 2 клетки, перезарядите его за 1 фонарь.' : '';
   $('rv-ok').textContent = mine ? 'Понятно' : 'Дальше';
   $('reveal').classList.remove('hide');
   clearTimeout(revealT);
