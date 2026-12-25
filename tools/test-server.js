@@ -142,12 +142,14 @@ async function fullGame(cfg, label) {
       w.close();
     }
     check(hid, 'до старта поле в лобби неизвестно');
-    check(seen.size === 2 && seen.has('london') && seen.has('manor'), 'жребий даёт оба поля');
+    check(['london', 'manor', 'venice'].every(b => seen.has(b)), 'жребий даёт все три поля');
     check(flag, 'партия помнит, что поле выбрал жребий');
   }
   console.log('Полные партии через сервер');
   await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');
   await fullGame({ board: 'manor', heroes: ['griffin', 'jekyll'], bots: [] }, 'Особняк 2 человека');
+  await fullGame({ board: 'venice', heroes: ['helsing', 'dracula'], bots: [] }, 'Венеция 2 человека');
+  await fullGame({ board: 'venice', heroes: ['holmes', 'dorian', 'griffin', 'moriarty'], mode: 'ffa', bots: ['D'] }, 'Венеция 4 с ботом');
   await fullGame({ board: 'london', heroes: ['holmes', 'griffin', 'dracula'], bots: ['C'] }, 'Лондон 3: 2 человека + бот');
   check((await post('rooms', { cid: 'solo1', cfg: { board: 'manor', heroes: ['dracula', 'holmes', 'griffin'], bots: ['B', 'C'] } }))[0] === 400, 'онлайн без друзей отклонён');
   await fullGame({ board: 'manor', heroes: ['dracula', 'holmes', 'griffin'], bots: ['C'] }, 'Особняк 3: 2 человека + бот');

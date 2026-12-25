@@ -141,7 +141,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 .setup{display:grid;gap:14px;padding:6px 10px}
 .srow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
 .slabel{font:800 18px "Alegreya SC",serif;color:var(--brass);min-width:5.2em}
-.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1;min-width:260px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-width:260px}
 .bcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;text-align:start;padding:8px 14px 8px 8px;font:inherit;color:var(--ink);text-shadow:none}
 .bcard .bimg{height:74px;border-radius:4px;background-size:cover;background-position:50% 40%;box-shadow:0 0 0 2px #1a0f06,0 0 0 3px #b8862e}
 .bcard b{font:800 19px "Alegreya SC",serif;color:var(--brass-hi);display:block}
@@ -207,6 +207,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 #boardwrap.zoomed #stage{margin:24px auto 90px}
 .fogmark{display:inline-block;width:1.25em;height:.85em;margin-right:3px;vertical-align:-.15em;fill:#dfe9f2;filter:drop-shadow(0 0 2px #bfe3ffaa)}
 #plates .frow .fog svg.fogmark{width:1.25em;height:.85em;border-radius:0;box-shadow:none;background:none}
+.fogmark.mob{fill:#ffc56e;filter:drop-shadow(0 0 2px #ff9d3caa)}
 .fogmark.dusk{fill:#9a8fb8;filter:drop-shadow(0 0 2px #6a5a9aaa)}
 .zdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:4px;vertical-align:.05em;box-shadow:0 0 0 1px #0008}
 #side{grid-area:side;min-height:0;overflow:auto;padding:12px;display:grid;gap:12px;align-content:start;background:var(--grain),linear-gradient(180deg,#24160f,#150d0a);border-left:2px solid #6b4710;box-shadow:inset 2px 0 0 #c9a04f33;scrollbar-color:#8a5f1c #1a110e}
@@ -1011,6 +1012,9 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v6.2L4.6 18.4c-.9 1.6.3 3.1 1.9 3.1h11c1.6 0 2.8-1.5 1.9-3.1L14 8.7V2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.6 15h10.8l1.6 3.1c.5 1-.2 1.9-1.2 1.9H6.2c-1 0-1.7-.9-1.2-1.9z" fill="currentColor"/><circle cx="11" cy="12" r="1" fill="currentColor"/><circle cx="13.6" cy="10.2" r=".7" fill="currentColor"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 6.2a2.7 2.7 0 0 0-1.4 5L9.6 17.6h4.8l-1-6.4A2.7 2.7 0 0 0 12 6.2z" fill="#1a0f06"/></symbol>
     <symbol id="i-stairs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M5.5 17.5h4v-3.5h3.5v-3.5h3.5V7h2" fill="none" stroke="#1a0f06" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gondola" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M4.5 9.5c.4 4 2.6 5.6 7.5 5.6s7.1-1.6 7.5-5.6M4.8 12.6h14.4M14.5 5l-4 13" fill="none" stroke="#1a0f06" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 16"><path fill-rule="evenodd" d="M1 3.2C4.6.8 9 1.6 12 4c3-2.4 7.4-3.2 11-.8.2 6-2.6 10.6-6.4 10.6-2.2 0-3.4-2.2-4.6-2.2s-2.4 2.2-4.6 2.2C3.600 13.800.8 9.200 1 3.200zM4.800 7c1.800-1.600 4-1.300 5.200.6-1.600 1.500-4 1.300-5.200-.6zm9.200.6c1.200-1.900 3.400-2.200 5.200-.6-1.200 1.900-3.600 2.100-5.200.6z"/></symbol>
+    <symbol id="mob" viewBox="0 0 120 56"><g fill="#17101c" stroke="#e8b05a" stroke-opacity=".55" stroke-width="1.5"><path d="M4 56c0-14 5-20 14-20s14 6 14 20z"/><circle cx="18" cy="28" r="9"/><path d="M88 56c0-14 5-20 14-20s14 6 14 20z"/><circle cx="102" cy="28" r="9"/><path d="M24 56c0-17 6-25 16-25s16 8 16 25z"/><circle cx="40" cy="21" r="10"/><path d="M64 56c0-17 6-25 16-25s16 8 16 25z"/><circle cx="80" cy="21" r="10"/><path d="M27 15q13-14 26 0-13-5-26 0zM70 13V3h20v10z"/></g><use href="#i-mask" x="10" y="23" width="16" height="10" fill="#f3ead2"/><use href="#i-mask" x="94" y="23" width="16" height="10" fill="#e0587f"/><use href="#i-mask" x="31" y="15" width="18" height="12" fill="#e8b53a"/><use href="#i-mask" x="71" y="15" width="18" height="12" fill="#6fd0c8"/></symbol>
     <symbol id="i-ivy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 4.5v15M12 8c-2.6-1.6-4.4-.6-4.6 1.4 2.2.6 3.6.1 4.6-1.4zm0 4.5c2.6-1.6 4.4-.6 4.6 1.4-2.2.6-3.6.1-4.6-1.4zm0 4c-2.4-1.3-4-.4-4.2 1.4 2 .5 3.3 0 4.2-1.4z" fill="none" stroke="#1a0f06" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 
     <!-- гравированные иконки -->
@@ -1045,7 +1049,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     <header class="title">
       <svg class="orn" viewBox="0 0 420 22" aria-hidden="true"><path d="M0 11h170M250 11h170" stroke="currentColor" stroke-width="1.5"/><path d="M175 11c10-12 25-12 35 0 10 12 25 12 35 0-10-12-25-12-35 0-10 12-25 12-35 0z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="210" cy="11" r="4" fill="currentColor"/></svg>
       <h1>Лондонский туман</h1>
-      <p>Сыщики, вампиры и чудовища викторианской Англии сходятся в схватке на улицах туманного Лондона или в старом особняке. От двух до четырёх игроков. Ходите, бейте картами, прячьтесь в тумане. Побеждает последний уцелевший герой.</p>
+      <p>Сыщики, вампиры и чудовища викторианской Англии сходятся в схватке на улицах туманного Лондона, в старом особняке или на венецианском карнавале. От двух до четырёх игроков. Ходите, бейте картами, прячьтесь в тумане и в толпе. Побеждает последний уцелевший герой.</p>
     </header>
     <div class="home" id="home">
       <label class="nick"><span>Ваше имя</span><input id="nick" maxlength="16" placeholder="Например, Лестрейд" autocomplete="nickname" spellcheck="false"></label>
@@ -1061,9 +1065,10 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
       <div class="sethead"><button id="s-back" aria-label="Назад к выбору">‹ Назад</button><h2 id="s-title">Партия</h2></div>
       <div class="srow"><span class="slabel">Поле</span>
         <div class="boards" id="s-board">
-          <button class="bcard" data-b="random" aria-pressed="true"><span class="bimg" style="background-image:linear-gradient(105deg,#0000 49%,#f6dc8e 49% 51%,#0000 51%),url(img/board.webp),url(img/board-manor.webp);background-size:auto,50% 100%,50% 100%;background-position:0 0,0 50%,100% 50%;background-repeat:no-repeat"></span><span class="btxt"><b>Случайное поле</b><small>Жребий тянут при старте, когда герои уже выбраны</small></span></button>
+          <button class="bcard" data-b="random" aria-pressed="true"><span class="bimg" style="background-image:linear-gradient(90deg,#0000 32.5%,#f6dc8e 32.5% 34%,#0000 34% 66%,#f6dc8e 66% 67.5%,#0000 67.5%),url(img/board.webp),url(img/board-manor.webp),url(img/board-venice.webp);background-size:auto,34% 100%,34% 100%,34% 100%;background-position:0 0,0 50%,50% 50%,100% 50%;background-repeat:no-repeat"></span><span class="btxt"><b>Случайное поле</b><small>Жребий тянут при старте, когда герои уже выбраны</small></span></button>
           <button class="bcard" data-b="london" aria-pressed="false"><span class="bimg" style="background-image:url(img/board.webp)"></span><span class="btxt"><b>Туманный Лондон</b><small>Два берега Темзы, мосты, туман ползёт по районам</small></span></button>
           <button class="bcard" data-b="manor" aria-pressed="false"><span class="bimg" style="background-image:url(img/board-manor.webp)"></span><span class="btxt"><b>Особняк</b><small>Комнаты, лестницы и стены; в доме сумрак, в саду туман</small></span></button>
+          <button class="bcard" data-b="venice" aria-pressed="false"><span class="bimg" style="background-image:url(img/board-venice.webp)"></span><span class="btxt"><b>Венецианский карнавал</b><small>Каналы, мосты и гондолы; вместо тумана прячет толпа</small></span></button>
         </div>
       </div>
       <div class="srow"><span class="slabel">Игроков</span>
@@ -1084,7 +1089,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
         <li><b>Невесты</b> бесплотны: враги проходят сквозь них, но остановиться на их клетке нельзя.</li>
         <li><b>Атаковать — 2 фонаря.</b> Ближний бой — по соседней клетке. Ватсон, Ван Хельсинг и Снайпер Мориарти стреляют на 2 клетки, но не по цели в тумане; Гриффин картой «Брошенный камень» тоже бьёт на 2 клетки. Соперник может ответить картой защиты, карты открываются одновременно. Урон = атака − защита.</li>
         <li><b>Приём — 1 фонарь.</b> Зелёные карты срабатывают сразу.</li>
-        <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое.</li>
+        <li><b>Туман</b> накрывает одну зону и после каждого раунда ползёт в соседнюю. В особняке в доме вместо тумана — <b>сумрак</b>: для правил это то же самое. На венецианском карнавале прячет <b>толпа в масках</b>: действует так же, а при 3–4 игроках толп две. Гондола перевозит через канал как обычный переход, 1 шаг.</li>
         <li><b>Особняк.</b> Стены: стрелять и бить приёмами издалека можно только в пределах одной комнаты или по саду. Лестницы и плющ соединяют этажи. Потайной ход из библиотеки в каретный сарай открыт только героям.</li>
         <li><b>Человек-невидимка.</b> Пока Гриффина не ранили, он невидим: его нельзя атаковать издалека и выбирать целью приёмов, летучие мыши находят его на слух, в ближнем бою к его защите +1, а Хайд бьёт его вслепую (+1 вместо +2). Раненый, он на виду целый круг — и в свой ход тоже, пока ход не вернётся к тому, в чей ход его ранили: по нему можно стрелять и бить приёмами, защита без +1, а карты «если Гриффин невидим» не дают бонуса. Ранил себя сам в свой ход — на виду до своего следующего хода. Карта «Сбросить одежду» (только после атаки и когда у Гриффина меньше половины здоровья): +2 здоровья, Гриффин исчезает с поля и в начале своего хода появляется на любой свободной клетке.</li>
         <li><b>Джекил и Хайд.</b> Раз за ход можно бесплатно сменить облик. Джекил добирает руку до 6 карт. Хайд быстрее (3 клетки), бьёт сильнее (+2), а выстрелы издалека ранят его на 3 меньше; но карты Джекила ему не годятся. Раненый в бою Джекил в начале своего хода сам становится Хайдом.</li>
@@ -1200,7 +1205,9 @@ const HDESC = {
 const fname = id => (S && S.fighters[id] ? S.fighters[id].name : FNAME[id]);
 const pid = f => (f.form === 'hyde' ? 'hyde' : f.id); // портрет бойца
 // значок «в тумане» / «в сумраке» вместо приписки: облако перед названием района, не обрезается
-const fogMark = n => { const d = fogw(n) === 'сумрак'; return `<svg class="fogmark${d ? ' dusk' : ''}" viewBox="0 0 24 16" role="img" aria-label="${d ? 'в сумраке' : 'в тумане'}"><title>${d ? 'В сумраке: свойства «в тумане» работают' : 'В тумане'}</title><path d="M6.5 14.5h11.2a4.3 4.3 0 0 0 .6-8.6 6 6 0 0 0-11.4-1.4A4.9 4.9 0 0 0 6.5 14.5z"/></svg>`; };
+const fogMark = n => { const w = fogw(n), d = w === 'сумрак', m = w === 'толпа', where = d ? 'в сумраке' : m ? 'в толпе' : 'в тумане', T = d ? 'В сумраке: свойства «в тумане» работают' : m ? 'В толпе' : 'В тумане'; return `<svg class="fogmark${d ? ' dusk' : m ? ' mob' : ''}" viewBox="0 0 24 16" role="img" aria-label="${where}"><title>${T}</title>${m ? '<use href="#i-mask"/>' : '<path d="M6.5 14.5h11.2a4.3 4.3 0 0 0 .6-8.6 6 6 0 0 0-11.4-1.4A4.9 4.9 0 0 0 6.5 14.5z"/>'}</svg>`; };
+// на карнавале вместо тумана толпа: те же слова на картах, в журнале и подсказках (названия карт в кавычках не меняются)
+const mobText = t => (B.fogName !== 'толпа' ? t : t.replace(/ближайший свободный туман/g, 'ближайшее свободное место в толпе').replace(/([Вв]) тумане/g, '$1 толпе').replace(/([Ии])з тумана(?!»)/g, '$1з толпы').replace(/туман (его )?не прячет/g, 'толпа $1не прячет'));
 const fogw = n => E.fogWord(S ? S.board : 'london', B.nodes[n].zones.find(z => S && S.fog.includes(z)) || B.nodes[n].zones[0]);
 function finfo(f) {
   const r = E.RULES;
@@ -1217,7 +1224,7 @@ function finfo(f) {
     strangler: 'Ближний бой. «Удушающий захват» сильнее, если рядом с целью ещё один подручный. Карта «Вербовка» возвращает павшего.',
     brute: 'Ближний бой. Враг, вставший рядом с ним, рискует попасть в «Засаду в переулке». Карта «Вербовка» возвращает павшего.',
   };
-  return t[f.id] || 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
+  return t[f.id] ? mobText(t[f.id]) : 'Ближний бой, 2 здоровья. Бесплотна: враги проходят сквозь неё. Рядом с защитником даёт «Объятиям невест» +2.';
 }
 // шайбы: диаметр в % ширины поля и цвета героя
 const PD = { hero: 6.8, watson: 5.8, bride: 5.2 };
@@ -1388,7 +1395,7 @@ function fillHeroes(hs) {
   return out.map(h => h || free.splice(Math.floor(Math.random() * free.length), 1)[0]);
 }
 function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(setup.board), heroes: fillHeroes(setup.heroes.slice(0, setup.n)), mode: setup.mode }; const s = E.newGame(newOpts); if (setup.board === 'random') s.drawn = true; return s; }
-const boardName = id => ({ random: 'Случайное поле', london: 'Туманный Лондон', manor: 'Особняк' })[id] || id;
+const boardName = id => ({ random: 'Случайное поле', london: 'Туманный Лондон', manor: 'Особняк', venice: 'Венецианский карнавал' })[id] || id;
 function tellDrawn() { if (S && S.drawn) toast(`Жребий выбрал поле: ${boardName(S.board)}.`); }
 
 // ---------- статичная часть поля ----------
@@ -1439,6 +1446,7 @@ function buildStatic() {
     <linearGradient id="brassl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#b8862e"/><stop offset="1" stop-color="#e8c26a"/></linearGradient>
     <radialGradient id="enamel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
     <radialGradient id="fogg"><stop offset="0" stop-color="#eef2f5" stop-opacity=".7"/><stop offset=".55" stop-color="#e2e8ee" stop-opacity=".35"/><stop offset="1" stop-color="#e2e8ee" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mobg"><stop offset="0" stop-color="#ffb45a" stop-opacity=".5"/><stop offset=".55" stop-color="#e0587f" stop-opacity=".26"/><stop offset="1" stop-color="#e0587f" stop-opacity="0"/></radialGradient>
     <radialGradient id="duskg"><stop offset="0" stop-color="#06040c" stop-opacity=".78"/><stop offset=".55" stop-color="#0a0714" stop-opacity=".45"/><stop offset="1" stop-color="#0a0714" stop-opacity="0"/></radialGradient>
     <pattern id="cordh" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#2a0a08" fill-opacity=".45"/><rect width="6" height="16" fill="#e0705c" fill-opacity=".35"/></pattern>
     <pattern id="tape" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="#f2c94c"/><rect width="13" height="28" fill="#1a1206"/></pattern>
@@ -1467,6 +1475,7 @@ function buildStatic() {
       sc -= Math.hypot(dx, dy) * .1;
       if (sc > bs) { bs = sc; best = [x, y]; }
     }
+    if (B.labels[z]) best = B.labels[z];
     placed.push([best[0], best[1], w]); ZLAB[z] = [best[0], best[1], w];
     const X = (best[0] - w / 2).toFixed(0), Y = (best[1] - 22).toFixed(0);
     h += `<g filter="url(#soft)"><rect x="${X}" y="${Y}" width="${w.toFixed(0)}" height="38" rx="4" fill="#160f12" stroke="url(#brassl)" stroke-width="4"/><rect x="${+X + 5}" y="${+Y + 5}" width="${(w - 10).toFixed(0)}" height="28" rx="2" fill="none" stroke="${zd.color}" stroke-width="1.5" stroke-opacity=".8"/></g>
@@ -1480,7 +1489,7 @@ function buildStatic() {
       <circle cx="${n.x}" cy="${n.y}" r="${NR + 3.5}" fill="none" stroke="#2a1a05" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>`;
   }
   // значки особых переходов: лестницы, плющ, потайной ход — на обоих концах
-  const ICON = { stairs: 'i-stairs', ivy: 'i-ivy', secret: 'i-key' };
+  const ICON = { stairs: 'i-stairs', ivy: 'i-ivy', secret: 'i-key', gondola: 'i-gondola' };
   for (const l of B.links) for (const e of [l.a, l.b]) {
     const n = B.nodes[e];
     h += `<g class="lmark${l.kind === 'secret' ? ' secret' : ''}" filter="url(#soft)"><title>${esc(l.name)}${l.heroOnly ? ' — только для героев' : ''}</title><svg x="${n.x + 16}" y="${n.y - 46}" width="30" height="30" viewBox="0 0 24 24"><use href="#${ICON[l.kind]}"/></svg></g>`;
@@ -1495,7 +1504,7 @@ function useBoard(id) {
   if (builtBoard === B.id) return;
   builtBoard = B.id;
   $('board').innerHTML = buildStatic();
-  $('board').setAttribute('aria-label', B.id === 'manor' ? 'План особняка с клетками' : 'Карта Лондона с клетками');
+  $('board').setAttribute('aria-label', ({ manor: 'План особняка с клетками', venice: 'Карта Венеции с клетками' })[B.id] || 'Карта Лондона с клетками');
 }
 useBoard('london');
 
@@ -2016,7 +2025,7 @@ function renderTop() {
   $('lamps').innerHTML = [0, 1, 2].map(i => `<span class="${prevEnergy !== null && prevEnergy !== S.energy && i < S.energy ? 'pop' : ''}">${lamp(i < S.energy)}</span>`).join('');
   prevEnergy = S.energy;
   $('lamps').setAttribute('aria-label', `Энергия: ${S.energy} из 3`);
-  const bn = B.id === 'manor' ? ' · Особняк' : '';
+  const bn = B.id === 'london' ? '' : ` · ${boardName(B.id)}`;
   $('room-note').innerHTML = mode === 'net' ? `${ic('i-letter')}<span>Комната ${esc(net.code)}${bn}</span>` : mode === 'bot' ? `${ic('i-robot')}<span>${S.order.length > 2 ? 'Против ботов' : 'Против бота'}${bn}</span>` : `${ic('i-pair')}<span>За одним экраном${bn}</span>`;
   $('room-note').title = $('room-note').textContent; // в узкой строке видна только иконка, текст — в подсказке
 }
@@ -2141,9 +2150,9 @@ function renderBoard(v) {
   if (ui.af) attackers.add(ui.af);
   let h = '';
   for (const z of S.fog) {
-    const dusk = E.fogWord(S.board, z) === 'сумрак', g = dusk ? 'duskg' : 'fogg';
+    const fw = E.fogWord(S.board, z), dusk = fw === 'сумрак', g = dusk ? 'duskg' : fw === 'толпа' ? 'mobg' : 'fogg';
     for (const n of B.nodes.filter(n => n.zones.includes(z)))
-      h += `<g style="animation-delay:-${(n.id % 5) * 1.3}s" class="fogc"><circle cx="${n.x}" cy="${n.y}" r="${dusk ? 90 : 110}" fill="url(#${g})"/><circle cx="${n.x + 60}" cy="${n.y - 30}" r="${dusk ? 64 : 80}" fill="url(#${g})"/><circle cx="${n.x - 56}" cy="${n.y + 26}" r="${dusk ? 56 : 70}" fill="url(#${g})"/></g>`;
+      h += `<g style="animation-delay:-${(n.id % 5) * 1.3}s" class="fogc"><circle cx="${n.x}" cy="${n.y}" r="${dusk ? 90 : 110}" fill="url(#${g})"/><circle cx="${n.x + 60}" cy="${n.y - 30}" r="${dusk ? 64 : 80}" fill="url(#${g})"/><circle cx="${n.x - 56}" cy="${n.y + 26}" r="${dusk ? 56 : 70}" fill="url(#${g})"/>${g === 'mobg' ? `<use href="#mob" x="${n.x - 62}" y="${n.y + 14}" width="124" height="58"/>` : ''}</g>`;
   }
   // оцепление: заштрихованные клетки с полосатым ограждением и лента на табличке района
   const cz = E.cordonedZones(S);
@@ -2275,9 +2284,9 @@ $('stage').addEventListener('mousemove', e => {
     html = `<b>${esc(f.name)} · ${f.hp}/${f.max}</b>${esc(finfo(f))}`;
   } else if (nd && S) {
     const n = B.nodes[+nd.dataset.n];
-    const ls = B.links.filter(l => l.a === n.id || l.b === n.id).map(l => `${l.name}${l.heroOnly ? ' (только для героев)' : ''}. `).join('');
+    const ls = B.links.filter(l => l.a === n.id || l.b === n.id).map(l => `${l.name}${l.kind === 'gondola' ? ' через канал: обычный переход, 1 шаг' : ''}${l.heroOnly ? ' (только для героев)' : ''}. `).join('');
     const w = fogw(n.id);
-    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${(S.wards || []).some(w => w.node === n.id) ? 'Капкан: враг Ван Хельсинга, войдя сюда, останавливается, и туман его не прячет. Выберется — капкан снимут. ' : ''}${seesCanvas(viewer()) && S.canvas.node === n.id ? `Портрет Дориана Грея: прочность ${S.canvas.hp} из ${S.canvas.max}${S.canvas.known ? '' : ', спрятан — соперники видят только район'}. ` : S.canvas && !seesCanvas(viewer()) && E.canvasGoals(S, viewer()).includes(n.id) ? 'Портрет Дориана может быть здесь: встаньте сюда или рядом, чтобы проверить. ' : ''}${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : 'в тумане'}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${E.cordoned(S, n.id) ? `Оцеплено полицией: герой, закончивший здесь ход и ни на кого не напавший в этом круге, теряет ${E.RULES.cordonDmg} здоровья. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
+    html = `<b>${n.zones.map(z => B.zones[z].name).join(' + ')}</b>${(S.wards || []).some(w => w.node === n.id) ? `Капкан: враг Ван Хельсинга, войдя сюда, останавливается, и ${B.fogName} его не прячет. Выберется — капкан снимут. ` : ''}${seesCanvas(viewer()) && S.canvas.node === n.id ? `Портрет Дориана Грея: прочность ${S.canvas.hp} из ${S.canvas.max}${S.canvas.known ? '' : ', спрятан — соперники видят только район'}. ` : S.canvas && !seesCanvas(viewer()) && E.canvasGoals(S, viewer()).includes(n.id) ? 'Портрет Дориана может быть здесь: встаньте сюда или рядом, чтобы проверить. ' : ''}${n.zones.length > 1 ? 'Клетка на стыке зон: считается каждой из них. ' : ''}${ls}${E.inFog(S, n.id) ? `Сейчас ${w === 'сумрак' ? 'в сумраке' : mobText('в тумане')}: стрелять сюда нельзя, а невидимку здесь видно. ` : ''}${E.cordoned(S, n.id) ? `Оцеплено полицией: герой, закончивший здесь ход и ни на кого не напавший в этом круге, теряет ${E.RULES.cordonDmg} здоровья. ` : ''}${B.walls ? (n.zones.some(z => B.outdoor.has(z)) ? 'Сад: стрелять можно по всему саду.' : 'Стены: стрелять можно только в пределах комнаты.') : ''}`;
   }
   const tip = $('tip');
   if (!html) { tip.classList.add('hide'); return; }
@@ -2404,9 +2413,9 @@ function renderSide(v) {
   $('control').classList.toggle('choosing', !!opts && !!acts); // пока выбираем цель, обычные действия прячем — всё видно без прокрутки
   const lc = S.lastCombat;
   $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div>${lc.aParts ? `<div class="fcalc">Атака: ${calcText(lc.aParts)}<br>Защита: ${calcText(lc.dParts)}${lc.cut ? '<br>' + esc(lc.cut) : ''}<br>Урон: <b>${lc.dmg}</b></div>` : ''}<div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
-  $('log').innerHTML = S.log.slice().reverse().map(t => `<div>${esc(t)}</div>`).join(''); // свежее сверху
+  $('log').innerHTML = S.log.slice().reverse().map(t => `<div>${esc(mobText(t))}</div>`).join(''); // свежее сверху
   $('log').scrollTop = 0;
-  $('loglast').innerHTML = S.log.slice(-2).map(t => `<div>${esc(t)}</div>`).join('');
+  $('loglast').innerHTML = S.log.slice(-2).map(t => `<div>${esc(mobText(t))}</div>`).join('');
 }
 
 function clueStep(P) {
@@ -2524,7 +2533,7 @@ const FLAVOR = {
   double: 'Днём — врач и благотворитель. Ночью — кто-то другой.',
 };
 function cardText(cd) {
-  let t = cd.text || '';
+  let t = mobText(cd.text || '');
   if (S && S.board === 'manor') t = t.replace(/(не )?в тумане/, (m, ne) => ne ? 'не в тумане и не в сумраке' : 'в тумане или сумраке').replace('свободный туман', 'свободный туман или сумрак');
   if (cd === E.CARDS.trample) t = `Против помощника: +${E.RULES.trampleBonus} к атаке.`;
   return t;
@@ -2702,7 +2711,7 @@ function armIdle() {
 addEventListener('pointerdown', () => { if (!$('idle').classList.contains('hide') || idleT) armIdle(); }, true);
 addEventListener('keydown', () => armIdle(), true);
 function mySeats() { return mode === 'net' ? (S && net.seats ? S.order.filter(p => net.seats[p] === cid) : []) : humans; }
-const calcText = parts => parts.length ? parts.map((p, i) => `${i ? '+ ' : ''}${p[0]} <small>${esc(p[1])}</small>`).join(' ') + ` = <b>${parts.reduce((x, p) => x + p[0], 0)}</b>` : '<b>0</b> (без защиты)';
+const calcText = parts => parts.length ? parts.map((p, i) => `${i ? '+ ' : ''}${p[0]} <small>${esc(mobText(p[1]))}</small>`).join(' ') + ` = <b>${parts.reduce((x, p) => x + p[0], 0)}</b>` : '<b>0</b> (без защиты)';
 function maybeReveal() {
   const lc = S.lastCombat;
   if (!lc || lc.id === seenFight) return;

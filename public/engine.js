@@ -19,7 +19,7 @@
     const secret = new Set(links.filter(l => l.heroOnly).flatMap(l => [l.a + '-' + l.b, l.b + '-' + l.a]));
     return {
       id: d.id, name: d.name, w: d.w, h: d.h, image: d.image, zones: d.zones, nodes, edges, adj, D, idx: IDX,
-      links, secret, fogPath: d.fogPath, fogStart: d.fogStart, walls: !!d.walls,
+      links, secret, fogPath: d.fogPath, fogStart: d.fogStart, fogStartMany: d.fogStartMany || d.fogStart, fogName: d.fogName || 'туман', labels: d.labels || {}, walls: !!d.walls,
       outdoor: new Set(d.outdoor || Object.keys(d.zones)),
       bridges: (d.bridges || []).map(([a, b]) => [IDX[a], IDX[b]]),
       starts: d.starts.map(s => s.map(k => IDX[k])), seatSlots: d.seatSlots, newSlots: d.newSlots, teamSlots: d.teamSlots, heroSlots: d.heroSlots, heroInit: d.heroInit,
@@ -115,7 +115,57 @@
     heroSlots: { 4: { holmes: 2, dracula: 6, griffin: 7, jekyll: 0 } }, heroInit: { 4: ['holmes', 'griffin', 'dracula', 'jekyll'] },
   });
 
-  const BOARDS = { london: LONDON, manor: MANOR };
+  // «Венецианский карнавал»: картинка img/board-venice.webp (1536×1024). Вместо тумана — толпа в масках, через каналы возят гондолы.
+  // Толпа одна в дуэли и две при 3–4 игроках (fogStartMany): так ровнее шансы героев.
+  const VENICE = makeBoard({
+    id: 'venice', name: 'Венецианский карнавал', w: 1536, h: 1024, image: 'img/board-venice.webp', fogName: 'толпа',
+    zones: {
+      cann: { name: 'Каннареджо', color: '#5cb85a' },
+      rialto: { name: 'Риальто', color: '#e8b53a' },
+      isle: { name: 'Сан-Микеле', color: '#9a72d6' },
+      arsenal: { name: 'Арсенал', color: '#e2733a' },
+      marco: { name: 'Сан-Марко', color: '#e0587f' },
+      polo: { name: 'Сан-Поло', color: '#4fa3d8' },
+      dorso: { name: 'Дорсодуро', color: '#3fb0a6' },
+    },
+    named: {
+      A0: [95, 95, ['cann']], A1: [255, 70, ['cann']], A2: [105, 250, ['cann']], A3: [345, 185, ['cann']], A4: [455, 105, ['cann', 'rialto']],
+      R0: [665, 85, ['rialto']], R1: [600, 215, ['rialto']], R2: [825, 120, ['rialto']], R3: [800, 305, ['rialto', 'marco']], RB: [632, 400, ['rialto', 'polo']],
+      I0: [1010, 130, ['isle']], I1: [1190, 65, ['isle']], I2: [1430, 115, ['isle']], I3: [1330, 250, ['isle']], I4: [1120, 235, ['isle']],
+      M0: [990, 332, ['marco']], M1: [855, 455, ['marco']], M2: [975, 455, ['marco']], M3: [890, 625, ['marco']], M4: [1180, 380, ['marco', 'arsenal']], M5: [1085, 660, ['marco', 'arsenal']],
+      S0: [1375, 372, ['arsenal']], S1: [1295, 480, ['arsenal']], S2: [1440, 570, ['arsenal']], S3: [1260, 610, ['arsenal']], S4: [1410, 860, ['arsenal']], S5: [1205, 845, ['arsenal']],
+      P0: [55, 420, ['polo']], P1: [330, 395, ['polo']], P2: [480, 475, ['polo']], P3: [175, 600, ['polo']], P4: [590, 585, ['polo']], P5: [385, 645, ['polo', 'dorso']],
+      D0: [130, 725, ['dorso']], D1: [300, 905, ['dorso']], D2: [465, 830, ['dorso']], D3: [660, 775, ['dorso']], D4: [605, 930, ['dorso']], DB: [862, 800, ['dorso', 'marco']],
+    },
+    edges: 'A0-A1 A0-A2 A1-A3 A2-A3 A1-A4 A3-A4 A4-R0 A4-R1 R0-R2 R0-R1 R1-R3 R2-R3 R1-RB RB-P2 RB-P4 R3-M0 R3-M1 R2-I0 I0-I1 I1-I2 ' +
+      'I2-I3 I3-I4 I4-I0 M0-M4 M0-M2 M1-M2 M1-M3 M3-M5 M4-S1 M4-S0 S0-S1 S0-S2 S1-S3 S2-S3 S2-S4 S4-S5 S3-S5 M5-S3 M5-S5 P0-P1 ' +
+      'P1-P2 P0-P3 P1-P3 P3-P5 P2-P5 P4-P5 P3-D0 D0-D1 D1-D2 P5-D2 D3-P4 D1-D4 D3-D4 D4-DB DB-M3 DB-D3',
+    links: [
+      { a: 'A2', b: 'P0', kind: 'gondola', name: 'Гондола' },
+      { a: 'I3', b: 'S0', kind: 'gondola', name: 'Гондола' },
+      { a: 'P4', b: 'M1', kind: 'gondola', name: 'Гондола' },
+    ],
+    labels: { cann: [207, 150], rialto: [725, 185], isle: [1225, 165], arsenal: [1325, 720], marco: [990, 548], polo: [325, 530], dorso: [325, 780] }, // таблички районов
+    bridges: [['R1', 'RB'], ['RB', 'P2'], ['D4', 'DB'], ['DB', 'M3'], ['R2', 'I0']],
+    fogPath: ['cann', 'rialto', 'isle', 'arsenal', 'marco', 'dorso', 'polo'], fogStart: ['cann'], fogStartMany: ['cann', 'marco'],
+    // 0–1 дуэль, 2–4 втроём, 5–8 вчетвером (по очереди хода), 9–12 «2 на 2»
+    starts: [['I4', 'I0', 'I3', 'R2'],
+      ['A0', 'A1', 'A2', 'A3'],
+      ['M4', 'M0', 'S0', 'S1'],
+      ['A1', 'A0', 'A3', 'A4'],
+      ['D3', 'P4', 'D4', 'DB'],
+      ['S4', 'S2', 'S0', 'S5'],
+      ['P5', 'P2', 'P4', 'RB'],
+      ['I2', 'I1', 'I3', 'I0'],
+      ['R0', 'R1', 'R2', 'A4'],
+      ['A0', 'A1', 'A2', 'A3'],
+      ['S4', 'S2', 'S5', 'S3'],
+      ['I2', 'I1', 'I3', 'I0'],
+      ['D1', 'D0', 'D2', 'D4']],
+    seatSlots: { 2: [0, 1], 3: [2, 3, 4], 4: [5, 6, 7, 8] }, newSlots: { 3: [2, 3, 4], 4: [5, 6, 7, 8] }, teamSlots: [9, 10, 11, 12],
+  });
+
+  const BOARDS = { london: LONDON, manor: MANOR, venice: VENICE };
   const BOARD = LONDON; // для старого кода
   // 'random' — жребий: поле тянут в самом начале партии, когда герои уже выбраны
   const pickBoard = id => { const all = Object.keys(BOARDS); return id === 'random' ? all[Math.floor(Math.random() * all.length)] : id; };
@@ -328,7 +378,7 @@
     const order = SEATS.slice(0, n);
     const B = BOARDS[o.board];
     const seatSlots = (heroes.some(h => NEW_HEROES.includes(h)) && B.newSlots[n]) || B.seatSlots[n];
-    const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: B.fogStart.slice(), round: 1, log: [], winner: null, winners: null, seq: 0, wards: [] };
+    const s = { rng: o.seed >>> 0, board: o.board, mode, order, team: {}, players: {}, fighters: {}, fog: (n > 2 ? B.fogStartMany : B.fogStart).slice(), round: 1, log: [], winner: null, winners: null, seq: 0, wards: [] };
     order.forEach((p, i) => { s.team[p] = mode === 'teams' ? (i % 2 ? 'B' : 'A') : p; });
     order.forEach((p, i) => {
       const hero = heroes[i];
@@ -400,12 +450,12 @@
   const occupied = (s, n) => Object.values(s.fighters).some(f => f.alive && !f.away && f.node === n);
   const inFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z));
   const fogNodes = s => bd(s).nodes.filter(n => inFog(s, n.id)).map(n => n.id);
-  // на улице туман, в доме сумрак
+  // на улице туман, в доме сумрак, на карнавале толпа
   const outdoorFog = (s, n) => bd(s).nodes[n].zones.some(z => s.fog.includes(z) && bd(s).outdoor.has(z));
   // Гриффина выдаёт подвижная зона (туман или сумрак)
   // fogReveal: true — выдаёт любой туман и сумрак, 'outdoor' — только туман на улице, false — не выдаёт ничего
   const revealFog = (s, n) => (RULES.fogReveal === 'outdoor' ? outdoorFog(s, n) : RULES.fogReveal ? inFog(s, n) : false);
-  const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? 'туман' : 'сумрак');
+  const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? BOARDS[b || 'london'].fogName : 'сумрак');
   // ---------- Капканы Ван Хельсинга ----------
   // s.wards: [{ node, p, on }] по порядку постановки; on — враг, который сейчас стоит в капкане
   const wardFor = (s, owner, node) => (s.wards || []).find(w => w.node === node && isFoe(s, w.p, owner));
@@ -1236,7 +1286,7 @@
       const B = bd(s);
       s.fog = s.fog.map(z => B.fogPath[(B.fogPath.indexOf(z) + 1) % B.fogPath.length]);
       const w = fogWord(s.board, s.fog[0]);
-      log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ползёт дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.`);
+      log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ${w === 'толпа' ? 'перетекает' : 'ползёт'} дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.`);
       if (s.cordonAt != null && s.round >= s.cordonAt && cordonOn(s)) cordonStep(s);
     }
     s.phase = 'main';
