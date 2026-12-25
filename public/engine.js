@@ -59,7 +59,7 @@
     // 0–3 — старты 1.0; 4–8 — для 3–4 игроков: герои на равных расстояниях друг от друга
     starts: [['P5', 'P0', 'P3', 'P1'], ['D2', 'D1', 'D4', 'D3'], ['C4', 'C2', 'C1', 'C0'], ['G2', 'G1', 'G3', 'G0'],
       ['G3', 'G2', 'G1', 'GS2'], ['D1', 'D2', 'D0', 'BR'], ['P3', 'P5', 'P0', 'P1'], ['M3', 'M0', 'M2', 'C0'], ['G0', 'G1', 'G2', 'GS']],
-    seatSlots: { 2: [0, 1], 3: [5, 0, 2], 4: [4, 6, 7, 5] }, teamSlots: [7, 8, 6, 5],
+    seatSlots: { 2: [0, 1], 3: [5, 6, 7], 4: [4, 6, 7, 5] }, teamSlots: [7, 8, 6, 5],
     // вчетвером у каждого героя свой угол и своё место в очереди хода
     heroSlots: { 4: { holmes: 3, dracula: 2, griffin: 1, jekyll: 0 } }, heroInit: { 4: ['holmes', 'griffin', 'dracula', 'jekyll'] },
   });
@@ -110,7 +110,7 @@
     // 0–3 — старты дуэли и запасные; 4–7 — кухня, кабинет, оранжерея, лабиринт: попарно в 6 шагах (для 3–4 игроков)
     starts: [['K0', 'K1', 'W0', 'K2'], ['CH', 'Y7', 'Y6', 'Y5'], ['S2', 'S1', 'S0', 'B1'], ['MZ3', 'MZ6', 'MZ0', 'MZ4'],
       ['K1', 'K0', 'K2', 'W0'], ['S2', 'S1', 'S0', 'B1'], ['C1', 'C0', 'IV', 'Y5'], ['MZ2', 'MZ1', 'MZ4', 'F0']],
-    seatSlots: { 2: [6, 3], 3: [7, 6, 4], 4: [2, 6, 7, 0] }, teamSlots: [6, 4, 7, 5],
+    seatSlots: { 2: [6, 3], 3: [3, 6, 4], 4: [2, 6, 7, 0] }, teamSlots: [6, 4, 7, 5],
     heroSlots: { 4: { holmes: 2, dracula: 6, griffin: 7, jekyll: 0 } }, heroInit: { 4: ['holmes', 'griffin', 'dracula', 'jekyll'] },
   });
 
@@ -160,7 +160,7 @@
       fighters: [
         { id: 'moriarty', name: 'Мориарти', hero: true, hp: 11, speed: 2, ranged: false },
         { id: 'sniper', name: 'Снайпер', hero: false, hp: 5, speed: 2, ranged: true },
-        { id: 'strangler', name: 'Душитель', hero: false, hp: 3, speed: 2, ranged: false },
+        { id: 'strangler', name: 'Душитель', hero: false, hp: 2, speed: 2, ranged: false },
         { id: 'brute', name: 'Громила', hero: false, hp: 3, speed: 2, ranged: false },
       ],
     },
@@ -292,7 +292,14 @@
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
-  const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [],
+  const RULES = { 
+    // поправка к здоровью вне дуэли: карты во всех режимах одинаковы, а силу героев в схватке и парах ровняет здоровье
+    modeHp: {
+      ffa3: { dracula: 2, griffin: -2, jekyll: -1, helsing: -1, moriarty: 1, dorian: 2 },
+      ffa4: { holmes: -1, dracula: 1, griffin: -3, jekyll: -1, helsing: 1, moriarty: 1, dorian: 1 },
+      teams: { holmes: -2, dracula: 1, jekyll: -1, helsing: 5, moriarty: -1, dorian: -1 },
+    },
+    invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: false, ban3: [],
     canvasHp: 7, canvasFar: 4, canvasShield: 2, inviteRange: 3, invitePush: 2, spoilHero: 3, spoilSide: 2, spoilShock: 2, atticRange: 3, sniperRange: 3, planMax: 2, planBlind: true, wardMax: 3, wardRange: 2 }; // капканы: сколько на поле и как далеко ставить
   const COST = { move: 1, attack: 2, trick: 1, transform: 1, reload: 1, plan: 1, spoil: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
@@ -308,6 +315,9 @@
 
   // ---------- Создание партии ----------
   // opts: { seed, board: 'london'|'manor', heroes: ['holmes','dracula',...] | A,B,C,D, mode: 'duel'|'ffa'|'teams', first }
+  // поправка к здоровью бойца в схватке втроём, вчетвером и «2 на 2»: в дуэли её нет
+  const modeHp = (mode, n, board, id) => { const m = RULES.modeHp[mode === 'ffa' ? 'ffa' + n : mode] || {}; return (m[id] || 0) + ((m[board] || {})[id] || 0); };
+
   function newGame(opts) {
     const o = Object.assign({ seed: Date.now() >>> 0, board: 'london', mode: null, first: null }, opts || {});
     let heroes = o.heroes;
@@ -334,8 +344,9 @@
       if (hero === 'helsing') s.players[p].loaded = true;
       if (hero === 'moriarty') s.players[p].plans = []; // планы на столе: [{ id, k }], старший первым
       const slot = B.starts[(mode === 'teams' ? B.teamSlots : B.seatSlots[n])[i]];
+      const hpOf = f => f.hp + modeHp(mode, n, o.board, f.id);
       HEROES[hero].fighters.forEach((f, j) => {
-        const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: f.hp, max: f.hp, speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
+        const F = s.fighters[f.id] = { id: f.id, owner: p, name: f.name, hero: f.hero, hp: hpOf(f), max: hpOf(f), speed: f.speed, ranged: f.ranged, node: slot[j], alive: true };
         if (f.forms) F.form = 'jekyll';
       });
     });
@@ -1525,7 +1536,7 @@
 
   const api = {
     BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
-    newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
+    newGame, modeHp, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, canPlan, viewFor, hideNodes, canvasOf, canvasGoals, spoilers, canSpoil, los, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;

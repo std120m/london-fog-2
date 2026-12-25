@@ -993,7 +993,8 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
       <summary>Правила на одной странице</summary>
       <ul>
         <li><b>Цель.</b> Довести здоровье вражеского героя до нуля. Помощник может погибнуть, это не поражение. Когда игроков больше двух, павший герой уходит с поля вместе с помощниками, а побеждает последний уцелевший (в режиме «2 на 2» — команда, у которой остался герой).</li>
-        <li><b>Кто ходит первым.</b> На двоих, втроём и в режиме «2 на 2» первый игрок выбирается жребием (в «2 на 2» команды ходят по очереди, напарники — через одного), а втроём каждый, кто ходит раньше, начинает дальше от гущи событий: кому дальше идти, тот раньше выходит. Вчетвером (каждый сам за себя) у каждого героя своё место: первым ходит Холмс — сыщик всегда начеку, за ним крадётся невидимка Гриффин, потом Дракула, и последним Джекил, пока доктор решается выпить эликсир. Каждый герой выходит из своего угла поля.</li>
+        <li><b>Кто ходит первым.</b> Первого игрока выбирает жребий. В «2 на 2» команды ходят по очереди, напарники — через одного. Втроём и вчетвером (каждый сам за себя) стартовые места раздаются по очереди хода.</li>
+        <li><b>Здоровье и режим.</b> Карты во всех режимах одинаковы, а здоровье героев втроём, вчетвером и «2 на 2» немного другое, чтобы силы были равны. Точное число видно при выборе героя.</li>
         <li><b>Оцепление (3–4 игрока, каждый сам за себя).</b> Пока все прячутся, полиция ждёт. Но со следующего круга после первого удара по чужому бойцу она в начале каждого круга оцепляет один район — рядом с тем, кто прячется: героем, дольше всех ни на кого не нападавшим (у него на табличке метка «прячется»). Герой, закончивший ход в оцеплении и ни на кого не напавший в этом круге, теряет 2 здоровья: в драку полиция не лезет, а слоняющихся без дела хватает. Последний район не закрывают никогда. Клетка на стыке с открытым районом свободна.</li>
         <li><b>Ход.</b> У вас 3 фонаря энергии. Тратьте их на действия в любом порядке, затем закончите ход: рука доберётся до 5 карт. Когда сходят все, раунд (круг) окончен.</li>
         <li><b>Идти — 1 фонарь.</b> Каждый ваш боец проходит до 2 клеток по дорогам. Через врагов проходить нельзя, через союзников можно.</li>
@@ -1104,6 +1105,11 @@ const SIDE = { holmes: ['watson'], dracula: ['bride1', 'bride2', 'bride3'], grif
 const FNAME = { holmes: 'Холмс', watson: 'Ватсон', dracula: 'Дракула', bride1: 'Алая невеста', bride2: 'Бледная невеста', bride3: 'Тёмная невеста', griffin: 'Гриффин', jekyll: 'Джекил', hyde: 'Хайд', helsing: 'Ван Хельсинг', moriarty: 'Мориарти', dorian: 'Дориан', sniper: 'Снайпер', strangler: 'Душитель', brute: 'Громила' };
 const FCOL = { holmes: '#4a95d8', watson: '#5bb070', dracula: '#d8394a', bride1: '#ef6a72', bride2: '#bfe8f5', bride3: '#b98be8', griffin: '#7fd0de', jekyll: '#c9d86a', helsing: '#e8a24a', moriarty: '#a48fe0', dorian: '#e6cf6e', sniper: '#7fb0a8', strangler: '#d89ab8', brute: '#c8a888' };
 const PCOL = { holmes: '#2f6fa8', dracula: '#a8212f', griffin: '#23707e', jekyll: '#5f6d14', helsing: '#8f5522', moriarty: '#4f3f80', dorian: '#75601f' };
+// описание героя для выбранного режима: здоровье в схватке и парах своё
+function hdesc(h, mode, n) {
+  const base = E.HEROES[h].fighters[0].hp, d = n > 2 ? E.modeHp(mode === 'teams' && n === 4 ? 'teams' : 'ffa', n, '', h) : 0;
+  return HDESC[h].replace(/^\d+ здоровья/, d ? `${base + d} здоровья (вдвоём ${base})` : `${base} здоровья`);
+}
 const HDESC = {
   holmes: '16 здоровья. Копит улики и усиливает ими любую карту. Ватсон (8 здоровья) стреляет издалека.',
   dracula: '13 здоровья. Лечится, нанося раны, сильнее в тумане. Три бесплотные невесты по 2 здоровья прикрывают господина.',
@@ -1268,7 +1274,7 @@ function renderSetup() {
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" title="${esc(id === mine ? 'Нажмите ещё раз, чтобы снять выбор' : taken ? 'Этот герой уже у игрока ' + (j + 1) + ' — выбор поменяет вас местами' : E.HEROES[id].name)}">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${esc(HSHORT[id])}</span></button>`;
     }).join('');
     const ctl = i === 0 ? youLab : `<button data-ctl="${i}" title="Кто играет за это место">${bot ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
-    const desc = mine ? esc(HDESC[mine]) : `<i>${bot ? 'Бот возьмёт героя, который останется после выбора людей.' : 'Герой выпадет случайно из оставшихся.'}</i>`;
+    const desc = mine ? esc(hdesc(mine, setup.mode, setup.n)) : `<i>${bot ? 'Бот возьмёт героя, который останется после выбора людей.' : 'Герой выпадет случайно из оставшихся.'}</i>`;
     h += `<div class="seat"><span class="snum">${SEATN[p]}${tm}<i>место ${i + 1} за столом</i></span><div class="hchips">${chips}</div><span class="ctl">${ctl}</span><span class="sdesc">${desc}</span></div>`;
   }
   $('seats').innerHTML = h;
@@ -1760,7 +1766,7 @@ function renderLobby() {
       if (!E.heroesFor(order.length).includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}<small>втроём не играет</small></span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-lseat="${p}" data-h="${id}" aria-pressed="${id === pick}" ${taken ? 'disabled title="Этого героя уже выбрали"' : `title="${esc(E.HEROES[id].name)}"`}>${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
     }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'возьмёт оставшегося героя' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
-    return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(HDESC[pick])}</span>` : ''}</div>`;
+    return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(hdesc(pick, L.mode, order.length))}</span>` : ''}</div>`;
   }).join('');
   $('lb-link').textContent = inviteLink();
   $('lb-copy').classList.toggle('hide', !net.srv);
