@@ -65,7 +65,9 @@ function readJson(req, limit = BODY_LIMIT) {
   });
 }
 
-function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, created: room.created, lobby: room.lobby || null }); }
+function payload(room) { return JSON.stringify({ state: room.state, seats: room.seats, names: room.names || {}, created: room.created, lobby: room.lobby || null }); }
+// имя игрока: до 16 видимых знаков, без управляющих символов
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16);
 function broadcast(room) {
   const data = `data: ${payload(room)}\n\n`;
   for (const res of room.clients) res.write(data);
@@ -154,7 +156,8 @@ async function api(req, res, url) {
     if (order.every(p => seats[p])) return fail(res, 400, 'Нужно хотя бы одно место для друга');
     const code = newCode();
     const now = Date.now();
-    const room = { code, state, lobby, order, seats, created: now, touched: now, clients: new Set(), timer: null, rec: state ? G.start(state, gopts, seats, 'online') : null };
+    const names = {}; if (cleanName(b.name)) names.A = cleanName(b.name);
+    const room = { code, state, lobby, order, seats, names, created: now, touched: now, clients: new Set(), timer: null, rec: state ? G.start(state, gopts, seats, 'online') : null };
     rooms.set(code, room);
     console.log(`  [${code}] комната создана: ${board}, ${order.length} места${lobby ? ', лобби' : ''}`);
     return send(res, 200, { code, seat: 'A' });
@@ -180,10 +183,12 @@ async function api(req, res, url) {
       seat = room.order.find(p => !room.seats[p]) || null;
       if (!seat) return fail(res, 409, 'В комнате нет свободных мест');
       room.seats[seat] = b.cid;
+      if (cleanName(b.name)) room.names[seat] = cleanName(b.name); else delete room.names[seat];
       room.touched = Date.now();
       console.log(`  [${code}] игрок вошёл на место ${seat}`);
       broadcast(room);
     }
+    if (cleanName(b.name) && room.names[seat] !== cleanName(b.name)) { room.names[seat] = cleanName(b.name); broadcast(room); }
     return send(res, 200, { code, seat });
   }
 

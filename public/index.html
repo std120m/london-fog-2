@@ -119,6 +119,23 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .rules b{color:#5a1018}
 .legal{margin:4px 6px 0;font:400 12px/1.45 "Alegreya Sans",Georgia,sans-serif;color:var(--dim);opacity:.85;text-wrap:pretty}
 @media(max-width:760px){.duel{grid-template-columns:1fr}.vs{justify-self:center}}
+/* главный экран: имя и три пути */
+#menu.setup-open .title p{display:none}#menu.setup-open .title h1{font-size:clamp(36px,5vw,54px)}
+.home{display:grid;gap:18px;justify-items:center}
+.nick{display:flex;gap:12px;align-items:center;font:800 18px "Alegreya SC",serif;color:var(--brass)}
+.nick input{width:min(300px,60vw);font:700 18px "Alegreya Sans",sans-serif;text-align:center;text-transform:none;letter-spacing:normal}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%}
+.path{display:grid;gap:8px;justify-items:center;align-content:start;text-align:center;padding:18px 16px 16px;font:inherit;color:var(--ink);text-shadow:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.path.join{cursor:default}
+button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 30px #ffb84a44,0 14px 26px #000c}
+.path svg{width:54px;height:54px;color:var(--brass-hi);filter:drop-shadow(0 2px 3px #000)}
+.path b{font:800 24px "Alegreya SC",serif;color:var(--brass-hi)}
+.path small{font-size:15px;color:var(--dim);max-width:30ch}
+.path .row{justify-content:center}.path #code{width:7em;text-align:center;font-weight:800;letter-spacing:.12em}
+.sethead{display:flex;align-items:center;gap:14px}.sethead h2{margin:0;font:800 26px "Alegreya SC",serif;color:var(--brass-hi)}
+.sfoot{display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.sfoot .note{flex:1;margin:0;min-width:200px}
+.seat.simple{grid-template-columns:auto minmax(0,1fr) auto}.seat .sd{color:var(--dim);font-size:15px}
+.seat .sdesc i{color:#ffcf8a;font-style:normal}
 /* выбор партии */
 .setup{display:grid;gap:14px;padding:6px 10px}
 .srow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
@@ -806,7 +823,18 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
       <h1>Лондонский туман</h1>
       <p>Сыщики, вампиры и чудовища викторианской Англии сходятся в схватке на улицах туманного Лондона или в старом особняке. От двух до четырёх игроков. Ходите, бейте картами, прячьтесь в тумане. Побеждает последний уцелевший герой.</p>
     </header>
-    <div class="setup frame">
+    <div class="home" id="home">
+      <label class="nick"><span>Ваше имя</span><input id="nick" maxlength="16" placeholder="Например, Лестрейд" autocomplete="nickname" spellcheck="false"></label>
+      <div class="paths">
+        <button class="path frame" data-go="local"><svg viewBox="0 0 24 24"><use href="#i-robot"/></svg><b>Играть с ботами</b><small>На этом устройстве. Можно и вдвоём-вчетвером за одним экраном.</small></button>
+        <button class="path frame" data-go="room"><svg viewBox="0 0 24 24"><use href="#i-letter"/></svg><b>Создать комнату</b><small>Онлайн с друзьями: отправьте им ссылку или код комнаты.</small></button>
+        <div class="path frame join"><svg viewBox="0 0 24 24"><use href="#i-pair"/></svg><b>Войти по коду</b>
+          <div class="row"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код комнаты"><button id="go-join">Войти</button></div>
+          <small class="note" id="net-note">Подключение…</small></div>
+      </div>
+    </div>
+    <div class="setup frame hide" id="setupbox">
+      <div class="sethead"><button id="s-back" aria-label="Назад к выбору">‹ Назад</button><h2 id="s-title">Партия</h2></div>
       <div class="srow"><span class="slabel">Поле</span>
         <div class="boards" id="s-board">
           <button class="bcard" data-b="london" aria-pressed="true"><span class="bimg" style="background-image:url(img/board.webp)"></span><span class="btxt"><b>Туманный Лондон</b><small>Два берега Темзы, мосты, туман ползёт по районам</small></span></button>
@@ -818,20 +846,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
         <div class="seg" id="s-mode"><button data-m="ffa" aria-pressed="true">Каждый сам за себя</button><button data-m="teams" aria-pressed="false">2 на 2</button></div>
       </div>
       <div id="seats"></div>
-    </div>
-    <div class="modes">
-      <div class="mode frame">
-        <h3><svg viewBox="0 0 24 24"><use href="#i-robot"/></svg><span id="local-h">Против бота</span></h3>
-        <p id="local-p">Быстрая партия на 15–20 минут, чтобы освоиться.</p>
-        <button class="main" id="go-local">Играть</button>
-      </div>
-      <div class="mode frame">
-        <h3><svg viewBox="0 0 24 24"><use href="#i-letter"/></svg>Онлайн с друзьями</h3>
-        <p id="net-p">Создайте комнату и отправьте код другу или введите код друга.</p>
-        <div class="row"><button id="go-create">Создать комнату</button></div>
-        <div class="row"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код комнаты"><button id="go-join">Войти</button></div>
-        <span class="note" id="net-note">Подключение…</span>
-      </div>
+      <div class="sfoot"><p class="note" id="s-note"></p><button class="main" id="go-start">Играть</button></div>
     </div>
     <details class="rules frame parch">
       <summary>Правила на одной странице</summary>
@@ -1030,52 +1045,94 @@ function holdCid(code, c) {
 function adoptCid(c) { cid = c; try { sessionStorage.setItem('lt-tab', c); } catch (e) {} }
 
 // ---------- выбор партии ----------
-let setup = { board: 'london', n: 2, mode: 'ffa', heroes: ['holmes', 'dracula', 'griffin', 'jekyll'], ctl: ['me', 'bot', 'bot', 'bot'] };
-try { const j = JSON.parse(localStorage.getItem('lt-setup') || 'null'); if (j && j.heroes && j.heroes.length === 4 && new Set(j.heroes).size === 4 && j.heroes.every(h => E.HEROES[h])) setup = Object.assign(setup, j, { ctl: ['me'].concat((j.ctl || []).slice(1, 4)) }); } catch (e) {}
-function saveSetup() { try { localStorage.setItem('lt-setup', JSON.stringify(setup)); } catch (e) {} }
+// герой null — «возьмёт оставшегося»: люди выбирают первыми, боты получают свободных героев перед стартом
+let setup = { board: 'london', n: 2, mode: 'ffa', kind: 'local', open: false, heroes: ['holmes', null, null, null], ctl: ['me', 'bot', 'bot', 'bot'], rctl: ['me', 'human', 'bot', 'bot'] };
+try {
+  const j = JSON.parse(localStorage.getItem('lt-setup') || 'null');
+  if (j) {
+    if ([2, 3, 4].includes(j.n)) setup.n = j.n;
+    if (E.BOARDS[j.board]) setup.board = j.board;
+    if (j.mode === 'teams') setup.mode = 'teams';
+    if (Array.isArray(j.ctl)) setup.ctl = ['me'].concat([1, 2, 3].map(i => j.ctl[i] === 'human' ? 'human' : 'bot'));
+    if (Array.isArray(j.rctl)) setup.rctl = ['me'].concat([1, 2, 3].map(i => j.rctl[i] === 'bot' ? 'bot' : 'human'));
+    const hs = Array.isArray(j.heroes) ? j.heroes.slice(0, 4).map(h => (E.HEROES[h] ? h : null)) : [];
+    // боты по умолчанию без героя; свой герой и герои людей за этим экраном сохраняются
+    setup.heroes = [0, 1, 2, 3].map(i => (i === 0 || setup.ctl[i] === 'human') && hs[i] && hs.indexOf(hs[i]) === i ? hs[i] : null);
+    if (!setup.heroes[0]) setup.heroes[0] = 'holmes';
+  }
+} catch (e) {}
+let nick = ''; try { nick = localStorage.getItem('lt-name') || ''; } catch (e) {}
+$('nick').value = nick;
+$('nick').addEventListener('input', () => { nick = $('nick').value.replace(/[<>]/g, '').trim().slice(0, 16); try { localStorage.setItem('lt-name', nick); } catch (e) {} });
+function saveSetup() { try { localStorage.setItem('lt-setup', JSON.stringify(Object.assign({}, setup, { open: false }))); } catch (e) {} }
 function renderSetup() {
+  const room = setup.kind === 'room';
+  $('home').classList.toggle('hide', setup.open); $('setupbox').classList.toggle('hide', !setup.open);
+  $('menu').classList.toggle('setup-open', setup.open);
+  $('s-title').textContent = room ? 'Новая комната' : 'Партия на этом устройстве';
   for (const b of document.querySelectorAll('#s-board .bcard')) b.setAttribute('aria-pressed', String(b.dataset.b === setup.board));
   for (const b of document.querySelectorAll('#s-count button')) b.setAttribute('aria-pressed', String(+b.dataset.n === setup.n));
   $('s-mode').classList.toggle('hide', setup.n !== 4);
+  if (setup.n !== 4) setup.mode = 'ffa';
   for (const b of document.querySelectorAll('#s-mode button')) b.setAttribute('aria-pressed', String(b.dataset.m === setup.mode));
-  const teams = setup.n === 4 && setup.mode === 'teams';
-  // если какой-то герой не играет втроём (RULES.ban3) и он среди первых трёх, меняем его с четвёртым
-  const ok = E.heroesFor(setup.n), bad = setup.heroes.slice(0, setup.n).findIndex(x => !ok.includes(x));
-  if (bad >= 0) { const k = setup.heroes.findIndex((x, j) => j >= setup.n && ok.includes(x)); if (k >= 0) [setup.heroes[bad], setup.heroes[k]] = [setup.heroes[k], setup.heroes[bad]]; }
+  const teams = setup.n === 4 && setup.mode === 'teams', ok = E.heroesFor(setup.n);
+  for (let i = 0; i < 4; i++) if (setup.heroes[i] && !ok.includes(setup.heroes[i])) setup.heroes[i] = null;
+  if (room && setup.rctl.slice(1, setup.n).every(c => c === 'bot')) setup.rctl[1] = 'human';
   let h = '';
   for (let i = 0; i < setup.n; i++) {
-    const p = E.SEATS[i], mine = setup.heroes[i];
+    const p = E.SEATS[i];
+    const tm = teams ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
+    const youLab = `<span class="you">${nick ? esc(nick) : 'Вы'}</span>`;
+    if (room) {
+      const c = setup.rctl[i];
+      const ctl = i === 0 ? youLab : `<button data-rctl="${i}" title="Кто займёт это место">${c === 'bot' ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Друг'}</button>`;
+      const d = i === 0 ? 'Вы создаёте комнату и выберете героя в ней.' : c === 'bot' ? 'Бот возьмёт героя, который останется после выбора людей.' : 'Друг войдёт по ссылке или коду и сам выберет героя.';
+      h += `<div class="seat simple"><span class="snum">${SEATN[p]}${tm}</span><span class="sd">${d}</span><span class="ctl">${ctl}</span></div>`;
+      continue;
+    }
+    const mine = setup.heroes[i], bot = i > 0 && setup.ctl[i] === 'bot';
     const chips = E.HERO_IDS.map(id => {
       const j = setup.heroes.indexOf(id), taken = j >= 0 && j < setup.n && j !== i;
-      if (!ok.includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled aria-label="${esc(E.HEROES[id].name)}" title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}<small>втроём не играет</small></span><span class="hs">втроём не играет</span></button>`;
-      return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" aria-label="${esc(E.HEROES[id].name)}" title="${esc(taken ? 'Этот герой уже у игрока ' + (j + 1) + ' — выбор поменяет их местами' : E.HEROES[id].name)}">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
+      if (!ok.includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${esc(HSHORT[id])}</span></button>`;
+      return `<button class="hchip" style="--hc:${PCOL[id]}" data-seat="${i}" data-h="${id}" aria-pressed="${id === mine}" title="${esc(id === mine ? 'Нажмите ещё раз, чтобы снять выбор' : taken ? 'Этот герой уже у игрока ' + (j + 1) + ' — выбор поменяет вас местами' : E.HEROES[id].name)}">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${esc(HSHORT[id])}</span></button>`;
     }).join('');
-    const ctl = i === 0 ? `<span class="you">Вы</span>` : `<button data-ctl="${i}" title="Кто играет за это место">${setup.ctl[i] === 'bot' ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
-    const tm = teams ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
-    h += `<div class="seat"><span class="snum">${SEATN[p]}${tm}<i>место ${i + 1} за столом</i></span><div class="hchips">${chips}</div><span class="ctl">${ctl}</span><span class="sdesc">${esc(HDESC[mine])}</span></div>`;
+    const ctl = i === 0 ? youLab : `<button data-ctl="${i}" title="Кто играет за это место">${bot ? ic('i-robot') + ' Бот' : ic('i-pair') + ' Человек'}</button>`;
+    const desc = mine ? esc(HDESC[mine]) : `<i>${bot ? 'Бот возьмёт героя, который останется после выбора людей.' : 'Герой выпадет случайно из оставшихся.'}</i>`;
+    h += `<div class="seat"><span class="snum">${SEATN[p]}${tm}<i>место ${i + 1} за столом</i></span><div class="hchips">${chips}</div><span class="ctl">${ctl}</span><span class="sdesc">${desc}</span></div>`;
   }
   $('seats').innerHTML = h;
-  const ppl = setup.ctl.slice(0, setup.n).filter(c => c !== 'bot').length;
-  $('local-h').textContent = ppl > 1 ? 'За одним экраном' : setup.n > 2 ? 'Против ботов' : 'Против бота';
-  $('local-p').textContent = ppl > 1 ? `${ppl} человека за одним устройством ходят по очереди${ppl < setup.n ? ', остальные места — боты' : ''}.` : setup.n > 2 ? 'Вы против ботов: каждый сам за себя или в команде.' : 'Быстрая партия на 15–20 минут, чтобы освоиться.';
-  $('go-local').textContent = ppl > 1 ? 'Играть за одним экраном' : 'Играть';
-  const friends = setup.n - 1 - setup.ctl.slice(1, setup.n).filter(c => c === 'bot').length;
-  $('net-p').textContent = friends ? `Создайте комнату и отправьте ссылку ${friends > 1 ? friends + ' друзьям' : 'другу'}. Друзья сами выберут героев в комнате, места с ботом займут боты. Или введите код друга.` : 'Отметьте «Человек» у мест для друзей, создайте комнату и отправьте ссылку. Или введите код друга.';
+  if (room) {
+    const friends = setup.rctl.slice(1, setup.n).filter(c => c !== 'bot').length;
+    $('s-note').textContent = `После создания вы попадёте в комнату: отправьте ссылку ${friends > 1 ? friends + ' друзьям' : 'другу'}. Каждый человек сам выберет героя, боты возьмут оставшихся.`;
+    $('go-start').textContent = 'Создать комнату';
+  } else {
+    const ppl = setup.ctl.slice(0, setup.n).filter(c => c !== 'bot').length;
+    $('s-note').textContent = ppl > 1 ? `${ppl} человека за одним устройством ходят по очереди${ppl < setup.n ? ', остальные места — боты' : ''}.` : 'Партия на 15–20 минут. Боты берут героев, которых не выбрали люди.';
+    $('go-start').textContent = ppl > 1 ? 'Играть за одним экраном' : 'Играть';
+  }
 }
 $('s-board').addEventListener('click', e => { const b = e.target.closest('.bcard'); if (!b) return; setup.board = b.dataset.b; saveSetup(); renderSetup(); });
 $('s-count').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setup.n = +b.dataset.n; saveSetup(); renderSetup(); });
 $('s-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setup.mode = b.dataset.m; saveSetup(); renderSetup(); });
 $('seats').addEventListener('click', e => {
+  const r = e.target.closest('[data-rctl]');
+  if (r) { const i = +r.dataset.rctl; setup.rctl[i] = setup.rctl[i] === 'bot' ? 'human' : 'bot'; if (setup.rctl.slice(1, setup.n).every(c => c === 'bot')) { setup.rctl[i] = 'human'; toast('Хотя бы одно место — для друга, иначе комната не нужна.'); } saveSetup(); return renderSetup(); }
   const c = e.target.closest('[data-ctl]');
-  if (c) { const i = +c.dataset.ctl; setup.ctl[i] = setup.ctl[i] === 'bot' ? 'human' : 'bot'; saveSetup(); return renderSetup(); }
+  if (c) { const i = +c.dataset.ctl; setup.ctl[i] = setup.ctl[i] === 'bot' ? 'human' : 'bot'; if (setup.ctl[i] === 'bot') setup.heroes[i] = null; saveSetup(); return renderSetup(); }
   const b = e.target.closest('.hchip'); if (!b || b.disabled) return;
-  const i = +b.dataset.seat, h = b.dataset.h, j = setup.heroes.indexOf(h);
-  [setup.heroes[i], setup.heroes[j]] = [h, setup.heroes[i]]; // герой уже у другого места — меняем местами
+  const i = +b.dataset.seat, h = b.dataset.h;
+  if (setup.heroes[i] === h) setup.heroes[i] = null; // повторное нажатие снимает выбор
+  else { const j = setup.heroes.indexOf(h); if (j >= 0) setup.heroes[j] = j < setup.n ? setup.heroes[i] : null; setup.heroes[i] = h; } // герой у другого места — меняемся
   saveSetup(); renderSetup();
 });
 renderSetup();
 let newOpts = null;
-function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode }; return E.newGame(newOpts); }
+// места без героя получают случайных из тех, кого не выбрали люди
+function fillHeroes(hs) {
+  const ok = E.heroesFor(hs.length), out = hs.map(h => (ok.includes(h) ? h : null)), free = ok.filter(h => !out.includes(h));
+  return out.map(h => h || free.splice(Math.floor(Math.random() * free.length), 1)[0]);
+}
+function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: fillHeroes(setup.heroes.slice(0, setup.n)), mode: setup.mode }; return E.newGame(newOpts); }
 
 // ---------- статичная часть поля ----------
 function segDist(px, py, ax, ay, bx, by) {
@@ -1268,8 +1325,9 @@ $('cam').addEventListener('click', () => { tilted = !tilted; try { localStorage.
 applyTilt();
 
 // ---------- меню ----------
-$('go-local').addEventListener('click', startLocal);
-$('go-create').addEventListener('click', createRoom);
+document.querySelector('.paths').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; setup.kind = b.dataset.go; setup.open = true; renderSetup(); window.scrollTo(0, 0); });
+$('s-back').addEventListener('click', () => { setup.open = false; renderSetup(); });
+$('go-start').addEventListener('click', () => (setup.kind === 'room' ? createRoom() : startLocal()));
 $('go-join').addEventListener('click', () => joinRoom($('code').value.trim().toUpperCase()));
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go-join').click(); });
 $('leave').addEventListener('click', () => { closeMenu(); toMenu(); });
@@ -1321,7 +1379,7 @@ function toMenu() {
   REC = null;
   mode = null; S = null; net.code = null; passFor = null; clearTimeout(idleT); $('idle').classList.add('hide');
   for (const id of ['over', 'reveal', 'game', 'pass', 'lobby', 'events']) $(id).classList.add('hide'); net.lobby = null;
-  $('menu').classList.remove('hide');
+  $('menu').classList.remove('hide'); setup.open = false; renderSetup();
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
   save(left);
 }
@@ -1408,14 +1466,14 @@ async function api(path, body) {
 })();
 
 function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
-function roomCfg() { return { board: setup.board, heroes: setup.heroes.slice(0, setup.n), mode: setup.mode, bots: E.SEATS.slice(1, setup.n).filter((p, i) => setup.ctl[i + 1] === 'bot') }; }
+function roomCfg() { return { board: setup.board, heroes: [], mode: setup.mode, bots: E.SEATS.slice(1, setup.n).filter((p, i) => setup.rctl[i + 1] === 'bot') }; }
 const seatsFull = () => !!(S && net.seats && S.order.every(p => net.seats[p]));
 
 async function createRoom() {
   const cfg = Object.assign(roomCfg(), { lobby: true, n: setup.n });
   if (cfg.bots.length === setup.n - 1) return toast('Все места, кроме вашего, заняты ботами. Отметьте «Человек» у мест для друзей.');
   if (net.srv) {
-    try { const d = await api('rooms', { cid, cfg }); me = d.seat; holdCid(d.code, cid); return listen(d.code); }
+    try { const d = await api('rooms', { cid, cfg, name: nick }); me = d.seat; holdCid(d.code, cid); return listen(d.code); }
     catch (e) { return toast('Не удалось создать комнату: ' + e.message); }
   }
   if (!net.db) return toast('Онлайн недоступен: запустите игру через start-public.cmd.');
@@ -1432,7 +1490,7 @@ async function joinRoom(code, quiet) {
   if (!/^[A-Z0-9]{5}$/.test(code)) return toast('Код — 5 букв и цифр.');
   if (net.srv) {
     try {
-      const d = await api('rooms/' + code + '/join', { cid, alts: heldCids(code), resume: !!quiet });
+      const d = await api('rooms/' + code + '/join', { cid, alts: heldCids(code), resume: !!quiet, name: nick });
       if (d.cid && d.cid !== cid) adoptCid(d.cid);
       me = d.seat; holdCid(code, cid); return listen(code);
     } catch (e) { if (quiet) { if (e.status === 404) try { localStorage.removeItem('lt-room'); } catch (x) {} return; } return toast(e.message); }
@@ -1471,7 +1529,7 @@ function listen(code) {
   if (net.srv) {
     const es = new EventSource('api/rooms/' + code + '/events?cid=' + encodeURIComponent(cid));
     let lost = null;
-    es.onmessage = ev => { clearTimeout(t); clearTimeout(lost); lost = null; let d; try { d = JSON.parse(ev.data); } catch (e) { return; } onRoom(d.state, d.seats, d.created, d.lobby); };
+    es.onmessage = ev => { clearTimeout(t); clearTimeout(lost); lost = null; let d; try { d = JSON.parse(ev.data); } catch (e) { return; } net.names = d.names || {}; onRoom(d.state, d.seats, d.created, d.lobby); };
     es.onerror = () => { if (!lost) lost = setTimeout(() => toast('Связь с сервером потеряна, переподключаюсь…'), 4000); };
     net.unsub = () => { clearTimeout(lost); es.close(); };
     save();
@@ -1514,7 +1572,7 @@ function lobbyWhy(mine) {
   if (empty) return empty > 1 ? `Ждём ещё ${empty} игроков: отправьте им приглашение.` : 'Ждём ещё одного игрока: отправьте ему приглашение.';
   const wait = order.filter(p => net.seats[p] !== 'bot' && !L.picks[p]);
   const others = wait.filter(p => p !== mine);
-  if (wait.length) return (wait.includes(mine) ? 'Выберите героя.' + (others.length ? ' ' : '') : '') + (others.length ? `${others.map(p => SEATN[p]).join(', ')} ещё выбира${others.length > 1 ? 'ют' : 'ет'} героя.` : '');
+  if (wait.length) return (wait.includes(mine) ? 'Выберите героя.' + (others.length ? ' ' : '') : '') + (others.length ? `${others.map(p => (net.names || {})[p] || SEATN[p]).join(', ')} ещё выбира${others.length > 1 ? 'ют' : 'ет'} героя.` : '');
   return '';
 }
 function renderLobby() {
@@ -1523,13 +1581,14 @@ function renderLobby() {
   $('lb-sub').textContent = `${L.board === 'manor' ? 'Особняк' : 'Туманный Лондон'} · ${order.length} игрока · ${L.mode === 'teams' ? '2 на 2' : 'каждый сам за себя'}. Выберите героя — каждый герой только у одного игрока.`;
   $('lb-seats').innerHTML = order.map((p, i) => {
     const bot = net.seats[p] === 'bot', me = p === mine, edit = me || (host && bot), pick = L.picks[p];
-    const who = me ? (host ? 'Вы · создатель' : 'Вы') : bot ? (host ? 'Бот · героя выбираете вы' : 'Бот') : net.seats[p] ? (p === 'A' ? 'Создатель комнаты' : 'Игрок') : 'ждём игрока…';
+    const nm = (net.names || {})[p];
+    const who = me ? (nm || 'Вы') + (host ? ' · создатель' : '') : bot ? 'Бот' : net.seats[p] ? (nm || (p === 'A' ? 'Создатель комнаты' : 'Игрок')) : 'ждём игрока…';
     const tm = L.mode === 'teams' ? `<span class="team" style="--tcol:${TCOL[i % 2 ? 'B' : 'A']}">Команда ${i % 2 ? 2 : 1}</span>` : '';
     const body = edit ? `<div class="hchips">${E.HERO_IDS.map(id => {
       const taken = order.some(q => q !== p && L.picks[q] === id);
       if (!E.heroesFor(order.length).includes(id)) return `<button class="hchip" style="--hc:${PCOL[id]}" disabled title="${esc(E.HEROES[id].name)} не играет втроём: в схватке на троих он сильнее остальных">${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}<small>втроём не играет</small></span><span class="hs">втроём не играет</span></button>`;
       return `<button class="hchip" style="--hc:${PCOL[id]}" data-lseat="${p}" data-h="${id}" aria-pressed="${id === pick}" ${taken ? 'disabled title="Этого героя уже выбрали"' : `title="${esc(E.HEROES[id].name)}"`}>${pt(id, '')}<span class="hl">${esc(E.HEROES[id].name)}</span><span class="hs">${HSHORT[id]}</span></button>`;
-    }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'герой выберется сам' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
+    }).join('')}</div>` : `<div class="picked">${pick ? pt(pick, '') + esc(E.HEROES[pick].name) : bot ? 'возьмёт оставшегося героя' : net.seats[p] ? 'выбирает героя…' : ''}</div>`;
     return `<div class="seat"><span class="snum">${SEATN[p]}${tm}</span>${body}<span class="who${me ? ' me' : ''}">${who}</span>${edit && pick ? `<span class="sdesc">${esc(HDESC[pick])}</span>` : ''}</div>`;
   }).join('');
   $('lb-link').textContent = inviteLink();
@@ -1696,7 +1755,7 @@ function renderPlates() {
   $('plates').innerHTML = S.order.map(p => {
     const P = S.players[p], h = P.hero, hf = E.heroOf(S, p);
     let you = '';
-    if (mode === 'net') you = p === me ? 'вы' : net.seats && net.seats[p] === 'bot' ? 'бот' : net.seats && !net.seats[p] ? 'ждём' : E.isFoe(S, me, p) ? 'соперник' : 'союзник';
+    if (mode === 'net') you = p === me ? 'вы' : net.seats && net.seats[p] === 'bot' ? 'бот' : net.seats && !net.seats[p] ? 'ждём' : (net.names || {})[p] || (E.isFoe(S, me, p) ? 'соперник' : 'союзник');
     else if (mode === 'bot') you = p === me ? 'вы' : 'бот';
     else if (isBot(p)) you = 'бот';
     const fs = Object.values(S.fighters).filter(f => f.owner === p);
