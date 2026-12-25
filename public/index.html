@@ -193,14 +193,19 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:4px}
 #stage::after{content:"";position:absolute;inset:-1.2%;border:1.4em solid transparent;border-image:var(--frame) 32 / 1.4em stretch;pointer-events:none;transform:translateZ(1px)}
 #tokens{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;font-size:var(--fu,9px)}
-#cam{position:absolute;right:14px;bottom:12px;z-index:3;font-size:14px;min-height:40px;padding:8px 16px}
-#zoombar{position:absolute;right:14px;bottom:62px;z-index:3;display:flex;gap:6px}
+/* управление полем: узкая колонка у правого края, чтобы не закрывать карту */
+#cam{position:absolute;right:8px;bottom:8px;z-index:3;width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center}
+#cam::before,#cam::after{display:none}
+#cam .ic{width:18px;height:18px;margin:0}
+#cam-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#zoombar{position:absolute;right:8px;bottom:48px;z-index:3;display:flex;flex-direction:column-reverse;gap:6px}
 #zoombar button::before,#zoombar button::after{display:none}
-#zoombar button{min-height:40px;min-width:44px;padding:0;font:800 22px/1 "Alegreya Sans",sans-serif}
+#zoombar button{width:34px;height:34px;min-height:0;min-width:0;padding:0;font:800 19px/1 "Alegreya Sans",sans-serif}
 #boardwrap.zoomed{display:block;overflow:auto;cursor:grab}
 #boardwrap.zoomed.drag{cursor:grabbing}
 #boardwrap.zoomed #stage{margin:24px auto 90px}
 .fogmark{display:inline-block;width:1.25em;height:.85em;margin-right:3px;vertical-align:-.15em;fill:#dfe9f2;filter:drop-shadow(0 0 2px #bfe3ffaa)}
+#plates .frow .fog svg.fogmark{width:1.25em;height:.85em;border-radius:0;box-shadow:none;background:none}
 .fogmark.dusk{fill:#9a8fb8;filter:drop-shadow(0 0 2px #6a5a9aaa)}
 .zdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:4px;vertical-align:.05em;box-shadow:0 0 0 1px #0008}
 #side{grid-area:side;min-height:0;overflow:auto;padding:12px;display:grid;gap:12px;align-content:start;background:var(--grain),linear-gradient(180deg,#24160f,#150d0a);border-left:2px solid #6b4710;box-shadow:inset 2px 0 0 #c9a04f33;scrollbar-color:#8a5f1c #1a110e}
@@ -739,7 +744,6 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
   .mode-tag{display:none}
   #turn{padding:3px 24px;font-size:15px}
   #menu-btn{min-height:36px;padding:4px 12px}
-  #cam{transform:scale(.85);transform-origin:right bottom}
 }
 
 /* ПК с мышью в компактной колонке: пояснение и цена кнопки — во всплывающей подсказке */
@@ -1265,7 +1269,7 @@ useBoard('london');
 // ---------- камера ----------
 function applyTilt() {
   document.documentElement.style.setProperty('--tilt', (tilted ? TILT : 0) + 'deg');
-  $('cam-t').textContent = tilted ? 'Вид сверху' : 'Объёмный вид';
+  $('cam-t').textContent = tilted ? 'Вид сверху' : 'Объёмный вид'; $('cam').title = $('cam-t').textContent;
   if ($('m-cam-t')) $('m-cam-t').textContent = $('cam-t').textContent;
   fit();
 }
