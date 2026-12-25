@@ -388,6 +388,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ---------- оверлеи ---------- */
+#stage,#hand{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #tip{position:fixed;z-index:30;pointer-events:none;padding:8px 12px;font-size:14px;max-width:290px;border-radius:6px;box-shadow:0 0 0 1px #8a5f1c,0 6px 16px #000c}
 #tip b{display:block;font:800 15px "Alegreya SC",serif;color:#5a1018}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);padding:12px 18px;border-radius:6px;box-shadow:0 0 0 2px #8a5f1c,0 10px 24px #000c;font-weight:700}
@@ -627,6 +628,25 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 #plates.many .frow .vial{display:none}
 #plates.many .frow .num{font-size:11px;padding:0 5px}
 @media(min-width:600px) and (max-width:980px) and (min-height:541px){#plates.many{grid-template-columns:1fr 1fr}}
+/* 3–4 героя на экранах меньше Full HD: плашки в одну колонку, у каждого бойца строка во всю ширину — имя целиком, район рядом */
+@media(min-width:981px) and (max-width:1800px) and (min-height:541px){
+  #plates.many{grid-template-columns:1fr;gap:6px}
+  #plates.many .plate.frame{grid-template-columns:36px minmax(0,1fr);gap:4px 8px;padding:2px 6px 4px;align-items:center}
+  #plates.many .plate .cameo{width:36px;height:36px;padding:2px}
+  #plates.many .plate .cameo + div{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0}
+  #plates.many .pname{font-size:15.5px;line-height:1.1;flex:0 1 auto;justify-content:flex-start;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+  #plates.many .pmeta{margin:0;padding:0;border:0;flex-wrap:wrap;gap:4px;margin-left:auto}
+  #plates.many .pmeta .chip{font-size:12px;padding:1px 6px 1px 4px}
+  #plates.many .plate .frows{margin-top:0;border-top:1px solid #c9a04f40;padding-top:2px}
+  #plates.many .frow{grid-template-columns:22px minmax(0,1fr) auto;gap:7px;font-size:13.5px;margin-top:3px}
+  #plates.many .frow svg{width:22px;height:22px}
+  #plates.many .frow .fn{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink);font-weight:600}
+  #plates.many .frow .fog{display:flex;align-items:center;gap:0;min-width:0;flex:1 1 auto;font-size:12.5px;font-weight:500;color:#d9c9ad;white-space:nowrap;overflow:hidden}
+  #plates.many .frow .fog .zdot{flex:none}
+  #plates.many .frow .fog .zn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #plates.many .frow .fog svg.fogmark{flex:none}
+  #plates.many .frow .num{font-size:12px;padding:1px 6px}
+}
 .puck.invis .top{opacity:.38;filter:blur(.04em)}
 .puck.invis .body i{opacity:.35}
 .puck.away{opacity:0;pointer-events:none;transition:opacity .5s}
@@ -1828,7 +1848,7 @@ function renderPlates() {
       <div class="cameo">${pt(pid(hf), '')}</div>
       <div><div class="pname">${esc(E.HEROES[h].name)}${you ? `<small class="${(mode === 'net' ? p === me : humans.includes(p) && mode === 'bot') ? 'me' : ''}">${you}</small>` : ''}</div>
         <div class="pmeta">${team}<span class="chip" title="Карт в руке">${ic('i-cards')}${P.hand.length}</span><span class="chip" title="Карт в колоде">${ic('i-deck')}${P.deck.length}</span>${clues ? `<span class="chip clues">${clues}</span>` : ''}${state}</div></div>
-        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog">${E.inFog(S, f.node) ? fogMark(f.node) : ''}<i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i>${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
+        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog">${E.inFog(S, f.node) ? fogMark(f.node) : ''}<i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i><span class="zn">${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}</span></span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
@@ -1955,7 +1975,11 @@ $('stage').addEventListener('click', e => {
   }
 });
 
+/* на сенсорных экранах подсказки — только долгим нажатием (касание само по себе не показывает их и не мешает ходить) */
+let touchAt = 0, lpTimer = 0, lpShown = false;
+const fromTouch = () => Date.now() - touchAt < 1200;
 $('stage').addEventListener('mousemove', e => {
+  if (fromTouch() && !e.lp) return;
   const tok = e.target.closest('.puck'), nd = e.target.closest('[data-n]');
   let html = '';
   if (tok && S) {
@@ -1971,6 +1995,7 @@ $('stage').addEventListener('mousemove', e => {
   if (!html) { tip.classList.add('hide'); return; }
   tip.innerHTML = html; tip.classList.remove('hide');
   tip.style.left = Math.min(e.clientX / UI + 16, innerWidth / UI - 300) + 'px'; tip.style.top = (e.clientY / UI + 16) + 'px';
+  if (e.lp) liftTip(e);
 });
 $('stage').addEventListener('mouseleave', () => $('tip').classList.add('hide'));
 
@@ -2247,6 +2272,7 @@ foldMQ.addEventListener('change', () => { for (const k in foldPref) delete foldP
 $('hand').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-c]')) { e.preventDefault(); e.target.click(); } });
 let tiltCard = null;
 $('hand').addEventListener('mousemove', e => {
+  if (fromTouch() && !e.lp) return;
   const card = e.target.closest('.card[data-c]');
   if (tiltCard && tiltCard !== card) { tiltCard.style.removeProperty('--rx'); tiltCard.style.removeProperty('--ry'); }
   tiltCard = card;
@@ -2268,7 +2294,30 @@ $('hand').addEventListener('mousemove', e => {
   }
   tip.innerHTML = `<b>Сейчас нельзя</b>${esc(why)}`; tip.classList.remove('hide');
   tip.style.left = Math.min(e.clientX / UI + 14, innerWidth / UI - 300) + 'px'; tip.style.top = Math.max(8, e.clientY / UI - 90) + 'px';
+  if (e.lp) liftTip(e);
 });
+// под пальцем подсказку не видно — ставим её над точкой касания
+function liftTip(e) {
+  const tip = $('tip'), h = tip.offsetHeight, w = tip.offsetWidth;
+  tip.style.left = Math.max(8, Math.min(e.clientX / UI - w / 2, innerWidth / UI - w - 8)) + 'px';
+  tip.style.top = (e.clientY / UI - h - 28 > 8 ? e.clientY / UI - h - 28 : e.clientY / UI + 36) + 'px';
+}
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { touchAt = Date.now(); $('tip').classList.add('hide'); } }, true);
+for (const id of ['stage', 'hand']) {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    clearTimeout(lpTimer); lpShown = false;
+    const x = e.clientX, y = e.clientY, target = e.target;
+    lpTimer = setTimeout(() => { lpShown = true; target.dispatchEvent(Object.assign(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }), { lp: true })); }, 450);
+  });
+  const end = () => { clearTimeout(lpTimer); if (lpShown) setTimeout(() => $('tip').classList.add('hide'), 0); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && !lpShown && (Math.abs(e.movementX) + Math.abs(e.movementY) > 6)) clearTimeout(lpTimer); });
+  // после долгого нажатия отпускание пальца не считается кликом
+  el.addEventListener('click', e => { if (lpShown) { lpShown = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  el.addEventListener('contextmenu', e => { if (fromTouch()) e.preventDefault(); });
+}
 $('hand').addEventListener('mouseleave', () => { $('tip').classList.add('hide'); if (tiltCard) { tiltCard.style.removeProperty('--rx'); tiltCard.style.removeProperty('--ry'); tiltCard = null; } });
 
 // ---------- эффекты ----------
