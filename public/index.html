@@ -551,7 +551,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 /* ===== карты на подложке-пергаменте с силуэтами Лондона ===== */
 .card{border:0;border-radius:7px;padding:0;box-shadow:0 10px 20px #000b;
   background:url(img/card-top.webp) center top/100% auto no-repeat,url(img/card-bot.webp) center bottom/100% auto no-repeat,url(img/card-mid.webp) 0 0/100% 100% no-repeat,#e3d5b4;
-  grid-template-rows:auto minmax(34px,1fr) auto auto auto;aspect-ratio:63/88;min-height:0}
+  grid-template-rows:auto auto auto 1fr auto;aspect-ratio:63/88;min-height:0}
 /* верх и низ карты повторяют пропорции подложки: значки бойцов всегда в бордовой полосе */
 .card .c-top{aspect-ratio:536/165;box-sizing:border-box;padding-bottom:6%!important}
 .card .c-who{aspect-ratio:536/151;box-sizing:border-box;align-items:flex-end!important;padding:0 9px 1px!important}
@@ -566,12 +566,12 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .card .c-who svg{width:18px;height:18px;box-shadow:0 0 0 1.5px #e8c26a;border-radius:50%}
 .card.play{box-shadow:0 0 0 2px #ffd36a,0 0 24px #ffb84aaa,0 12px 22px #000b}
 .card.sel{box-shadow:0 0 0 3px #fff3b0,0 0 32px #ffd04acc,0 18px 28px #000c}
-.card.mini{grid-template-rows:auto minmax(24px,1fr) auto auto auto;min-height:0}
+.card.mini{grid-template-rows:auto auto auto 1fr auto;min-height:0}
 /* карта 63×88, как игральная: картинка забирает место, оставшееся после текста */
-.card .c-art{min-height:0;height:auto}
+.card .c-art{min-height:0;height:auto;aspect-ratio:2.4}
 .card .c-name{font-size:15.5px;line-height:1.1;padding:6px 8px 0}
-.card .c-name::after{height:6px;margin-top:2px}
-.card .c-text{font-size:12.5px;line-height:1.22;padding:2px 10px 3px;min-height:0}
+.card .c-name::after{display:none}
+.card .c-text{font-size:12.5px;line-height:1.18;padding:2px 10px 0;min-height:0}
 .card.mini .c-name{font-size:12.5px;padding-top:4px}.card.mini .c-text{font-size:11px;padding:1px 7px 2px}
 .card.mini .c-who{padding:0 6px 1%!important}.card.mini .c-who svg{width:15px;height:15px}
 .card.mini .c-val{min-width:34px;height:34px;font-size:21px}
