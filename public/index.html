@@ -524,6 +524,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 #logbox[open] summary .chev{transform:rotate(180deg)}
 #log{font-size:13px;color:var(--dim);border-top:1px solid #6b471066;padding-top:6px}
 #log div{padding-left:12px;position:relative}
+#log div:first-child{color:var(--ink)}
 #log div::before{content:"";position:absolute;left:2px;top:.6em;width:4px;height:4px;border-radius:50%;background:#c9a04f}
 
 /* рука на туманном фоне, заголовок — вкладка */
@@ -2040,7 +2041,8 @@ function renderSide(v) {
   $('control').classList.toggle('choosing', !!opts && !!acts); // пока выбираем цель, обычные действия прячем — всё видно без прокрутки
   const lc = S.lastCombat;
   $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div>${lc.aParts ? `<div class="fcalc">Атака: ${calcText(lc.aParts)}<br>Защита: ${calcText(lc.dParts)}${lc.cut ? '<br>' + esc(lc.cut) : ''}<br>Урон: <b>${lc.dmg}</b></div>` : ''}<div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
-  $('log').innerHTML = S.log.map(t => `<div>${esc(t)}</div>`).join('');
+  $('log').innerHTML = S.log.slice().reverse().map(t => `<div>${esc(t)}</div>`).join(''); // свежее сверху
+  $('log').scrollTop = 0;
   $('loglast').innerHTML = S.log.slice(-2).map(t => `<div>${esc(t)}</div>`).join('');
 }
 
