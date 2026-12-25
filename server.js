@@ -89,7 +89,7 @@ function botTurn(room) {
     let a = E.bot(next, p);
     if (!a) return;
     try { E.apply(next, p, a); }
-    catch (e) { a = next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : { t: 'end' }; E.apply(next, p, a); }
+    catch (e) { a = next.phase === 'defend' ? { t: 'defend', card: null } : next.phase === 'move' ? { t: 'endMove' } : next.phase === 'main' ? { t: 'end' } : E.legal(next, p)[0]; E.apply(next, p, a); }
     G.push(room.rec, p, a, true);
     room.state = next; room.touched = Date.now();
     if (next.winner) G.save(room.rec, next);

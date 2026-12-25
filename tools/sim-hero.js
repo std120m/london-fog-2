@@ -4,7 +4,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const os = require('node:os');
 const E = require('../public/engine.js');
-const NAME = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил', helsing: 'Хельсинг', moriarty: 'Мориарти' };
+const NAME = { holmes: 'Холмс', dracula: 'Дракула', griffin: 'Невидимка', jekyll: 'Джекил', helsing: 'Хельсинг', moriarty: 'Мориарти', dorian: 'Дориан' };
 const mulberry = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const perms = a => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(p => [x, ...p])));
 const combos = (a, k) => (!k ? [[]] : a.length < k ? [] : [...combos(a.slice(1), k - 1).map(c => [a[0], ...c]), ...combos(a.slice(1), k)]);

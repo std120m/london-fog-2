@@ -2,7 +2,7 @@
 // Сервер для теста запускать с быстрыми ботами: PORT=3299 BOT_DELAY=0 node server.js
 const E = require('../public/engine.js');
 const BASE = `http://localhost:${process.argv[2] || 3299}/api/`;
-let ok = 0, bad = 0, plansSeen = 0;
+let ok = 0, bad = 0, plansSeen = 0, canvasHid = 0, canvasOwn = 0;
 const check = (cond, name) => { if (cond) ok++; else { bad++; console.log('  ✗', name); } };
 const post = (p, b) => fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => [r.status, await r.json()]);
 
@@ -41,6 +41,7 @@ async function fullGame(cfg, label) {
   while (!w.S.winner) {
     const S = await w.until(S => S.seq !== lastSeq || S.winner, 30000);
     lastSeq = S.seq; if (S.winner) break;
+    if (S.canvas && S.canvas.zone && !S.canvas.known && S.canvas.hp > 0) { const foe = E.isFoe(S, 'A', S.canvas.p), open = S.canvas.node != null; if (foe === open) check(false, label + ': спрятанный портрет виден не тому'); else foe ? canvasHid++ : canvasOwn++; }
     for (const q of S.order) if (S.players[q].plans && S.players[q].plans.length) { if (q === 'A' ? S.players[q].plans.some(c => !c.k) : S.players[q].plans.some(c => c.k)) check(false, label + ': чужие планы должны быть закрыты, свои — открыты'); else plansSeen++; }
     const p = E.actor(S);
     if (cids[p]) { const [s3, r] = await post('rooms/' + d.code + '/action', { cid: cids[p], action: E.bot(S, p) }); moves++; if (s3 !== 200) { check(false, `${label}: ход отклонён: ${r.error}`); break; } }
@@ -128,10 +129,13 @@ async function fullGame(cfg, label) {
   await fullGame({ board: 'manor', heroes: ['holmes', 'griffin', 'jekyll', 'dracula'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA: 3 человека + бот');
   await fullGame({ board: 'london', heroes: ['griffin', 'holmes', 'dracula', 'jekyll'], mode: 'teams', bots: ['B', 'D'] }, 'Лондон 2 на 2: 2 человека + 2 бота');
   await fullGame({ board: 'manor', heroes: ['jekyll', 'dracula', 'holmes', 'griffin'], mode: 'teams', bots: [] }, 'Особняк 2 на 2: 4 человека');
+  await fullGame({ board: 'london', heroes: ['dorian', 'dracula'], bots: [] }, 'Лондон 2: Дориан');
+  await fullGame({ board: 'manor', heroes: ['holmes', 'dorian', 'helsing'], bots: ['B'] }, 'Особняк 3 с ботом-Дорианом');
   await fullGame({ board: 'london', heroes: ['moriarty', 'holmes'], bots: [] }, 'Лондон 2: Мориарти');
   await fullGame({ board: 'manor', heroes: ['griffin', 'moriarty', 'dracula'], bots: ['C'] }, 'Особняк 3 с Мориарти');
   await fullGame({ board: 'london', heroes: ['helsing', 'dracula'], bots: [] }, 'Лондон 2: Ван Хельсинг');
   await fullGame({ board: 'manor', heroes: ['helsing', 'griffin', 'jekyll', 'holmes'], mode: 'ffa', bots: ['D'] }, 'Особняк 4 FFA с Ван Хельсингом');
+  check(canvasHid > 0 && canvasOwn > 0, 'портрет скрыт от врага и виден хозяину');
   check(plansSeen > 0, 'планы лежали на столе');
   console.log(`\nИтого: верно ${ok}, ошибок ${bad}`);
   process.exit(bad ? 1 : 0);
