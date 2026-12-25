@@ -23,7 +23,7 @@ const E = require('./public/engine.js');
 const G = require('./gamelog.js');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DEFAULT_PORT = 3200; // 1.0 работает на 3100 — версии можно запускать одновременно
+const DEFAULT_PORT = 3201; // ветка update-3 (новые герои); main — 3200, 1.0 — 3100. При слиянии в main вернуть 3200
 const BODY_LIMIT = 16 * 1024;
 const ROOM_TTL = 12 * 60 * 60 * 1000; // комната живёт 12 часов без ходов
 const MAX_ROOMS = 500;

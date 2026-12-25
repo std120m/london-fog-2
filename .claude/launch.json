@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "fog2", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3200 }
+    { "name": "fog3", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3201 }
   ]
 }
