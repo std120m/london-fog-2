@@ -151,7 +151,7 @@
     },
     helsing: {
       name: 'Ван Хельсинг', color: '#a8743a',
-      ability: 'Заслон. Раз в ход бесплатно поставьте заслон на свободную клетку в 2 шагах (на поле не больше 3). Враг, вошедший на заслон, останавливается, и в него можно стрелять даже в тумане. Когда враг уходит с заслона, заслон снимается. Ван Хельсинг стреляет на 2 клетки; после выстрела издалека револьвер нужно перезарядить за 1 фонарь. Вплотную он бьёт и без патронов.',
+      ability: 'Капкан. Раз в ход бесплатно поставьте капкан на свободную клетку в 2 шагах (на поле не больше 3). Враг, вошедший в капкан, останавливается, и в него можно стрелять даже в тумане. Когда враг выбирается, капкан снимается. Ван Хельсинг стреляет на 2 клетки; после выстрела издалека револьвер нужно перезарядить за 1 фонарь. Вплотную он бьёт и без патронов.',
       fighters: [{ id: 'helsing', name: 'Ван Хельсинг', hero: true, hp: 13, speed: 2, ranged: true }],
     },
   };
@@ -227,25 +227,25 @@
     // Ван Хельсинг
     revolver:  { hero: 'helsing', n: 2, name: 'Револьвер профессора', type: 'atk', val: 3, who: 'hero', text: '' },
     stake:     { hero: 'helsing', n: 2, name: 'Кол и молоток', type: 'atk', val: 5, who: 'hero', text: 'Только по врагу на соседней клетке.' },
-    hknife:    { hero: 'helsing', n: 2, name: 'Охотничий нож', type: 'atk', val: 3, who: 'hero', text: 'Если цель на заслоне: +2.' },
-    nest:      { hero: 'helsing', n: 3, name: 'Разорить гнездо', type: 'atk', val: 3, who: 'hero', text: 'Если у врага на поле есть помощник: +2.' },
+    hknife:    { hero: 'helsing', n: 2, name: 'Охотничий нож', type: 'atk', val: 3, who: 'hero', text: 'Если цель в капкане: +2.' },
+    nest:      { hero: 'helsing', n: 3, name: 'Слуги не спасут', type: 'atk', val: 3, who: 'hero', text: 'Если у врага на поле есть помощник: +2.' },
     wary:      { hero: 'helsing', n: 2, name: 'Осторожный охотник', type: 'atk', val: 3, who: 'hero', text: 'После боя: Ван Хельсинг отходит на 1 клетку.' },
     openmind:  { hero: 'helsing', n: 3, name: 'Открытый разум', type: 'uni', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
     crucifix:  { hero: 'helsing', n: 2, name: 'Серебряное распятие', type: 'uni', val: 2, who: 'hero', text: 'В защите от соседнего врага: +2.' },
-    garlic:    { hero: 'helsing', n: 3, name: 'Венок из чеснока', type: 'def', val: 3, who: 'hero', text: '' },
-    campfire:  { hero: 'helsing', n: 2, name: 'Круг у костра', type: 'def', val: 2, cap: 1, who: 'hero', text: 'Урон не больше 1. После боя соседний атакующий отступает на 1 клетку.' },
+    garlic:    { hero: 'helsing', n: 3, name: 'В укрытии', type: 'def', val: 3, who: 'hero', text: 'От выстрела издалека: +2.' },
+    campfire:  { hero: 'helsing', n: 2, name: 'Венок из чеснока', type: 'def', val: 2, cap: 1, who: 'hero', text: 'Урон не больше 1. После боя соседний атакующий отступает на 1 клетку.' },
     physician: { hero: 'helsing', n: 2, name: 'Опыт врача', type: 'def', val: 2, who: 'hero', text: 'После боя возьмите 1 карту.' },
-    satchel:   { hero: 'helsing', n: 1, name: 'Саквояж профессора', type: 'trick', val: 0, who: 'hero', text: 'Ван Хельсинг лечит 3.' },
+    satchel:   { hero: 'helsing', n: 1, name: 'Саквояж профессора', type: 'trick', val: 0, who: 'hero', text: 'Ван Хельсинг лечит 2.' },
     telegram:  { hero: 'helsing', n: 2, name: 'Телеграмма в Амстердам', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 2 карты.' },
     timetable: { hero: 'helsing', n: 1, name: 'Расписание поездов', type: 'trick', val: 0, who: 'hero', text: 'Возьмите 1 карту. Ван Хельсинг идёт до 3 клеток.' },
-    flowers:   { hero: 'helsing', n: 2, name: 'Чесночные цветы', type: 'trick', val: 0, who: 'hero', text: 'Поставьте до 2 заслонов в 3 шагах от Ван Хельсинга.' },
-    wildrose:  { hero: 'helsing', n: 1, name: 'Ветка шиповника', type: 'trick', val: 0, who: 'hero', text: '1 урон каждому врагу на заслоне.' },
+    flowers:   { hero: 'helsing', n: 2, name: 'Расставить капканы', type: 'trick', val: 0, who: 'hero', text: 'Поставьте до 2 капканов в 3 шагах от Ван Хельсинга.' },
+    wildrose:  { hero: 'helsing', n: 1, name: 'Стальные челюсти', type: 'trick', val: 0, who: 'hero', text: '1 урон каждому врагу в капкане.' },
   };
 
   const HAND = 5, ENERGY = 3, MAX_CLUES = 3;
   // числа новых механик (подобраны симуляцией, tools/tune2.js)
   const RULES = { invDef: 1, voidBonus: 2, ihandBonus: 1, breathBonus: 3, fogReveal: false, hydeAtk: 2, hydeArmor: 0, hydeSpeed: 3, jekyllHand: 1, freeShift: true, trampleBonus: 2, duelCode: false, hydeShot: 3, atkReveal: false, hydeBlind: 1, stripHeal: 2, stripAfter: 'attack', batsSee: true, stripReturn: 'own', placeMin: 0, stripHurt: 'half', seenLap: 'round', calm: 0, slotByOrder: true, cordon: true, cordonDelay: 1, cordonDmg: 2, cordonLeave: 1, cordonSpare: 0.5, cordonBy: 'idle', cordonIdle: 1, heroCorners: true, ban3: [],
-    wardMax: 3, wardRange: 2 }; // заслоны: сколько на поле и как далеко ставить
+    wardMax: 3, wardRange: 2 }; // капканы: сколько на поле и как далеко ставить
   const COST = { move: 1, attack: 2, trick: 1, transform: 1, reload: 1 };
   const SEATS = ['A', 'B', 'C', 'D'];
 
@@ -348,10 +348,10 @@
   // fogReveal: true — выдаёт любой туман и сумрак, 'outdoor' — только туман на улице, false — не выдаёт ничего
   const revealFog = (s, n) => (RULES.fogReveal === 'outdoor' ? outdoorFog(s, n) : RULES.fogReveal ? inFog(s, n) : false);
   const fogWord = (b, z) => (BOARDS[b || 'london'].outdoor.has(z) ? 'туман' : 'сумрак');
-  // ---------- Заслоны Ван Хельсинга ----------
-  // s.wards: [{ node, p, on }] по порядку постановки; on — враг, который сейчас стоит на заслоне
+  // ---------- Капканы Ван Хельсинга ----------
+  // s.wards: [{ node, p, on }] по порядку постановки; on — враг, который сейчас стоит в капкане
   const wardFor = (s, owner, node) => (s.wards || []).find(w => w.node === node && isFoe(s, w.p, owner));
-  // боец стоит на вражеском заслоне: обнаружен, туман его не прячет (но невидимку издалека всё равно не достать)
+  // боец стоит во вражеском капкане: обнаружен, туман его не прячет (но невидимку издалека всё равно не достать)
   const exposed = (s, f) => !!(f && f.alive && !f.away && wardFor(s, f.owner, f.node));
   const hiddenByFog = (s, f) => inFog(s, f.node) && !exposed(s, f);
   function wardNodes(s, p, range) {
@@ -366,14 +366,14 @@
     if (mine.length > RULES.wardMax) W.splice(W.indexOf(mine[0]), 1);
     return true;
   }
-  // после каждого действия: враг ушёл с заслона — заслон снят; враг вошёл — отмечаем
+  // после каждого действия: враг ушёл из капкана — капкан снят; враг вошёл — отмечаем
   function syncWards(s) {
     if (!s.wards || !s.wards.length) return;
     s.wards = s.wards.filter(w => {
       if (s.players[w.p].out) return false;
       const f = Object.values(s.fighters).find(x => x.alive && !x.away && x.node === w.node && isFoe(s, w.p, x.owner));
       if (w.on && (!f || f.id !== w.on)) return false;
-      if (f && !w.on) { w.on = f.id; log(s, `${f.name} на заслоне: дальше в это перемещение не пройти, и туман его не прячет.`); }
+      if (f && !w.on) { w.on = f.id; log(s, `${f.name} попадает в капкан: дальше в это перемещение не пройти, и туман не прячет.`); }
       return true;
     });
   }
@@ -473,7 +473,7 @@
         if (occ && isFoe(s, f.owner, occ.owner) && !/^bride/.test(occ.id)) continue; // через врагов нельзя, но невесты бесплотны
         seen.add(m); nx.push(m);
         if (!occ) res.add(m);
-        if (wardFor(s, f.owner, m)) nx.pop(); // вражеский заслон: войти можно, пройти дальше — нет
+        if (wardFor(s, f.owner, m)) nx.pop(); // вражеский капкан: войти можно, пройти дальше — нет
       }
       fr = nx;
     }
@@ -508,12 +508,12 @@
     if (cb.card.k === 'batform' && ((s.walk && s.walk[a.id]) || 0) >= 2) out.push([2, 'налетел издалека']);
     if (cb.card.k === 'madrage' && !cb.attInv) out.push([2, 'Гриффин виден']);
     if (cb.card.k === 'nightwalk' && d && !allyNear(s, d)) out.push([2, 'цель одна']);
-    if (cb.card.k === 'hknife' && exposed(s, d)) out.push([2, 'цель на заслоне']);
+    if (cb.card.k === 'hknife' && exposed(s, d)) out.push([2, 'цель в капкане']);
     if (cb.card.k === 'nest' && hasSide(s, d)) out.push([2, 'у врага есть помощники']);
     if (a.form === 'hyde') { const h = RULES.hydeAtk - (cb.defInv ? RULES.hydeBlind : 0); if (h) out.push([h, 'сила Хайда']); }
     return out;
   }
-  // у хозяина бойца есть живой помощник (для «Разорить гнездо»)
+  // у хозяина бойца есть живой помощник (для «Слуги не спасут»)
   const hasSide = (s, d) => Object.values(s.fighters).some(x => x.alive && !x.away && !x.hero && x.owner === d.owner);
   // рядом с бойцом стоит его союзник (для «Ночной прогулки»)
   const allyNear = (s, d) => Object.values(s.fighters).some(r => r.alive && !r.away && r.id !== d.id && !isFoe(s, d.owner, r.owner) && bd(s).adj[d.node].includes(r.node));
@@ -534,6 +534,7 @@
     if (defCard.k === 'drill' && Object.values(s.fighters).some(r => r.alive && !r.away && r.id === 'holmes' && r.owner === d.owner && bd(s).adj[d.node].includes(r.node))) out.push([2, 'Холмс рядом']);
     if (defCard.k === 'tempest' && inFog(s, d.node)) out.push([2, 'в тумане']);
     if (defCard.k === 'method') out.push([2, 'осторожность доктора']);
+    if (defCard.k === 'garlic' && dist(s.fighters[cb.att].node, d.node, s) > 1) out.push([2, 'укрылся от выстрела']);
     if (defCard.k === 'crucifix' && bd(s).adj[d.node].includes(s.fighters[cb.att].node)) out.push([2, 'враг вплотную']);
     if (defCard.k === 'bandage' && !cb.defInv) out.push([2, 'Гриффин виден']);
     return out;
@@ -722,7 +723,7 @@
   }
   const canReload = (s, p) => s.phase === 'main' && s.turn === p && s.players[p].loaded === false && s.energy >= COST.reload;
   const canWard = (s, p) => s.phase === 'main' && s.turn === p && s.players[p].hero === 'helsing' && !s.warded;
-  // враги, стоящие на заслонах игрока p
+  // враги, стоящие в капканах игрока p
   const onWards = (s, p) => foesOf(s, p).filter(f => (s.wards || []).some(w => w.p === p && w.node === f.node));
   // «Кол и молоток» — только вплотную, даже если боец умеет стрелять
   const cardReach = (s, k, a, d) => k !== 'stake' || bd(s).adj[a.node].includes(d.node);
@@ -804,7 +805,7 @@
         need(!(HARM.has(c.k) && calmNow(s)), 'Сумерки: в первом круге не нападают');
         const user = fightersOf(s, p).find(f => canUse(cd, f)); need(user, 'Некому сыграть эту карту');
         if (cd.target) need(trickTargets(s, c.k, user).includes(a.target), 'Неверная цель');
-        if (c.k === 'wildrose') need(onWards(s, p).length, 'На заслонах нет врагов');
+        if (c.k === 'wildrose') need(onWards(s, p).length, 'В капканах нет врагов');
         if (c.k === 'strip') need(stripOk(s), RULES.stripAfter === 'attack' ? 'Сначала атакуйте в этот ход' : 'Не первым действием хода');
         discardCard(s, p, c.id); s.energy -= COST.trick;
         log(s, `${HEROES[P.hero].name} играет «${cd.name}».`);
@@ -846,10 +847,10 @@
       }
       case 'ward': {
         const big = s.phase === 'ward';
-        need(big || canWard(s, p), 'Заслон уже поставлен в этот ход');
-        need(wardNodes(s, p, big ? s.wardStep.range : RULES.wardRange).includes(a.to), 'Сюда заслон не поставить');
+        need(big || canWard(s, p), 'Капкан уже поставлен в этот ход');
+        need(wardNodes(s, p, big ? s.wardStep.range : RULES.wardRange).includes(a.to), 'Сюда капкан не поставить');
         putWard(s, p, a.to);
-        log(s, `${heroOf(s, p).name} ставит заслон.`);
+        log(s, `${heroOf(s, p).name} ставит капкан.`);
         if (!big) s.warded = true;
         else if (--s.wardStep.left <= 0 || !wardNodes(s, p, s.wardStep.range).length) { s.phase = 'main'; s.wardStep = null; }
         break;
@@ -886,11 +887,11 @@
     if (k === 'thrall' || k === 'lab') draw(s, p, 2);
     if (k === 'accomplice') { draw(s, p, 2); if (!s.winner && !P.out && P.hand.length) { const x = P.hand.shift(); P.discard.push(x); log(s, `В сброс уходит «${CARDS[x.k].name}».`); } }
     if (k === 'letter') { heal(s, user, 1); if (!s.shifted) { s.shifted = true; setForm(s, user, user.form === 'jekyll' ? 'hyde' : 'jekyll', 'письмо доктору'); } }
-    if (k === 'satchel') heal(s, user, 3);
+    if (k === 'satchel') heal(s, user, 2);
     if (k === 'telegram') draw(s, p, 2);
     if (k === 'timetable') { draw(s, p, 1); if (!s.winner && !P.out) { s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; } }
     if (k === 'flowers' && wardNodes(s, p, 3).length) { s.phase = 'ward'; s.wardStep = { left: 2, range: 3 }; }
-    if (k === 'wildrose') for (const d of onWards(s, p)) { if (s.winner) break; damage(s, d, 1, 'шипы шиповника'); }
+    if (k === 'wildrose') for (const d of onWards(s, p)) { if (s.winner) break; damage(s, d, 1, 'стальные челюсти'); }
     if (k === 'terror') s.buff = { p, atk: 2 };
     if (k === 'will') { heal(s, user, 2); draw(s, p, 1); }
     if (k === 'elixir') { setForm(s, user, 'hyde', 'эликсир'); s.phase = 'move'; s.move = { allowed: [user.id], moved: [], speed: 3 }; }
@@ -1015,7 +1016,7 @@
     if (ffa) for (const d of foes) if (d.hero && d !== eh && dist(n, d.node, s) <= 3) sc -= 2;
     return sc;
   }
-  // заслон ставим туда, где он сильнее всего мешает врагам подойти: считаем, как близко они доберутся за одно перемещение
+  // капкан ставим туда, где он сильнее всего мешает врагам подойти: считаем, как близко они доберутся за одно перемещение
   function botWard(s, p, foes, L, R) {
     const h = heroOf(s, p), W = s.wards || (s.wards = []);
     const thr = foes.filter(d => dist(d.node, h.node, s) <= 6);
@@ -1116,7 +1117,7 @@
     if (amb.length) return amb.find(a => a.target === eh.id) || amb[0];
     if (pick('bats') && foes.some(d => ADJ[mh.node].includes(d.node) && (RULES.batsSee || !invisible(s, d)))) return pick('bats');
     // новые герои
-    if (pick('satchel') && mh.max - mh.hp >= 3) return pick('satchel');
+    if (pick('satchel') && mh.max - mh.hp >= 2) return pick('satchel');
     if (pick('wildrose')) return pick('wildrose');
     if (pick('will') && mh.max - mh.hp >= 2) return pick('will');
     if (pick('coffin') && mh.max - mh.hp >= (inFog(s, mh.node) ? 3 : 6)) return pick('coffin');
