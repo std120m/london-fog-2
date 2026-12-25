@@ -110,3 +110,25 @@ A grid of six separate wide landscape vignette illustrations, two columns by thr
 Если генератор берёт только одну картинку, приложите план, а начало замените на: «The image is the exact city plan. Repaint it as a finished illustrated game board: hand-painted digital illustration, graphic-novel look, confident dark ink outlines, painterly brushwork, high bird's-eye camera».
 
 Если результат почти верный, не начинайте заново, а попросите поправить: «Keep everything, only fix: …».
+
+## 13. Карнавал на поле — `carnival` (3:2, два медальона в ряд)
+
+Слева — знак «здесь карнавал», справа — «карнавал в оцеплении». На поле они мелкие, поэтому рисунок должен читаться в размере ногтя. Приложите `public/img/board-venice.webp` как образец стиля.
+
+> Two round game tokens side by side, one in the left half and one in the right half of a wide 3:2 image, same size, each centred in its half, with wide empty margins. The attached image is the style reference: confident dark ink outlines, painterly texture, warm lantern light on dark tones. Flat solid black background.
+>
+> Each token has a thin plain brass rim and a dark plum background inside. Very laconic: one large simple subject, bold silhouette, few details, readable at the size of a fingernail.
+>
+> Left token: a single ivory Venetian half-mask with a thin gold edge, facing the viewer, filling most of the circle.
+>
+> Right token: the same ivory half-mask, same size and place, behind one red-and-white striped police barrier board that crosses the lower third of the circle, with a small lit police lantern hanging from the board.
+>
+> Muted colours, soft light, no glow outside the rims. No people, no crowd, no confetti, no feathers, no text, no letters, no numbers, no watermark.
+
+## 14. Окно «Карнавал в оцеплении» — `carnival-cordon` (3:2)
+
+Картинка для окна события, когда полиция закрывает район с праздником. Объясняет, почему карнавал не разогнали. Образец стиля тот же.
+
+> Illustration in the style of the attached image: hand-painted graphic-novel look, confident dark ink outlines, Venice at night in the 1890s. A narrow street opens onto a small carnival square. In the foreground, a striped wooden barrier closes the street; one policeman in a dark 1890s cape and bicorne hat, seen from behind, raises a lantern to check a single guest in an ivory mask and black cloak. Behind the barrier the carnival goes on: only three or four simple masked silhouettes and one string of paper lanterns.
+>
+> Calm, laconic composition with large dark areas, muted teal shadows and a few small warm lights, nothing bright. No text, no letters, no numbers, no border, no watermark.

@@ -842,7 +842,9 @@
     const sc = z => zd(z, run) - RULES.cordonSpare * Math.min(...hs.filter(h => h !== run).map(h => zd(z, h)));
     const z = open.sort((a, b) => sc(a) - sc(b))[0];
     closed.push(z);
-    const txt = `Полиция ${cordonVerb(s, z)} «${B.zones[z].name}». Кто закончит там ход, ни на кого не напав в этом круге, потеряет ${RULES.cordonDmg} здоровья.`;
+    // карнавал не разгоняют: беглеца ищут под масками, поэтому перекрывают только выходы
+    const why = B.fogName === 'толпа' && s.fog.includes(z) ? ' Беглеца ищут под масками: выходы перекрыты, а праздник внутри продолжается.' : '';
+    const txt = `Полиция ${cordonVerb(s, z)} «${B.zones[z].name}».${why} Кто закончит там ход, ни на кого не напав в этом круге, потеряет ${RULES.cordonDmg} здоровья.`;
     log(s, txt);
     ev(s, 'cordon', txt, seatsOf(s).filter(q => !s.players[q].out), { zone: z, suspect: run.owner });
   }
@@ -1286,7 +1288,7 @@
       const B = bd(s);
       s.fog = s.fog.map(z => B.fogPath[(B.fogPath.indexOf(z) + 1) % B.fogPath.length]);
       const w = fogWord(s.board, s.fog[0]);
-      log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ${w === 'толпа' ? 'перетекает' : 'ползёт'} дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.`);
+      log(s, `Раунд ${s.round}. ${w[0].toUpperCase() + w.slice(1)} ${w === 'толпа' ? 'перетекает' : 'ползёт'} дальше: ${s.fog.map(z => B.zones[z].name).join(" и ")}.${w === 'толпа' && cordonedZones(s).some(z => s.fog.includes(z)) ? ' Через посты полиции праздник пропускают, но под маски заглядывают.' : ''}`);
       if (s.cordonAt != null && s.round >= s.cordonAt && cordonOn(s)) cordonStep(s);
     }
     s.phase = 'main';
