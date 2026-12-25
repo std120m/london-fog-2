@@ -47,6 +47,11 @@ async function fullGame(cfg, label) {
   }
   w.close();
   check(!!w.S.winner, `${label}: есть победитель`);
+  // ещё партия в той же комнате: лобби с теми же героями у людей, затем новая партия
+  const [sr] = await post('rooms/' + d.code + '/rematch', { cid: cids.A });
+  check(sr === 200, `${label}: ещё партия — комната снова в лобби`);
+  const [ss, sj] = await post('rooms/' + d.code + '/start', { cid: cids.A });
+  check(ss === 200, `${label}: новая партия в той же комнате началась` + (ss === 200 ? '' : ': ' + (sj && sj.error)));
   console.log(`  ${label}: победа ${w.S.winners.map(p => w.S.players[p].hero).join('+')}, раунд ${w.S.round}, ходов людей ${moves}, ${((Date.now() - t0) / 1000).toFixed(0)} с`);
 }
 

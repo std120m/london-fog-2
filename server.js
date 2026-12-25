@@ -236,6 +236,23 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  // ещё партия в той же комнате: после победы все возвращаются в лобби с теми же местами; люди сохраняют героев, боты возьмут оставшихся
+  if (parts[3] === 'rematch' && req.method === 'POST') {
+    const b = await readJson(req);
+    if (!seatOf(room, b.cid)) return fail(res, 403, 'Вы не игрок этой комнаты');
+    if (room.lobby) return send(res, 200, { ok: true });
+    if (!room.state || !room.state.winner) return fail(res, 409, 'Партия ещё идёт');
+    const s = room.state, picks = {};
+    for (const p of room.order) picks[p] = room.seats[p] !== 'bot' && s.players[p] ? s.players[p].hero : null;
+    clearTimeout(room.timer);
+    G.save(room.rec, s);
+    room.lobby = { board: s.board, mode: s.mode === 'teams' ? 'teams' : 'ffa', picks };
+    room.state = null; room.rec = null; room.touched = Date.now();
+    console.log(`  [${code}] ещё партия: все в лобби`);
+    broadcast(room);
+    return send(res, 200, { ok: true });
+  }
+
   // сделать ход
   if (parts[3] === 'action' && req.method === 'POST') {
     const b = await readJson(req);
