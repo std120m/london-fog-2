@@ -222,8 +222,10 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 #hint p{margin:0;color:#3a2a18}
 .opts{display:grid;gap:9px}
 .opts:empty{display:none}
-.clue-step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:#0006;box-shadow:inset 0 0 0 1px #8a5f1c}
+.clue-step{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:6px 8px;border-radius:8px;background:#0006;box-shadow:inset 0 0 0 1px #8a5f1c}
 .clue-step .glasses{display:flex;gap:3px}
+.clue-step>span:nth-child(2){flex:1;min-width:0}
+.clue-step .icon{flex:none;width:40px;height:40px;min-height:0;padding:0}
 #acts{display:grid;gap:9px}
 .act{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:8px 14px 8px 8px;min-height:64px;font:inherit;color:var(--ink);text-shadow:none}
 .act .med{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#2b1806;background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b4710);box-shadow:0 0 0 2px #1a0f06,inset 0 -3px 4px #0005,0 3px 6px #000a}
@@ -981,7 +983,7 @@ function puckTop(id, team, por) {
 }
 const TILT = 32;
 const ic = (id, cls) => `<svg class="${cls || 'ic'}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
-const pt = (id, cls) => `<svg class="${cls === undefined ? 'pt' : cls}" viewBox="0 0 100 100"><use href="#p-${id}"/></svg>`;
+const pt = (id, cls) => `<svg class="${cls === undefined ? 'pt' : cls}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><use href="#p-${id}"/></svg>`;
 const lamp = on => `<svg class="lamp${on ? ' on' : ''}" viewBox="0 0 20 28"><use href="#lamp"/></svg>`;
 const hname = p => E.HEROES[S.players[p].hero].name;
 const SEATN = { A: 'Игрок 1', B: 'Игрок 2', C: 'Игрок 3', D: 'Игрок 4' };
