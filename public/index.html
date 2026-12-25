@@ -128,7 +128,8 @@ input{font:700 18px "Alegreya SC",serif;min-height:44px;padding:8px 12px;border-
 .path{display:grid;gap:8px;justify-items:center;align-content:start;text-align:center;padding:18px 16px 16px;font:inherit;color:var(--ink);text-shadow:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .path.join{cursor:default}
 button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 30px #ffb84a44,0 14px 26px #000c}
-.path svg{width:54px;height:54px;color:var(--brass-hi);filter:drop-shadow(0 2px 3px #000)}
+.pcam{width:72px;height:72px;border-radius:50%;padding:3px;background:linear-gradient(#fbe7a6,#b8862e 50%,#6b4710);box-shadow:0 0 0 2px #1a0f06,0 4px 10px #000c}
+.pcam svg{display:block;width:100%;height:100%;border-radius:50%;background:#000}
 .path b{font:800 24px "Alegreya SC",serif;color:var(--brass-hi)}
 .path small{font-size:15px;color:var(--dim);max-width:30ch}
 .path .row{justify-content:center}.path #code{width:7em;text-align:center;font-weight:800;letter-spacing:.12em}
@@ -828,9 +829,9 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
     <div class="home" id="home">
       <label class="nick"><span>Ваше имя</span><input id="nick" maxlength="16" placeholder="Например, Лестрейд" autocomplete="nickname" spellcheck="false"></label>
       <div class="paths">
-        <button class="path frame" data-go="local"><svg viewBox="0 0 24 24"><use href="#i-robot"/></svg><b>Играть с ботами</b><small>На этом устройстве. Можно и вдвоём-вчетвером за одним экраном.</small></button>
-        <button class="path frame" data-go="room"><svg viewBox="0 0 24 24"><use href="#i-letter"/></svg><b>Создать комнату</b><small>Онлайн с друзьями: отправьте им ссылку или код комнаты.</small></button>
-        <div class="path frame join"><svg viewBox="0 0 24 24"><use href="#i-pair"/></svg><b>Войти по коду</b>
+        <button class="path frame" data-go="local"><span class="pcam"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#p-holmes"/></svg></span><b>Играть с ботами</b><small>На этом устройстве. Можно и вдвоём-вчетвером за одним экраном.</small></button>
+        <button class="path frame" data-go="room"><span class="pcam"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#p-dracula"/></svg></span><b>Создать комнату</b><small>Онлайн с друзьями: отправьте им ссылку или код комнаты.</small></button>
+        <div class="path frame join"><span class="pcam"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#p-jekyll"/></svg></span><b>Войти по коду</b>
           <div class="row"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код комнаты"><button id="go-join">Войти</button></div>
           <small class="note" id="net-note">Подключение…</small></div>
       </div>
@@ -1465,7 +1466,7 @@ async function api(path, body) {
 (async () => {
   try { const d = await api('ping'); net.srv = !!(d && d.app === 'london-fog'); net.lan = d && d.lan; } catch (e) { net.srv = false; }
   if (!net.srv) { try { net.db = await window.claude?.use?.('db'); } catch (e) { net.db = null; } }
-  $('net-note').textContent = net.srv ? 'Создайте комнату и отправьте друзьям ссылку-приглашение.' : net.db ? 'Друзьям нужно открыть эту же страницу и ввести код.' : 'Онлайн недоступен: запустите игру через start-public.cmd.';
+  $('net-note').textContent = net.srv ? 'Код из 5 знаков пришлёт создатель комнаты.' : net.db ? 'Друзьям нужно открыть эту же страницу и ввести код.' : 'Онлайн недоступен: запустите игру через start-public.cmd.';
   if (!net.srv && !net.db) return;
   let r = null; try { r = localStorage.getItem('lt-room'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('room');
