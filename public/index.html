@@ -323,7 +323,8 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 .puck .cell{position:absolute;inset:-14%;border-radius:50%;box-shadow:0 0 0 .14em #1a0f06,inset 0 0 0 .14em #1a0f06,0 0 .9em .1em #000a;opacity:.95;pointer-events:none}
 .puck .cell::after{content:"";position:absolute;inset:18%;border-radius:50%;background:#120c08}
 .puck .hp{position:absolute;left:50%;top:2%;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font:800 1.5em/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000;background:radial-gradient(circle at 35% 30%,#ff7a86,#9a1020 60%,#4a0810);box-shadow:0 0 0 .14em #f2c76b,0 0 0 .24em #3a1206,0 .3em .5em #000a;transform:translate(-50%,-50%) translateZ(calc(var(--lift) * 1.5 + 3.4em)) rotateX(calc(var(--tilt) * -1));transition:transform .35s var(--ease-bounce)}
-.puck .hp.pop b{display:block;animation:countPop .5s var(--ease-bounce) both}
+.puck .hp{display:none}
+.puck .hpring{position:absolute;inset:-3%;border-radius:50%;transform:translateZ(2.42em);pointer-events:none;-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - .8em),#000 calc(100% - .78em));mask:radial-gradient(closest-side,#0000 calc(100% - .8em),#000 calc(100% - .78em));box-shadow:0 0 0 .12em #000a}
 .puck.sel{--lift:1.4em}
 .puck.sel .body{animation:hover 1.3s ease-in-out infinite}
 @keyframes hover{50%{transform:translateZ(calc(var(--lift) + .7em))}}
@@ -986,6 +987,13 @@ const TEAM = {
 };
 function mixHex(a, b, t) { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), C = p(b); return '#' + A.map((v, i) => Math.round(v + (C[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function edgeShade(team, k) { const t = TEAM[team]; const x = k / 9; return x > .88 ? '#e8c26a' : mixHex(t.edge, t.shine, Math.max(0, Math.sin(x * Math.PI)) * .75); }
+// здоровье на ободе шайбы: сектор на каждую единицу, потерянные темнеют; цвет — от зелёного к красному
+function hpRing(hp, max) {
+  const fr = hp / max, live = fr > .5 ? '#7be06a' : fr > .25 ? '#f2c94c' : '#ff5a4a', lost = '#0b0807', seg = 360 / max, gap = max > 1 ? Math.min(2.4, seg * .18) : 0;
+  const st = [];
+  for (let i = 0; i < max; i++) { const a = i * seg, c = i < hp ? live : lost; st.push(`${c} ${a.toFixed(2)}deg ${(a + seg - gap).toFixed(2)}deg`, `#000 ${(a + seg - gap).toFixed(2)}deg ${(a + seg).toFixed(2)}deg`); }
+  return `conic-gradient(${st.join(',')})`;
+}
 function puckTop(id, team, por) {
   const t = TEAM[team];
   let curls = '';
@@ -1825,7 +1833,7 @@ function renderTokens(v, targets, moving) {
       el.id = 'st-' + f.id; el.className = 'puck'; el.dataset.f = f.id; el.dataset.node = f.node; el.dataset.por = pid(f);
       el.style.setProperty('--d', (f.hero ? PD.hero : f.id === 'watson' ? PD.watson : PD.bride) + '%');
       el.style.setProperty('--rim', TEAM[team].rim);
-      el.innerHTML = `<span class="cell"></span><span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(team, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, team, pid(f))}</span></span><span class="hp"><b></b></span>`;
+      el.innerHTML = `<span class="cell"></span><span class="shd"></span><span class="body">${Array.from({ length: 10 }, (_, k) => `<i style="--k:${k};--c:${edgeShade(team, k)}"></i>`).join('')}<span class="top">${puckTop(f.id, team, pid(f))}</span><span class="hpring"></span></span><span class="hp"><b></b></span>`;
       lay.appendChild(el);
     } else if (+el.dataset.node !== f.node) {
       el.dataset.node = f.node;
@@ -1847,7 +1855,7 @@ function renderTokens(v, targets, moving) {
     if (el.dataset.ring !== ring) { el.dataset.ring = ring; el.querySelector('.cell').style.background = ring; }
     el.title = `${f.name} — ${n.zones.map(z => B.zones[z].name).join(' + ')}`;
     const b = el.querySelector('.hp b');
-    if (b.textContent !== String(f.hp)) { b.textContent = f.hp; if (prevHp) { const p = el.querySelector('.hp'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } }
+    if (b.textContent !== String(f.hp)) { b.textContent = f.hp; el.querySelector('.hpring').style.background = hpRing(f.hp, f.max); }
     el.setAttribute('aria-label', `${f.name}, здоровье ${f.hp} из ${f.max}${E.invisible(S, f) ? ', невидим' : ''}`);
     const selectable = moving && f.owner === v && S.move.allowed.includes(f.id) && !S.move.moved.includes(f.id);
     el.classList.toggle('sel', ui.sel === f.id && moving);
