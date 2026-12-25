@@ -200,6 +200,8 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 #boardwrap.zoomed{display:block;overflow:auto;cursor:grab}
 #boardwrap.zoomed.drag{cursor:grabbing}
 #boardwrap.zoomed #stage{margin:24px auto 90px}
+.fogmark{display:inline-block;width:1.25em;height:.85em;margin-right:3px;vertical-align:-.15em;fill:#dfe9f2;filter:drop-shadow(0 0 2px #bfe3ffaa)}
+.fogmark.dusk{fill:#9a8fb8;filter:drop-shadow(0 0 2px #6a5a9aaa)}
 .zdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:4px;vertical-align:.05em;box-shadow:0 0 0 1px #0008}
 #side{grid-area:side;min-height:0;overflow:auto;padding:12px;display:grid;gap:12px;align-content:start;background:var(--grain),linear-gradient(180deg,#24160f,#150d0a);border-left:2px solid #6b4710;box-shadow:inset 2px 0 0 #c9a04f33;scrollbar-color:#8a5f1c #1a110e}
 #hand-zone{grid-area:hand;position:relative;padding:10px 16px 8px;background:var(--grain),repeating-linear-gradient(90deg,#3a2216 0 3px,#341e13 3px 7px,#3d2418 7px 9px),linear-gradient(#3a2216,#231409);border-top:3px solid #b8862e;box-shadow:inset 0 3px 0 #6b4710,inset 0 10px 18px #000a}
@@ -973,6 +975,8 @@ const HDESC = {
 };
 const fname = id => (S && S.fighters[id] ? S.fighters[id].name : FNAME[id]);
 const pid = f => (f.form === 'hyde' ? 'hyde' : f.id); // портрет бойца
+// значок «в тумане» / «в сумраке» вместо приписки: облако перед названием района, не обрезается
+const fogMark = n => { const d = fogw(n) === 'сумрак'; return `<svg class="fogmark${d ? ' dusk' : ''}" viewBox="0 0 24 16" role="img" aria-label="${d ? 'в сумраке' : 'в тумане'}"><title>${d ? 'В сумраке: свойства «в тумане» работают' : 'В тумане'}</title><path d="M6.5 14.5h11.2a4.3 4.3 0 0 0 .6-8.6 6 6 0 0 0-11.4-1.4A4.9 4.9 0 0 0 6.5 14.5z"/></svg>`; };
 const fogw = n => E.fogWord(S ? S.board : 'london', B.nodes[n].zones.find(z => S && S.fog.includes(z)) || B.nodes[n].zones[0]);
 function finfo(f) {
   const r = E.RULES;
@@ -1792,7 +1796,7 @@ function renderPlates() {
       <div class="cameo">${pt(pid(hf), '')}</div>
       <div><div class="pname">${esc(E.HEROES[h].name)}${you ? `<small class="${(mode === 'net' ? p === me : humans.includes(p) && mode === 'bot') ? 'me' : ''}">${you}</small>` : ''}</div>
         <div class="pmeta">${team}<span class="chip" title="Карт в руке">${ic('i-cards')}${P.hand.length}</span><span class="chip" title="Карт в колоде">${ic('i-deck')}${P.deck.length}</span>${clues ? `<span class="chip clues">${clues}</span>` : ''}${state}</div></div>
-        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog"><i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i>${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}${E.inFog(S, f.node) ? `, в ${fogw(f.node) === 'сумрак' ? 'сумраке' : 'тумане'}` : ''}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
+        <div class="frows">${fs.map(f => `<div class="frow${f.alive ? '' : ' out'}" style="--c:${FCOL[f.id]}">${pt(pid(f), '')}<span class="fn">${esc(f.name)}${f.alive && !f.away ? `<span class="fog">${E.inFog(S, f.node) ? fogMark(f.node) : ''}<i class="zdot" style="background:${B.zones[B.nodes[f.node].zones[0]].color}"></i>${esc(B.nodes[f.node].zones.map(z => B.zones[z].name).join(' + '))}</span>` : ''}</span><span class="vial"><i style="width:${Math.round(100 * f.hp / f.max)}%"></i></span><span class="num"><span class="${plateHp[f.id] != null && plateHp[f.id] !== f.hp ? 'pop' : ''}">${f.alive ? f.hp + '/' + f.max : 'выбыл'}</span></span></div>`).join('')}
       </div></div>`;
   }).join('');
   for (const f of Object.values(S.fighters)) plateHp[f.id] = f.hp;
