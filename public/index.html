@@ -415,6 +415,9 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 #ev-list li{background:#0005;border:1px solid #6a5226;border-radius:10px;padding:8px 12px;font:600 15.5px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6}
 #ev-list li.me{border-color:#e0574f;box-shadow:0 0 0 1px #e0574f55}
 #ev-list li b{color:#fff3c4}
+/* сработавший план: слева картинка карты */
+#ev-list li.evp{position:relative;padding-left:122px;min-height:136px;display:flex;flex-direction:column;justify-content:center;text-align:left}
+#ev-list .evart{position:absolute;left:12px;top:50%;width:96px;height:118px;transform:translateY(-50%) rotate(-2deg);border-radius:6px;box-shadow:0 0 0 2px #8d7bc4,0 4px 10px #000a}
 #ev-list li .sub{display:block;font-weight:500;font-size:14px;color:#d8c9a4;margin-top:3px}
 #fightbox .fight{align-items:stretch}
 #idle{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:27;display:grid;gap:2px;text-align:center;max-width:min(520px,92vw);padding:10px 18px;border-radius:12px;background:linear-gradient(#3a2416,#1d120b);border:2px solid #f2c76b;box-shadow:0 0 0 3px #0008,0 10px 30px #000c,0 0 24px #ffb84a66;font:600 15px/1.35 "Alegreya Sans",sans-serif;color:#efe3c6;animation:idleIn .5s var(--ease-bounce) both,idlePulse 1.6s 0.5s ease-in-out infinite}
@@ -2724,7 +2727,7 @@ function maybeEvents() {
   $('ev-list').innerHTML = show.map(e => {
     const cd = e.card ? E.CARDS[e.card] : null;
     const sub = [cd && cd.text, ...(e.res || [])].filter(Boolean).map(t => `<span class="sub">${esc(t)}</span>`).join('');
-    return `<li class="${e.who.some(p => me.includes(p)) && e.kind !== 'appear' ? 'me' : ''}"><b>${esc(e.text)}</b>${sub}${e === cvEv ? cvBig(S.canvas, 0) : ''}</li>`;
+    return `<li class="${e.who.some(p => me.includes(p)) && e.kind !== 'appear' ? 'me' : ''}${e.kind === 'plan' && cd ? ' evp' : ''}">${e.kind === 'plan' && cd ? `<span class="evart" style="${artStyle(e.card)}"></span>` : ''}<b>${esc(e.text)}</b>${sub}${e === cvEv ? cvBig(S.canvas, 0) : ''}</li>`;
   }).join('');
   $('events').classList.remove('hide');
 }
