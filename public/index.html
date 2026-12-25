@@ -782,6 +782,14 @@ button,.card,#boardwrap,.htab,summary{touch-action:manipulation}
 /* ===== широкий экран: поле | герои и журнал; рука | панель хода ===== */
 #control{display:contents}
 body.wide #control.choosing #acts{display:none}
+/* защита: окно по центру поверх затемнённого поля, рука остаётся видна и доступна */
+body.wide.defending #game::after{content:"";position:fixed;inset:0;z-index:44;background:radial-gradient(ellipse at 50% 35%,#0006,#000c);animation:fadein .2s}
+body.wide.defending #control{position:fixed;z-index:45;left:50%;top:clamp(64px,11vh,150px);transform:translateX(-50%);width:min(540px,92vw);max-height:none;overflow:visible;
+  padding:14px 16px 16px;border:2px solid #c9a04f;border-radius:12px;box-shadow:0 0 0 1px #000,0 0 40px #b0302a55,0 24px 60px #000e;animation:defpop .28s cubic-bezier(.2,1.4,.4,1)}
+body.wide.defending #hand-zone{position:relative;z-index:46}
+body.wide.defending #hand-zone.folded #hand{display:flex}
+@keyframes defpop{from{transform:translate(-50%,-16px) scale(.94);opacity:0}}
+@keyframes fadein{from{opacity:0}}
 body.wide #opts{grid-template-columns:1fr 1fr;gap:6px}
 body.wide #opts>*{grid-column:1/-1}
 body.wide #opts>button{grid-column:auto;min-height:40px;padding:4px 10px;font-size:14px;line-height:1.1}
@@ -2089,6 +2097,7 @@ function renderSide(v) {
     acts += `<button class="act frame" data-a="end" data-tip="Рука доберётся до ${lim} карт"><span class="med">${ic('i-hourglass')}</span><span><span class="t">Закончить ход</span><span class="why">Рука доберётся до ${lim} карт</span></span><span></span></button>`;
   }
   $('opts').innerHTML = opts; $('acts').innerHTML = acts;
+  document.body.classList.toggle('defending', !!(S && !S.winner && S.phase === 'defend' && canAct(v))); // вас атакуют — окно поверх поля, без прокрутки
   $('control').classList.toggle('choosing', !!opts && !!acts); // пока выбираем цель, обычные действия прячем — всё видно без прокрутки
   const lc = S.lastCombat;
   $('fightbox').innerHTML = lc ? `<div class="cap">Последний бой: ${esc(fname(lc.att))} → ${esc(fname(lc.target))} · ${lc.av} : ${lc.dv}</div>${lc.aParts ? `<div class="fcalc">Атака: ${calcText(lc.aParts)}<br>Защита: ${calcText(lc.dParts)}${lc.cut ? '<br>' + esc(lc.cut) : ''}<br>Урон: <b>${lc.dmg}</b></div>` : ''}<div class="fight">${cardHtml(lc.atk, 'mini')}${lc.def ? cardHtml(lc.def, 'mini') : cardBack('Без защиты')}</div>` : '';
