@@ -15,10 +15,14 @@ D0:[120,770,['dorso']],D1:[270,890,['dorso']],D2:[460,820,['dorso']],D3:[640,770
 edges:'A0-A1 A0-A2 A1-A3 A2-A3 A1-A4 A3-A4 A4-R0 A4-R1 R0-R2 R0-R1 R1-R3 R2-R3 R1-RB RB-P2 RB-P4 R3-M0 R3-M1 R2-I0 I0-I1 I1-I2 I2-I3 I3-I4 I4-I0 M0-M4 M0-M2 M1-M2 M1-M3 M3-M5 M4-S1 M4-S0 S0-S1 S0-S2 S1-S3 S2-S3 S2-S4 S4-S5 S3-S5 M5-S3 M5-S5 P0-P1 P1-P2 P0-P3 P1-P3 P3-P5 P2-P5 P4-P5 P3-D0 D0-D1 D1-D2 P5-D2 D3-P4 D1-D4 D3-D4 D4-DB DB-M3 DB-D3',
 links:[{a:'A2',b:'P0',kind:'gondola',name:'Гондола'},{a:'I3',b:'S0',kind:'gondola',name:'Гондола'},{a:'P4',b:'M1',kind:'gondola',name:'Гондола'}],
 bridges:[['R1','RB'],['RB','P2'],['D4','DB'],['DB','M3'],['R2','I0']],
-fogPath:['cann','rialto','isle','arsenal','marco','dorso','polo'],fogStart:['marco'],
-starts:[['A0','A1','A2','A3'],['S4','S2','S5','S3'],['I2','I1','I3','I0'],['D1','D0','D2','D4'],['A2','A0','A1','A3'],['S5','S4','S2','S3'],['I1','I0','I2','I4'],['D0','P3','D1','D2']],
-seatSlots:{2:[2,3],3:[4,5,6],4:[0,1,6,7]},newSlots:{3:[4,5,6],4:[0,1,6,7]},teamSlots:[0,1,2,3]};
-module.exports={D,make:(p={})=>{const d=JSON.parse(JSON.stringify(D));if(p.add)d.edges+=' '+p.add;if(p.del)for(const e of p.del.split(' '))d.edges=(' '+d.edges+' ').replace(' '+e+' ',' ').trim();for(const k of ['links','fogPath','fogStart','starts','seatSlots','newSlots','teamSlots','edges'])if(p[k])d[k]=p[k];if(p.nodes)Object.assign(d.named,p.nodes);const B=makeBoard(d);if(B.D.some(r=>r.some(x=>x>50)))throw Error('несвязно');return B}};
+fogPath:['cann','rialto','isle','arsenal','marco','dorso','polo'],fogStart:['cann'],fogStartMany:['cann','marco'], // толпа: одна в дуэли, две при 3–4 игроках
+// 0–1 дуэль, 2–4 втроём, 5–8 вчетвером (по очереди хода), 9–12 «2 на 2»
+starts:[['I4','I0','I3','R2'],['A0','A1','A2','A3'],
+['M4','M0','S0','S1'],['A1','A0','A3','A4'],['D3','P4','D4','DB'],
+['S4','S2','S0','S5'],['P5','P2','P4','RB'],['I2','I1','I3','I0'],['R0','R1','R2','A4'],
+['A0','A1','A2','A3'],['S4','S2','S5','S3'],['I2','I1','I3','I0'],['D1','D0','D2','D4']],
+seatSlots:{2:[0,1],3:[2,3,4],4:[5,6,7,8]},newSlots:{3:[2,3,4],4:[5,6,7,8]},teamSlots:[9,10,11,12]};
+module.exports={D,make:(p={})=>{const d=JSON.parse(JSON.stringify(D));if(p.add)d.edges+=' '+p.add;if(p.del)for(const e of p.del.split(' '))d.edges=(' '+d.edges+' ').replace(' '+e+' ',' ').trim();for(const k of ['links','fogPath','fogStart','starts','seatSlots','newSlots','teamSlots','edges'])if(p[k])d[k]=p[k];if(p.nodes)Object.assign(d.named,p.nodes);const B=makeBoard(d);B.fogStartMany=p.fogStart||d.fogStartMany;if(B.D.some(r=>r.some(x=>x>50)))throw Error('несвязно');return B}};
 if(require.main===module){const E=require(require('path').join(__dirname,'../public/engine.js'));E.BOARDS.venice=module.exports.make();for(const k in E.BOARDS){const B=E.BOARDS[k],n=B.nodes.length;const deg=B.adj.map(x=>x.length),all=B.D.flat();const z={};B.nodes.forEach(q=>q.zones.forEach(c=>z[c]=(z[c]||0)+1));
 console.log(k,'клеток',n,'связей',B.edges.length,'ср.степень',(deg.reduce((a,b)=>a+b)/n).toFixed(2),'тупиков',deg.filter(d=>d<2).length,'ср.расст',(all.reduce((a,b)=>a+b)/(n*n-n)).toFixed(2),'диаметр',Math.max(...all),JSON.stringify(z));
 // пересечения линий и близкие клетки
