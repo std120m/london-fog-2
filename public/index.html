@@ -561,7 +561,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 /* ===== карты на подложке-пергаменте с силуэтами Лондона ===== */
 .card{border:0;border-radius:7px;padding:0;box-shadow:0 10px 20px #000b;
   background:url(img/card-top.webp) center top/100% auto no-repeat,url(img/card-bot.webp) center bottom/100% auto no-repeat,url(img/card-mid.webp) 0 0/100% 100% no-repeat,#e3d5b4;
-  grid-template-rows:auto 23.500% var(--nh) minmax(0,1fr) auto;--nh:36px;aspect-ratio:63/88;min-height:0}
+  grid-template-rows:auto 28.5% var(--nh) minmax(0,1fr) auto;--nh:34px;--over:18px;aspect-ratio:63/88;min-height:0}
 /* верх и низ карты повторяют пропорции подложки: значки бойцов всегда в бордовой полосе */
 .card .c-top{aspect-ratio:536/165;box-sizing:border-box;padding-bottom:6%!important}
 .card .c-who{aspect-ratio:536/151;box-sizing:border-box;align-items:flex-end!important;padding:0 9px 1px!important}
@@ -576,7 +576,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .card .c-who svg{width:18px;height:18px;box-shadow:0 0 0 1.5px #e8c26a;border-radius:50%}
 .card.play{box-shadow:0 0 0 2px #ffd36a,0 0 24px #ffb84aaa,0 12px 22px #000b}
 .card.sel{box-shadow:0 0 0 3px #fff3b0,0 0 32px #ffd04acc,0 18px 28px #000c}
-.card.mini{--nh:29px;min-height:0;grid-template-rows:auto 20% var(--nh) minmax(0,1fr) auto}
+.card.mini{--nh:27px;--over:14px;min-height:0;grid-template-rows:auto 26% var(--nh) minmax(0,1fr) auto}
 /* карта 63×88, как игральная: картинка забирает место, оставшееся после текста */
 /* у всех карт одинаковые высоты картинки, названия (место на две строки) и текста; длинный текст набран мельче (.long), а не сжимает картинку */
 .card .c-art{min-height:0;height:auto}
@@ -584,7 +584,7 @@ button.icon{background:radial-gradient(circle at 35% 30%,#fff3c4,#d8a845 50%,#6b
 .card .c-name::after{display:none}
 .card .c-name{hyphens:manual}
 .card .c-text .flav{display:block;font-style:italic;color:#5a4a36;text-align:center}
-.card .c-text{font-size:12.5px;line-height:1.18;padding:2px 9px 0;min-height:0;font-weight:500;color:#1d170e} /* потолще и темнее — читается на слабых мониторах */
+.card .c-text{font-size:12.5px;line-height:1.18;padding:1px 9px 0;min-height:0;margin-bottom:calc(-1*var(--over,0px));position:relative;z-index:1;font-weight:500;color:#1d170e} /* потолще и темнее — читается на слабых мониторах */
 .card .c-text b{font-weight:800}
 .card.long .c-text{font-size:11.6px;line-height:1.1}.card.mini.long .c-text{font-size:10px;line-height:1.08}
 .card .c-text .flav{color:#4a3b28}
@@ -845,7 +845,7 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
   #hand{gap:8px;padding-top:8px}
   #hand .card{zoom:1;width:136px;height:204px;aspect-ratio:auto;border-radius:8px;
     background:radial-gradient(ellipse at 50% 45%,#fff8e000,#7a5a2a40 100%),url(img/parchment.webp) center/cover,#e6d7b6;box-shadow:inset 0 0 14px #a0783c55,0 0 0 1.5px #8a6a2c,0 6px 14px #000a;
-    --nh:32px;grid-template-rows:28px 58px var(--nh) minmax(0,1fr) 22px}
+    --nh:30px;--over:0px;grid-template-rows:28px 64px var(--nh) minmax(0,1fr) 22px}
   #hand .card .c-top{aspect-ratio:auto;height:28px;padding:0 4px 0 7px!important;border-radius:8px 8px 0 0;
     background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 92%,#000),color-mix(in srgb,var(--tc) 70%,#000))}
   #hand .card .c-kind{font-size:11.5px;gap:3px}#hand .card .c-kind svg{width:14px;height:14px}
@@ -2300,8 +2300,10 @@ const FOCUS = { cane: .42, baritsu: .42, shot: .35, cool: .3, retreat: .36, logi
 // герои, для которых картинок пока нет: img/art2/<карта>.webp появятся — убрать отсюда
 const NOART = new Set(['helsing', 'moriarty']);
 for (const [k, c] of Object.entries(E.CARDS)) if (NOART.has(c.hero)) ART2[k] = [c.hero, 0];
+// сцены, где лицо у верхнего края кадра: окно карты чуть ниже картинки, срезаем низ, а не голову
+const HEADS = new Set(['boxing', 'deduce', 'disguise', 'drill', 'bridebite', 'darkwill', 'tempest', 'thrall', 'rock', 'madrage', 'accomplice', 'bloodnight', 'double', 'friend', 'lab', 'nightwalk']);
 function artStyle(k) {
-  if (ART2[k]) return `background:#111 url(img/art2/${k}.webp) 50% 50%/cover`; // новые карты: по файлу на кадр, кадр уже в пропорциях окна
+  if (ART2[k]) return `background:#111 url(img/art2/${k}.webp) 50% ${HEADS.has(k) ? 0 : 50}%/cover`; // новые карты: по файлу на кадр, кадр уже в пропорциях окна
   const a = ART[k];
   if (!a) return 'background:url(img/dracula.webp) 50% 18%/cover';
   const fy = Math.min(.72, Math.max(.28, FOCUS[k] ?? (ART[k] === ART2[k] ? .5 : FOCUS[LIKE[k]]) ?? .5));
