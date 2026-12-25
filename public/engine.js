@@ -1592,7 +1592,7 @@
   const api = {
     BOARD, BOARDS, pickBoard, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
-    heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, canPlan, viewFor, hideNodes, canvasOf, canvasGoals, spoilers, canSpoil, los, handLimit, seatsOf, board: bd, _damage: damage,
+    heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, canPlan, viewFor, hideNodes, canvasOf, canvasGoals, spoilers, canSpoil, los, shotRange, hiddenByFog, handLimit, seatsOf, board: bd, _damage: damage,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

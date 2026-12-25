@@ -1913,7 +1913,8 @@ async function netAct(p, a, asBot) {
     net.busy = true;
     // у соперника лежат закрытые планы: чем кончится ход, знает только сервер — ждём его ответа
     // и чужой спрятанный портрет: нашёл ли его боец, тоже знает только сервер
-    if (!S.order.some(q => (S.players[q].plans || []).some(c => !c.k)) && !(S.canvas && S.canvas.hp > 0 && S.canvas.zone && S.canvas.node == null)) { S = next; resetUi(); render(); }
+    if (!S.order.some(q => (S.players[q].plans || []).some(c => !c.k)) && !(S.canvas && S.canvas.hp > 0 && S.canvas.zone && S.canvas.node == null)) S = next;
+    resetUi(); render(); // выбор сделан: закрываем его экран сразу, даже если итог ещё за сервером
     try { await api('rooms/' + net.code + '/action', { cid, action: a }); }
     catch (e) { toast('Ход не принят: ' + e.message); if (e.data && e.data.state) onRoom(e.data.state, e.data.seats); }
     net.busy = false;
@@ -1962,6 +1963,31 @@ function pickOpts(v) {
 }
 function optionsFor(v, cardId) { return E.legal(S, v).filter(a => a.card === cardId && (a.t === 'attack' || a.t === 'trick' || a.t === 'plan')); }
 
+// почему врага не достать: клетка в толпе, далеко, стена, револьвер разряжен
+const inFogWord = n => ({ 'толпа': 'в толпе', 'сумрак': 'в сумраке' })[fogw(n)] || 'в тумане';
+// враги, до которых стрелок достал бы, если бы их не прятал туман
+// k — выбранная карта: тогда считаем только бойцов, которым она подходит
+const myMen = (v, k) => E.fightersOf(S, v).filter(f => f.alive && !f.away && (!k || E.canUse(E.CARDS[k], f)));
+function foggedFoes(v, k) {
+  if (S.players[v].loaded === false) return [];
+  const men = myMen(v, k), sh = men.filter(f => f.ranged);
+  return E.foesOf(S, v).filter(d => d.alive && !d.away && !E.invisible(S, d) && E.hiddenByFog(S, d) && !men.some(f => E.inRange(S, f, d)) && sh.some(f => E.dist(f.node, d.node, S) <= E.shotRange(S, f) && E.los(S, f.node, d.node)));
+}
+const fogNote = (v, k) => foggedFoes(v, k).map(d => `${d.name} ${inFogWord(d.node)}: издалека не попасть, только с соседней клетки.`).join(' ');
+function whyNoHit(v, d, k) {
+  const mine = myMen(v, k), sh = mine.filter(f => f.ranged);
+  if (mine.some(f => E.inRange(S, f, d))) return `${d.name}: эта карта бьёт только вплотную, подойдите на соседнюю клетку.`;
+  if (E.invisible(S, d)) return `${d.name} невидим: ударить можно только с соседней клетки.`;
+  if (foggedFoes(v, k).includes(d)) return `${d.name} ${inFogWord(d.node)}: издалека не попасть, только с соседней клетки.`;
+  const near = sh.filter(f => E.dist(f.node, d.node, S) <= E.shotRange(S, f));
+  if (near.length && S.players[v].loaded === false) return `Револьвер разряжен: ${d.name} достанете после перезарядки или вплотную.`;
+  if (near.length) return `${d.name} за стеной: выстрел не пройдёт.`;
+  const sn = sh.find(f => f.id === 'sniper' && E.dist(f.node, d.node, S) <= E.RULES.sniperRange);
+  if (sn) return `${sn.name} в этот ход уже ходил, поэтому бьёт только на ${E.shotRange(S, sn)} клетки. ${d.name} дальше.`;
+  if (k && myMen(v).some(f => E.inRange(S, f, d))) return `${d.name}: рядом с ним другой ваш боец, а ему эта карта не подходит.`;
+  return `${d.name} слишком далеко: подойдите ближе.`;
+}
+
 function actionState(v) {
   const L = E.legal(S, v), P = S.players[v];
   const atk = L.filter(a => a.t === 'attack'), tr = L.filter(a => a.t === 'trick');
@@ -1972,7 +1998,7 @@ function actionState(v) {
   const h = E.heroOf(S, v);
   return {
     move: { ok: L.some(a => a.t === 'move'), why: S.energy < 1 ? 'Нет энергии' : `Каждый боец пройдёт до ${sp.length === 1 ? sp[0] : sp.join(' или ')} клеток` },
-    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => fname(a.target)))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? (P.loaded === false ? 'Револьвер разряжен: перезарядите или подойдите вплотную' : 'Рядом нет врага — сначала подойдите') : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
+    attack: { ok: atk.length > 0, why: atk.length ? `Можно ударить: ${[...new Set(atk.map(a => fname(a.target)))].join(', ')}` : S.energy < 2 ? 'Нужно 2 фонаря' : !enemyNear ? (P.loaded === false ? 'Револьвер разряжен: перезарядите или подойдите вплотную' : fogNote(v) || 'Рядом нет врага — сначала подойдите') : !hasAtkCards ? 'В руке нет карт атаки' : 'Карты атаки не подходят бойцу рядом с врагом' },
     trick: { ok: tr.length > 0, why: tr.length ? 'Зелёные карты срабатывают сразу' : S.energy < 1 ? 'Нет энергии' : !hasTricks ? 'В руке нет приёмов' : 'Сейчас приём не сработает' },
     shift: h && h.form ? { ok: L.some(a => a.t === 'transform'), why: S.shifted ? 'Облик уже менялся в этот ход' : h.form === 'jekyll' ? 'Стать Хайдом: быстрее и сильнее' : 'Стать Джекилом: защита и добор' } : null,
     reload: P.hero === 'helsing' && P.loaded === false ? { ok: L.some(a => a.t === 'reload'), why: S.energy < 1 ? 'Нет энергии' : 'Чтобы снова стрелять на 2 клетки' } : null,
@@ -2222,7 +2248,7 @@ function renderTokens(v, targets, moving, attackers = new Set()) {
     }
     if (el.dataset.por !== pid(f)) { // Джекил ⇄ Хайд
       el.dataset.por = pid(f);
-      el.querySelector('.top').innerHTML = puckTop(f.id, team, pid(f));
+      el.querySelector('.top').innerHTML = puckTop(f.id, team, pid(f)); el.querySelector('.hp b').textContent = ''; // дуга потерянного здоровья рисуется заново
       el.classList.remove('morph'); void el.offsetWidth; el.classList.add('morph');
       setTimeout(() => el.classList.remove('morph'), 750);
     }
@@ -2280,7 +2306,7 @@ $('stage').addEventListener('click', e => {
     pickOpts(v);
     if (all.some(a => a.target === id)) ui.tf = ui.tf === id ? null : id;           // кого бьём
     else if (all.some(a => a.f === id)) { ui.af = ui.af === id ? null : id; if (ui.tf && !all.some(a => a.f === id && a.target === ui.tf)) ui.tf = null; } // кто бьёт
-    else return;
+    else { const cd = (handCard(v, ui.card) || {}).k, d = S.fighters[id]; if (cd && ['atk', 'uni'].includes(E.CARDS[cd].type) && E.isFoe(S, v, d.owner)) toast(whyNoHit(v, d, cd)); return; }
     const o = pickOpts(v);
     if (ui.tf && o.length === 1) return doOption(o[0]);
     if (ui.tf && o.length > 1) toast('Эту цель могут ударить несколько ваших бойцов: нажмите, кто бьёт.');
@@ -2386,7 +2412,7 @@ function renderSide(v) {
           opts += clueStep(P);
           for (const f of fs) opts += `<button class="main" data-af="${esc(f)}">${ic('i-sword')} ${esc(fname(f))}</button>`;
         } else {
-          setHint('Атака · кого бьём?', `Кого бьёт ${fname(fs[0] || ui.af)}?`, 'Нажмите на цель в красном сиянии или кнопку ниже. Соперник сможет защититься картой.', 'go', 'atk');
+          setHint('Атака · кого бьём?', `Кого бьёт ${fname(fs[0] || ui.af)}?`, 'Нажмите на цель в красном сиянии или кнопку ниже. Соперник сможет защититься картой.' + (fogNote(v, c.k) ? ' ' + fogNote(v, c.k) : ''), 'go', 'atk');
           opts += clueStep(P);
           for (const a of pk) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.target))}</button>`;
           if (allF) opts += `<button data-a="unaf">${ic('i-back')} Другой боец</button>`;
@@ -2409,7 +2435,7 @@ function renderSide(v) {
     } else {
       const mh = E.heroOf(S, v), risk = mh && mh.alive && !mh.away && E.cordonRisk(S, v, mh.node);
       const riskTip = () => `${mh.name} в оцеплении: кто закончит здесь ход, ни на кого не напав, теряет ${E.RULES.cordonDmg} здоровья. ` + (st.attack.ok && st.move.ok ? 'Нападите на врага рядом — тех, кто в драке, полиция не трогает, — или уйдите.' : st.attack.ok ? 'Можно напасть на врага рядом — тогда полиция не тронет.' : st.move.ok ? 'Напасть сейчас не выйдет — уходите из оцепления.' : 'Энергии не осталось — урона не избежать.');
-      const next = risk ? riskTip() : st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? 'Подойдите к врагу: нажмите «Идти».' : st.ward && st.ward.ok ? 'Энергия кончилась. Капкан можно поставить бесплатно.' : 'Энергия кончилась — закончите ход.';
+      const next = risk ? riskTip() : st.attack.ok ? 'Враг в досягаемости — можно атаковать!' : st.move.ok ? ((S.energy > 1 && fogNote(v)) || 'Подойдите к врагу: нажмите «Идти».') : st.ward && st.ward.ok ? 'Энергия кончилась. Капкан можно поставить бесплатно.' : 'Энергия кончилась — закончите ход.';
       setHint(`Энергия: ${S.energy} из 3`, 'Что делаем?', next, 'go');
     }
     const idle = !ui.act && !ui.card;
