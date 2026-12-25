@@ -117,6 +117,8 @@
 
   const BOARDS = { london: LONDON, manor: MANOR };
   const BOARD = LONDON; // для старого кода
+  // 'random' — жребий: поле тянут в самом начале партии, когда герои уже выбраны
+  const pickBoard = id => { const all = Object.keys(BOARDS); return id === 'random' ? all[Math.floor(Math.random() * all.length)] : id; };
   const bd = s => BOARDS[s.board || 'london'];
   function dist(a, b, s) { return (s && s.board ? bd(s) : LONDON).D[a][b]; }
 
@@ -1535,7 +1537,7 @@
   }
 
   const api = {
-    BOARD, BOARDS, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
+    BOARD, BOARDS, pickBoard, RULES, cordoned, cordonedZones, cordonRisk, cordonIdle, cordonSuspect, cordonOn, cordonVerb, heroesFor, HEROES, HERO_IDS, CARDS, HAND, ENERGY, COST, MAX_CLUES, SEATS,
     newGame, legal, apply, bot, placeNodes, BOTW, claimedBy, actor, reachable, inRange, dist, inFog, outdoorFog, revealFog, fogWord, fogNodes, trickTargets, canUse, other,
     heroOf, fightersOf, foesOf, isFoe, invisible, exposed, wardFor, wardNodes, canWard, canReload, canPlan, viewFor, hideNodes, canvasOf, canvasGoals, spoilers, canSpoil, los, handLimit, seatsOf, board: bd, _damage: damage,
   };

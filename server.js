@@ -9,7 +9,7 @@
 //
 // API:
 //   GET  /api/ping                          -> { app: 'london-fog' }
-//   POST /api/rooms        { cid, cfg }     -> { code, seat }   cfg: { board, heroes[2..4], mode, bots:['B'..] }
+//   POST /api/rooms        { cid, cfg }     -> { code, seat }   cfg: { board ('london' | 'manor' | 'random' — жребий при старте), heroes[2..4], mode, bots:['B'..] }
 //   POST /api/rooms/:code/join { cid }      -> { code, seat }   первое свободное место
 //   Места: A–D; значение — cid игрока, 'bot' или null (ждём игрока). Ходы ботов делает сервер.
 //   GET  /api/rooms/:code/events?cid=…      -> SSE, каждое событие: { state, seats }
@@ -127,7 +127,7 @@ async function api(req, res, url) {
     const cfg = b.cfg && typeof b.cfg === 'object' ? b.cfg : {};
     sweep();
     if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Сервер переполнен, попробуйте позже');
-    const board = E.BOARDS[cfg.board] ? cfg.board : 'london', gmode = cfg.mode === 'teams' ? 'teams' : 'ffa';
+    const board = E.BOARDS[cfg.board] || cfg.board === 'random' ? cfg.board : 'london', gmode = cfg.mode === 'teams' ? 'teams' : 'ffa';
     const bots = Array.isArray(cfg.bots) ? cfg.bots : [];
     let state = null, lobby = null, order, gopts = null;
     if (cfg.lobby) {
@@ -145,8 +145,9 @@ async function api(req, res, url) {
     } else {
       try {
         const heroes = Array.isArray(cfg.heroes) ? cfg.heroes.map(String).slice(0, 4) : ['holmes', 'dracula'];
-        gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board, heroes, mode: gmode };
+        gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(board), heroes, mode: gmode };
         state = E.newGame(gopts);
+        if (board === 'random') state.drawn = true;
       } catch (e) { return fail(res, 400, e.message || 'Неверные настройки партии'); }
       order = state.order;
     }
@@ -157,7 +158,7 @@ async function api(req, res, url) {
     const code = newCode();
     const now = Date.now();
     const names = {}; if (cleanName(b.name)) names.A = cleanName(b.name);
-    const room = { code, state, lobby, order, seats, names, created: now, touched: now, clients: new Set(), timer: null, rec: state ? G.start(state, gopts, seats, 'online') : null };
+    const room = { code, board, state, lobby, order, seats, names, created: now, touched: now, clients: new Set(), timer: null, rec: state ? G.start(state, gopts, seats, 'online') : null };
     rooms.set(code, room);
     console.log(`  [${code}] комната создана: ${board}, ${order.length} места${lobby ? ', лобби' : ''}`);
     return send(res, 200, { code, seat: 'A' });
@@ -231,8 +232,8 @@ async function api(req, res, url) {
     const wait = room.order.filter(p => room.seats[p] !== 'bot' && !picks[p]);
     if (wait.length) return fail(res, 409, 'Ещё не все выбрали героя');
     for (const p of room.order) if (!picks[p]) { const free = E.heroesFor(room.order.length).filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
-    const gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board: room.lobby.board, heroes: room.order.map(p => picks[p]), mode: room.lobby.mode };
-    try { room.state = E.newGame(gopts); room.rec = G.start(room.state, gopts, room.seats, 'online'); }
+    const gopts = { seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(room.lobby.board), heroes: room.order.map(p => picks[p]), mode: room.lobby.mode };
+    try { room.state = E.newGame(gopts); if (room.lobby.board === 'random') room.state.drawn = true; room.rec = G.start(room.state, gopts, room.seats, 'online'); }
     catch (e) { return fail(res, 400, e.message || 'Не удалось начать партию'); }
     room.lobby = null;
     room.touched = Date.now();
@@ -251,7 +252,7 @@ async function api(req, res, url) {
     for (const p of room.order) picks[p] = room.seats[p] !== 'bot' && s.players[p] ? s.players[p].hero : null;
     clearTimeout(room.timer);
     G.save(room.rec, s);
-    room.lobby = { board: s.board, mode: s.mode === 'teams' ? 'teams' : 'ffa', picks };
+    room.lobby = { board: room.board, mode: s.mode === 'teams' ? 'teams' : 'ffa', picks };
     room.state = null; room.rec = null; room.touched = Date.now();
     console.log(`  [${code}] ещё партия: все в лобби`);
     broadcast(room);

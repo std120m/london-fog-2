@@ -118,7 +118,32 @@ async function fullGame(cfg, label) {
     const S = await w.until(S => !!S);
     check(S.players.A.hero === 'griffin' && S.players.B.hero === 'holmes' && S.players.C.hero === 'dracula' && S.board === 'manor', 'герои и поле как в лобби');
     check((await post('rooms/' + c.code + '/pick', { cid: 'lobB2', hero: 'griffin' }))[0] === 409, 'после начала героя не сменить');
+    check(!S.drawn, 'выбранное вручную поле — без жребия');
     w.close();
+  }
+  console.log('Случайное поле');
+  {
+    const seen = new Set(); let hid = true, flag = true;
+    for (let i = 0; i < 24; i++) {
+      const [, c] = await post('rooms', { cid: 'rndA' + i, cfg: { lobby: true, n: 2, board: 'random', heroes: ['griffin'], bots: [] } });
+      const w = watch(c.code, 'rndA' + i); await w.until(() => true);
+      if (w.lobby.board !== 'random') hid = false;
+      await post('rooms/' + c.code + '/join', { cid: 'rndB' + i });
+      await post('rooms/' + c.code + '/pick', { cid: 'rndB' + i, hero: 'holmes' });
+      await post('rooms/' + c.code + '/start', { cid: 'rndA' + i });
+      let S = await w.until(S => !!S);
+      seen.add(S.board); if (!S.drawn) flag = false;
+      if (i === 0) { // доиграть и проверить, что в «ещё партии» снова жребий
+        for (let k = 0; k < 4000 && !S.winner; k++) { const p = E.actor(S), n = S; await post('rooms/' + c.code + '/action', { cid: 'rnd' + p + i, action: E.bot(S, p, Math.random) }); S = await w.until(x => x && JSON.stringify(x) !== JSON.stringify(n)); }
+        check(!!S.winner && S.drawn, 'партия на случайном поле доиграна');
+        await post('rooms/' + c.code + '/rematch', { cid: 'rndA' + i });
+        await w.until(x => !x); check(w.lobby && w.lobby.board === 'random', 'в «ещё партии» поле снова решит жребий');
+      }
+      w.close();
+    }
+    check(hid, 'до старта поле в лобби неизвестно');
+    check(seen.size === 2 && seen.has('london') && seen.has('manor'), 'жребий даёт оба поля');
+    check(flag, 'партия помнит, что поле выбрал жребий');
   }
   console.log('Полные партии через сервер');
   await fullGame({ board: 'london', heroes: ['holmes', 'dracula'], bots: [] }, 'Лондон 2 человека');

@@ -141,7 +141,7 @@ button.path:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #f6dc8e88,0 0 
 .setup{display:grid;gap:14px;padding:6px 10px}
 .srow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
 .slabel{font:800 18px "Alegreya SC",serif;color:var(--brass);min-width:5.2em}
-.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-width:260px}
+.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1;min-width:260px}
 .bcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;text-align:start;padding:8px 14px 8px 8px;font:inherit;color:var(--ink);text-shadow:none}
 .bcard .bimg{height:74px;border-radius:4px;background-size:cover;background-position:50% 40%;box-shadow:0 0 0 2px #1a0f06,0 0 0 3px #b8862e}
 .bcard b{font:800 19px "Alegreya SC",serif;color:var(--brass-hi);display:block}
@@ -986,7 +986,8 @@ body.wide #control{grid-area:ctl;display:grid;gap:8px;align-content:start;min-he
       <div class="sethead"><button id="s-back" aria-label="Назад к выбору">‹ Назад</button><h2 id="s-title">Партия</h2></div>
       <div class="srow"><span class="slabel">Поле</span>
         <div class="boards" id="s-board">
-          <button class="bcard" data-b="london" aria-pressed="true"><span class="bimg" style="background-image:url(img/board.webp)"></span><span class="btxt"><b>Туманный Лондон</b><small>Два берега Темзы, мосты, туман ползёт по районам</small></span></button>
+          <button class="bcard" data-b="random" aria-pressed="true"><span class="bimg" style="background-image:linear-gradient(105deg,#0000 49%,#f6dc8e 49% 51%,#0000 51%),url(img/board.webp),url(img/board-manor.webp);background-size:auto,50% 100%,50% 100%;background-position:0 0,0 50%,100% 50%;background-repeat:no-repeat"></span><span class="btxt"><b>Случайное поле</b><small>Жребий тянут при старте, когда герои уже выбраны</small></span></button>
+          <button class="bcard" data-b="london" aria-pressed="false"><span class="bimg" style="background-image:url(img/board.webp)"></span><span class="btxt"><b>Туманный Лондон</b><small>Два берега Темзы, мосты, туман ползёт по районам</small></span></button>
           <button class="bcard" data-b="manor" aria-pressed="false"><span class="bimg" style="background-image:url(img/board-manor.webp)"></span><span class="btxt"><b>Особняк</b><small>Комнаты, лестницы и стены; в доме сумрак, в саду туман</small></span></button>
         </div>
       </div>
@@ -1225,12 +1226,12 @@ function adoptCid(c) { cid = c; try { sessionStorage.setItem('lt-tab', c); } cat
 
 // ---------- выбор партии ----------
 // герой null — «возьмёт оставшегося»: люди выбирают первыми, боты получают свободных героев перед стартом
-let setup = { board: 'london', n: 2, mode: 'ffa', kind: 'local', open: false, heroes: ['holmes', null, null, null], ctl: ['me', 'bot', 'bot', 'bot'], rctl: ['me', 'human', 'bot', 'bot'] };
+let setup = { board: 'random', n: 2, mode: 'ffa', kind: 'local', open: false, heroes: ['holmes', null, null, null], ctl: ['me', 'bot', 'bot', 'bot'], rctl: ['me', 'human', 'bot', 'bot'] };
 try {
   const j = JSON.parse(localStorage.getItem('lt-setup') || 'null');
   if (j) {
     if ([2, 3, 4].includes(j.n)) setup.n = j.n;
-    if (E.BOARDS[j.board]) setup.board = j.board;
+    if (j.rb && E.BOARDS[j.board]) setup.board = j.board; // без rb — настройки до появления жребия: там поле стояло само
     if (j.mode === 'teams') setup.mode = 'teams';
     if (Array.isArray(j.ctl)) setup.ctl = ['me'].concat([1, 2, 3].map(i => j.ctl[i] === 'human' ? 'human' : 'bot'));
     if (Array.isArray(j.rctl)) setup.rctl = ['me'].concat([1, 2, 3].map(i => j.rctl[i] === 'bot' ? 'bot' : 'human'));
@@ -1243,7 +1244,7 @@ try {
 let nick = ''; try { nick = localStorage.getItem('lt-name') || ''; } catch (e) {}
 $('nick').value = nick;
 $('nick').addEventListener('input', () => { nick = $('nick').value.replace(/[<>]/g, '').trim().slice(0, 16); try { localStorage.setItem('lt-name', nick); } catch (e) {} });
-function saveSetup() { try { localStorage.setItem('lt-setup', JSON.stringify(Object.assign({}, setup, { open: false }))); } catch (e) {} }
+function saveSetup() { try { localStorage.setItem('lt-setup', JSON.stringify(Object.assign({}, setup, { open: false, rb: 1 }))); } catch (e) {} }
 function renderSetup() {
   const room = setup.kind === 'room';
   $('home').classList.toggle('hide', setup.open); $('setupbox').classList.toggle('hide', !setup.open);
@@ -1311,7 +1312,9 @@ function fillHeroes(hs) {
   const ok = E.heroesFor(hs.length), out = hs.map(h => (ok.includes(h) ? h : null)), free = ok.filter(h => !out.includes(h));
   return out.map(h => h || free.splice(Math.floor(Math.random() * free.length), 1)[0]);
 }
-function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: setup.board, heroes: fillHeroes(setup.heroes.slice(0, setup.n)), mode: setup.mode }; return E.newGame(newOpts); }
+function newState() { newOpts = { seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(setup.board), heroes: fillHeroes(setup.heroes.slice(0, setup.n)), mode: setup.mode }; const s = E.newGame(newOpts); if (setup.board === 'random') s.drawn = true; return s; }
+const boardName = id => ({ random: 'Случайное поле', london: 'Туманный Лондон', manor: 'Особняк' })[id] || id;
+function tellDrawn() { if (S && S.drawn) toast(`Жребий выбрал поле: ${boardName(S.board)}.`); }
 
 // ---------- статичная часть поля ----------
 function segDist(px, py, ax, ay, bx, by) {
@@ -1571,7 +1574,7 @@ function startLocal() {
   mode = humans.length > 1 ? 'hot' : 'bot';
   REC = AUTO ? null : { started: new Date().toISOString(), t0: Date.now(), setup: { seed: newOpts.seed, board: newOpts.board, mode: S.mode, heroes: Object.fromEntries(S.order.map(p => [p, S.players[p].hero])) },
     seats: Object.fromEntries(S.order.map(p => [p, humans.includes(p) ? 'human' : 'bot'])), actions: [] };
-  openGame();
+  openGame(); tellDrawn();
 }
 
 function openGame() {
@@ -1733,7 +1736,8 @@ function onRoom(state, seats, created, lobby) {
     $('game').classList.add('hide'); $('lobby').classList.remove('hide'); return renderLobby();
   }
   if (!state) return;
-  if (!$('lobby').classList.contains('hide')) { $('lobby').classList.add('hide'); $('game').classList.remove('hide'); fit(); }
+  const fromLobby = !$('lobby').classList.contains('hide');
+  if (fromLobby) { $('lobby').classList.add('hide'); $('game').classList.remove('hide'); fit(); }
   const fresh = JSON.parse(JSON.stringify(state));
   const first = !S;
   const phaseChanged = !S || S.phase !== fresh.phase || S.turn !== fresh.turn;
@@ -1741,6 +1745,7 @@ function onRoom(state, seats, created, lobby) {
   if (first) { useBoard(S.board); seenFight = S.lastCombat ? S.lastCombat.id : null; seenEv = evBase(S); $('tokens').innerHTML = ''; prevHp = null; outShown = false; }
   if (phaseChanged) resetUi();
   render(); schedule();
+  if (first && fromLobby) tellDrawn();
 }
 // игра открыта как localhost — в приглашение ставим адрес компьютера в домашней сети, иначе с iPad не открыть
 // ---------- лобби онлайн-комнаты: каждый выбирает героя сам, создатель начинает партию ----------
@@ -1757,7 +1762,7 @@ function lobbyWhy(mine) {
 function renderLobby() {
   const L = net.lobby, order = lobbyOrder(), mine = order.find(p => net.seats[p] === cid), host = mine === 'A';
   $('lb-title').textContent = `Комната ${net.code}`;
-  $('lb-sub').textContent = `${L.board === 'manor' ? 'Особняк' : 'Туманный Лондон'} · ${order.length} игрока · ${L.mode === 'teams' ? '2 на 2' : 'каждый сам за себя'}. Выберите героя — каждый герой только у одного игрока.`;
+  $('lb-sub').textContent = `${L.board === 'random' ? 'Поле решит жребий при старте' : boardName(L.board)} · ${order.length} игрока · ${L.mode === 'teams' ? '2 на 2' : 'каждый сам за себя'}. Выберите героя — каждый герой только у одного игрока.`;
   $('lb-seats').innerHTML = order.map((p, i) => {
     const bot = net.seats[p] === 'bot', me = p === mine, edit = me || (host && bot), pick = L.picks[p];
     const nm = (net.names || {})[p];
@@ -1798,7 +1803,8 @@ async function lobbyStart() {
     if (order.some(p => !d.seats[p])) return toast('Ещё не все игроки в комнате');
     if (order.some(p => d.seats[p] !== 'bot' && !picks[p])) return toast('Ещё не все выбрали героя');
     for (const p of order) if (!picks[p]) { const free = E.heroesFor(order.length).filter(h => !Object.values(picks).includes(h)); picks[p] = free[Math.floor(Math.random() * free.length)]; }
-    const st = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: d.lobby.board, heroes: order.map(p => picks[p]), mode: d.lobby.mode });
+    const st = E.newGame({ seed: (Math.random() * 2 ** 32) >>> 0, board: E.pickBoard(d.lobby.board), heroes: order.map(p => picks[p]), mode: d.lobby.mode });
+    if (d.lobby.board === 'random') st.drawn = true;
     await net.db.doc('games/' + net.code).update({ state: st, lobby: null });
   } catch (e) { toast('Не удалось начать: ' + (e.message || e.code)); }
 }
