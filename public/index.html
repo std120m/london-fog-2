@@ -1993,10 +1993,30 @@ function seesCanvas(v) {
   if (c.known || S.winner) return true;
   return !passFor && !E.isFoe(S, v, c.p) && (mode === 'net' ? !!(net.seats && net.seats[v] === cid) : humans.includes(v));
 }
+// где рядом с клеткой повесить портрет: так, чтобы его не закрыли фишки ни на ней, ни на соседних клетках, и сам он не лёг на табличку района
+const CVS = 1.1, CVSPOT = {};
+function canvasSpot(n) {
+  const key = B.id + ':' + n.id; if (key in CVSPOT) return CVSPOT[key];
+  let best = [n.x + NR * 2.5, n.y], bs = -1e9;
+  for (let a = 0; a < 360; a += 10) for (let d = 60; d <= 125; d += 5) {
+    const x = n.x + d * Math.cos(a * Math.PI / 180), y = n.y + d * Math.sin(a * Math.PI / 180);
+    const x0 = x - 29 * CVS, x1 = x + 40 * CVS, y0 = y - 37 * CVS, y1 = y + 50 * CVS; // рама вместе с кружком прочности
+    if (x0 < 14 || x1 > B.w - 14 || y0 < 14 || y1 > B.h - 14) continue;
+    let gap = 99;
+    // фишка — круг 60; поле наклонено, поэтому её верх виден чуть выше клетки
+    for (const q of B.nodes) for (const up of [0, 22]) gap = Math.min(gap, Math.hypot(Math.max(x0 - q.x, 0, q.x - x1), Math.max(y0 - q.y + up, 0, q.y - up - y1)) - (up ? 52 : 60));
+    let sc = Math.min(gap, 6) * 10 - d;
+    for (const q of B.nodes) if (q !== n) sc -= 2 * Math.max(0, d + 12 - Math.hypot(q.x - x, q.y - y)); // своя клетка — ближайшая
+    for (const [qx, qy, qw] of Object.values(ZLAB)) if (x0 < qx + qw / 2 && x1 > qx - qw / 2 && y0 < qy + 18 && y1 > qy - 24) sc -= 60;
+    if (sc > bs) { bs = sc; best = [x, y]; }
+  }
+  return CVSPOT[key] = best;
+}
 function canvasSvg(n, c) {
-  const x = n.x + NR * (n.x + NR * 3.6 > B.w ? -2.5 : 2.5), y = Math.min(B.h - 50, n.y + NR * .5), // сбоку от клетки: фишка на ней не закрывает раму
-    bad = 1 - c.hp / c.max;
-  return `<g class="canvasm${c.known ? '' : ' hid'}" transform="translate(${x} ${y}) scale(1.25)"><rect x="-27" y="-35" width="54" height="70" rx="4" fill="#e3b750" stroke="#3a2608" stroke-width="3"/><use class="cvp" href="#cv-${bad > .6 ? 3 : bad > .25 ? 2 : 1}" x="-20" y="-28" width="40" height="56"/><rect x="-20" y="-28" width="40" height="56" fill="none" stroke="#6b4710" stroke-width="2"/>${bad > .25 ? '<path d="M-15 -23L3 5" stroke="#d3303c" stroke-width="3"/>' : ''}${bad > .6 ? '<path d="M14 -21L-8 13" stroke="#d3303c" stroke-width="3"/>' : ''}<circle cx="22" cy="32" r="17" fill="#1b120a" stroke="#f6dc8e" stroke-width="2.500"/><text x="22" y="41" fill="#f6dc8e">${c.hp}</text></g>`;
+  const [x, y] = canvasSpot(n), bad = 1 - c.hp / c.max;
+  // шнур от рамы к клетке: видно, чья она
+  const cord = (w, col) => `<path d="M${x} ${y}L${n.x} ${n.y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return `<g class="canvasm${c.known ? '' : ' hid'}">${cord(9, '#3a2608')}${cord(4, '#e3b750')}</g><g class="canvasm${c.known ? '' : ' hid'}" transform="translate(${x} ${y}) scale(${CVS})"><rect x="-27" y="-35" width="54" height="70" rx="4" fill="#e3b750" stroke="#3a2608" stroke-width="3"/><use class="cvp" href="#cv-${bad > .6 ? 3 : bad > .25 ? 2 : 1}" x="-20" y="-28" width="40" height="56"/><rect x="-20" y="-28" width="40" height="56" fill="none" stroke="#6b4710" stroke-width="2"/>${bad > .25 ? '<path d="M-15 -23L3 5" stroke="#d3303c" stroke-width="3"/>' : ''}${bad > .6 ? '<path d="M14 -21L-8 13" stroke="#d3303c" stroke-width="3"/>' : ''}<circle cx="22" cy="32" r="17" fill="#1b120a" stroke="#f6dc8e" stroke-width="2.500"/><text x="22" y="41" fill="#f6dc8e">${c.hp}</text></g>`;
 }
 function wardSvg(n, on) {
   const R = NR + 14, r0 = NR + 11, r1 = NR - 3; let h = '';
@@ -2036,7 +2056,7 @@ function renderBoard(v) {
   const cv = S.canvas;
   if (cv && cv.hp > 0) {
     if (seesCanvas(v)) h += canvasSvg(B.nodes[cv.node], cv);
-    else if (cv.zone && !passFor) for (const id of E.canvasGoals(S, v)) { const n = B.nodes[id]; h += `<g class="canvasq" transform="translate(${n.x + NR * .7} ${n.y - NR * .75})"><circle r="17" fill="#3a2c10" stroke="#e6cf6e" stroke-width="2.500" stroke-dasharray="5 4"/><text y="9" fill="#f6dc8e">?</text></g>`; } // здесь ещё не искали
+    else if (cv.zone && !passFor) for (const id of E.canvasGoals(S, v)) { const n = B.nodes[id], k = Object.values(S.fighters).some(f => f.alive && !f.away && f.node === id) ? 2.1 : .72; h += `<g class="canvasq" transform="translate(${Math.min(B.w - 24, n.x + NR * k)} ${Math.max(24, n.y - NR * k)})"><circle r="17" fill="#3a2c10" stroke="#e6cf6e" stroke-width="2.500" stroke-dasharray="5 4"/><text y="9" fill="#f6dc8e">?</text></g>`; } // здесь ещё не искали
   }
   if (canAct(v) && (S.phase === 'hide' || S.phase === 'push')) for (const a of E.legal(S, v)) if (a.to != null) reach.add(a.to);
   const wardPick = canAct(v) && (S.phase === 'ward' || (S.phase === 'main' && ui.act === 'ward'));
