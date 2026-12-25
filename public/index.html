@@ -1993,10 +1993,18 @@ function renderSide(v) {
         setHint('Приём', cd.name, o[0].target ? 'Нажмите на цель на поле (горит красным) или выберите её ниже.' : 'Нажмите «Сыграть» — эффект сработает сразу.', 'go', 'trick');
         for (const a of pickOpts(v)) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-trick')} ${a.target ? 'Цель: ' + esc(fname(a.target)) : 'Сыграть «' + esc(cd.name) + '»'}</button>`;
       } else {
-        const many = new Set(o.map(a => a.f)).size > 1;
-        setHint('Атака · шаг 2 из 2', ui.af ? `Кого бьёт ${fname(ui.af)}?` : 'Кого бьём?', (many && !ui.af ? 'Нажмите на поле своего бойца (золотое кольцо), затем цель в красном сиянии. ' : 'Нажмите на цель в красном сиянии. ') + 'Или выберите пару ниже.', 'go', 'atk');
-        opts += clueStep(P);
-        for (const a of pickOpts(v)) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.f))} бьёт: ${esc(fname(a.target))}</button>`;
+        // два шага по одному вопросу: кто бьёт (если бойцов несколько), затем кого — кнопок не больше, чем бойцов или целей
+        const pk = pickOpts(v), fs = [...new Set(pk.map(a => a.f))], allF = new Set(o.map(a => a.f)).size > 1;
+        if (fs.length > 1) {
+          setHint('Атака · кто бьёт?', ui.tf ? `Кто бьёт ${fname(ui.tf)}?` : 'Кто бьёт?', 'Выберите своего бойца кнопкой или нажмите на него на поле (золотое кольцо).', 'go', 'atk');
+          opts += clueStep(P);
+          for (const f of fs) opts += `<button class="main" data-af="${esc(f)}">${ic('i-sword')} ${esc(fname(f))}</button>`;
+        } else {
+          setHint('Атака · кого бьём?', `Кого бьёт ${fname(fs[0] || ui.af)}?`, 'Нажмите на цель в красном сиянии или кнопку ниже. Соперник сможет защититься картой.', 'go', 'atk');
+          opts += clueStep(P);
+          for (const a of pk) opts += `<button class="main" data-o='${esc(JSON.stringify(a))}'>${ic('i-sword')} ${esc(fname(a.target))}</button>`;
+          if (allF) opts += `<button data-a="unaf">${ic('i-back')} Другой боец</button>`;
+        }
       }
       opts += `<button data-a="uncard">${ic('i-back')} Отменить</button>`;
     } else if (ui.act === 'attack') {
@@ -2036,6 +2044,8 @@ function clueStep(P) {
 function sideClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled || !S) return;
   if (b.dataset.o) return doOption(JSON.parse(b.dataset.o));
+  if (b.dataset.af) { pickOpts(viewer()); ui.af = b.dataset.af; return render(); }
+  if (b.dataset.a === 'unaf') { ui.af = null; ui.tf = null; return render(); }
   const a = b.dataset.a, P = S.players[viewer()];
   if (a === 'clue+') { ui.clues = Math.min(P.clues, ui.clues + 1); return render(); }
   if (a === 'clue-') { ui.clues = Math.max(0, ui.clues - 1); return render(); }
